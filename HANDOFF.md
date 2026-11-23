@@ -1,5 +1,36 @@
 # Handoff
 
+**Run 013 (2026-11-20) built a maintenance request tracker for an
+apartment building on its own branch, at the same time as run 012 built the
+canteen, and then took in the base that held run 012.** `./check` passes
+with the tracker; the summary line is in `runs/013-maintenance-requests.md`.
+
+- The person answered one round of 16 questions with one typed word,
+  "Accepted". L1301 to L1309 come from those answers; the person has not
+  read their files, and has not used the tracker.
+- **A recorded mistake came back, in both runs.** The buttons held in sight
+  covered a row's text at 800 px: L0042, which was labelled `school library`
+  and so not in force. Each run made it `web pages` and its case general, in
+  its own way, and `./bring` refused the second at the base. The two were
+  made one on this branch: the case reads each surface's `under`, as run 012
+  had it. `lessons/0042-*.md` says what was kept of each and why. The person
+  has not seen that.
+- Three general cases were widened for a `textarea` and for `select`s
+  (0014, 0015, 0035), and `caselib.js` reads `{today+20}`.
+- **`--verify` now reads a settled bring** (L1310, case first): what came
+  from the other side must be as that side has it, no marker may be left,
+  and what this side alone had changed is named, not refused.
+- This branch holds all the base has. Bringing it to the base is the
+  coordinating session's to do; `./bring` will name L0042's case and file,
+  three more cases, L1310's, `caselib.js`, `bring` and the surfaces as changed
+  here only.
+
+To use the tracker: `python3 product/maintenance.py --sample`, then open
+http://127.0.0.1:8000/. `--today 2026-12-20` shows it on another day.
+
+Owed to the person from this run, in its record: thirteen things decided
+by the builder, and what was not verified.
+
 **Run 012 (2026-11-20) built the third product on this branch: the till of
 a school canteen.** `./check` passes with it; the summary line and what was
 not verified are in `runs/012-canteen-pos.md`.
@@ -286,9 +317,17 @@ order of the runs does not change the lessons the base ends with.
      prove a merge of two changes, having no product. Check the branch out,
      run `./bring origin/BASE` there, settle what it names (text left
      marked; a lesson line written twice, of which one is removed), see
-     `./check` pass there with the product, `git commit`, `git push`. Then
-     step 1 again: the branch now holds all the base has, and nothing is
-     changed on both sides.
+     `./check` pass there with the product, `git commit`. Two runs that
+     made the same thing general in two ways are made one design there,
+     which changes files that were not marked (the product's own surface,
+     if the other's names are kept). Then, before anything else is
+     committed, `./bring --verify HEAD^1 HEAD^2`: it says that everything
+     taken from the base is as the base has it and no marker is left, and
+     names what the settling changed besides (L1310). Then `./bring --try
+     BRANCH` for every other product, the one the base just took in among
+     them: it tries the last commit, so it comes after the commit. Then
+     `git push`, and step 1 again: the branch now holds all the base has,
+     and nothing is changed on both sides.
    - *the two share no history*: add `--from COMMIT`, the commit that holds
      the tree the branch was started from.
 3. **If it says brought**, it has run `./check` and printed its summary
@@ -306,7 +345,9 @@ order of the runs does not change the lessons the base ends with.
 6. `git merge --abort` at any point before the commit puts everything back.
 
 To check a merge someone made another way: `./bring --verify OURS THEIRS`
-says whether the tree is what the rules give for those two commits.
+says whether the tree is what the rules give for those two commits. Where
+the two left something to settle it says instead whether the settling kept
+to its ground (L1310).
 
 ## How a new product starts from the base
 
@@ -419,3 +460,4 @@ Each run adds a file under `runs/` and a line here.
 - [011 parallel](runs/011-parallel.md), 2026-11-20: no questions, no prompt, scaffold only; 2 lessons added (both with a case, case first), numbered L1101 and L1102 by the new rule; `./bring` brings two branches from one base back in either order; 1 defect found by using it on the real branches, which share no history with the base; both real products tried against the base and passing.
 - [010 library rebuild](runs/010-library-rebuild.md), 2026-11-20: no questions; the library rebuilt with no history, every inherited case passing on its first run, none changed; 1 lesson added (with a case, case first), from a defect found by reading screenshots.
 - [012 canteen till](runs/012-canteen-pos.md), 2026-11-20: 1 round of 15 questions, 9 lessons added (8 with a case), the third product; every general case in force passed on the first build; 2 cases made general (L0008, L0042); 2 defects found in the product, one by reading a screenshot and one by holding a connection open, each given its case before its fix.
+- [013 maintenance requests](runs/013-maintenance-requests.md), 2026-11-20: 1 round of 16 questions, 9 lessons added (8 with a case), a product built beside run 012's; L0042 made general on a recorded mistake that came back, as run 012 also did; then the base taken in, four marked files settled to one design, 1 lesson added about `./bring --verify` (case first), the three other products tried and passing.

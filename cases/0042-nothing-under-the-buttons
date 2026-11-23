@@ -3,24 +3,26 @@
 // Origin: run 010, 2026-11-20. Read in a screenshot at 1100 px, the overdue page said "6 da"
 // beside Return and Renew: the column of buttons held in sight covered the state of each loan.
 // Enters names of several words and what makes a row say the most it can, then, at 1100 px and
-// at 800 px (read in a second screenshot after the first fix: "13 days o"), looks at every cell
-// of every list that is shown: its text ends before the column held in sight begins, and inside
-// the box the list is in.
-// Made general in run 012, 2026-11-20, when the school canteen's list of sales hid the state of
-// a sale under Open and Void at 800 px: what is entered, which pages are measured and what must
-// be there to measure are the product's, in its surface ("under"). A restart may ask for
-// "{later}", the day 20 days from now.
+// at 800 px (read in a second screenshot after the library's first fix: "13 days o"), looks at
+// every cell of every list that is shown: its text ends before the column held in sight begins,
+// and inside the box the list is in.
+// Made general twice on 2026-11-20, by two runs that did not know of each other, each on the same
+// defect in its own product with every case passing: run 012, when the school canteen's list of
+// sales hid the state of a sale under Open and Void at 800 px, and run 013, when the maintenance
+// tracker's open list said "+10 c" for "+10 d" and hid two columns behind its buttons. What is
+// entered, which pages are measured and what must be there to measure are the product's, in its
+// surface ("under": the names are run 012's; that a surface without it is said, and that a day
+// after today is `{today+20}` as anywhere in a surface, are run 013's).
 // Run from the repository root.
 const { run, style, surface } = require('../caselib.js');
 
-const later = new Date(Date.now() + 20 * 864e5).toLocaleDateString('en-CA');
-const { pages: PAGES, needs, cells: CELLS, held: HELD } = surface.under;
-const POSTS = surface.under.posts.map((post) => (Array.isArray(post) ? post : { restart: post.restart.map((word) => (word === '{later}' ? later : word)) }));
+if (!surface.under) { console.log('the surface of ' + surface.label + ' does not say what this case enters and measures ("under")'); process.exit(1); }
+const { posts, pages, cells: least, held: fixed, needs } = surface.under;
 
 run(async (page, base, expect, fill) => {
-  await fill(POSTS);
+  await fill(posts);
   let cells = 0; let held = 0;
-  for (const width of [1100, 800]) for (const path of PAGES) {
+  for (const width of [1100, 800]) for (const path of pages) {
     await page.setViewportSize({ width, height: 800 });
     await page.goto(base + path);
     const seen = await page.$$eval('tbody tr', (trs) => {
@@ -45,7 +47,7 @@ run(async (page, base, expect, fill) => {
     expect(seen.under.length === 0, path + ' at ' + width + ' px has text under the buttons held in sight, or past its box: ' + seen.under.slice(0, 3).join('; '));
     cells += seen.cells; held += seen.held;
   }
-  expect(cells >= CELLS && held >= HELD, 'only ' + cells + ' cells were looked at, beside ' + held + ' cells held in sight');
+  expect(cells >= least && held >= fixed, 'only ' + cells + ' cells were looked at, beside ' + held + ' cells held in sight');
   for (const need of needs) {
     await page.goto(base + need.page);
     const said = await page.textContent('main');
@@ -53,6 +55,6 @@ run(async (page, base, expect, fill) => {
   }
 }, [
   ['the first build of run 010: every column 150 px wide whatever it holds, and the buttons on one line',
-    style('td { min-width: 150px !important; } td.act { white-space: nowrap !important; }')],
+    style('td { min-width: 150px !important; } td:last-child { white-space: nowrap !important; }')],
   ['no cell may wrap, so that none is crushed', style('td { white-space: nowrap !important; }')],
 ]);

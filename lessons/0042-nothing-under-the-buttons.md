@@ -38,6 +38,21 @@ Between 761 and 799 px, and with a name of 200 letters and no space at any
 width where a list is a table, a list may still scroll in its box. The
 first is not measured; the second is L0026's ground.
 
+It came back in the next two products, built at the same time (the Source
+says how). The canteen's is told there. The maintenance tracker's first build
+(run 013) had six columns on its lists of requests: at 800 px the buttons
+covered the end of the day due ("+10 c" for "+10 d") and all of the state
+and the worker. This lesson was then the library's, by its label, and not in
+force for the tracker; its builder had read the line at the start of the
+session, thought of it, and allowed for 1100 px only. So the lesson is no
+longer one product's: it holds wherever lists are tables with a column held
+in sight, which is every product under `web pages`. What the tracker did:
+the state, the worker and the day due of a request are one column of two
+lines, and under 1000 px the buttons of a row stand on two lines.
+
+What gives way is each product's choice; the four points above are the
+library's.
+
 ## Source
 A defect found in run 010, 2026-11-20, by the agent reading its own
 screenshots of the first build, driven by script on the sample data (L0013):
@@ -49,25 +64,55 @@ asked what they were in front of.
 Which columns give way, and in what order, is the builder's choice. The
 person has not seen it.
 
-Made general in run 012, 2026-11-20 (L0024): the school canteen, a second
-product, had the same defect on its first build, found the same way. Read
-in a screenshot at 800 px, its list of sales showed no State column at all:
-"stands" and "voided on 2026-11-20" were under Open and Void, so a voided
-sale looked like any other. All 28 cases in force had passed; this lesson
-was the library's and not in force. The label went from `school library` to
-`web pages`, the line lost "the library's", and the case now takes what it
-enters and measures from the product's surface ("under"). It failed on the
-canteen before the fix (the list of accounts too, by 10 px). What the
-canteen gave up to fit: the list of sales says when in one column and
-"voided" without the day, which is on the sale's own page. The reasons
-above are the library's and stay as written. The person has not seen this
-change.
+Made general twice on 2026-11-20, by two runs started together from one
+base, neither knowing of the other (L0024). Each built a product, had every
+case in force pass, and read the same defect in its own screenshot at
+800 px, with this lesson's line in the text at its start and not in force:
+
+- Run 012, the school canteen. Its list of sales showed no State column at
+  all: "stands" and "voided on 2026-11-20" were under Open and Void, so a
+  voided sale looked like any other. All 28 cases in force had passed. The
+  case failed on the canteen before the fix (the list of accounts too, by
+  10 px). What the canteen gave up to fit: the list of sales says when in
+  one column and "voided" without the day, which is on the sale's own page.
+- Run 013, the maintenance tracker. Its open list hid the end of the day
+  due and all of the state and the worker. All 28 cases in force had
+  passed. Then a case that fails: this lesson's, put to the tracker with
+  names of ordinary length before the fix.
+
+Each run moved the label from `school library` to `web pages`, took "the
+library's" out of the line, and had the case take what it enters and
+measures from the product's surface; they wrote the same line and two
+cases. That two sessions met the defect apart is evidence that a layout
+lesson kept under one product's label does not stop the mistake in the
+next product; that they then agreed on the remedy is not evidence that the
+remedy is right (L0003). The person has seen neither change.
+
+The two cases were made one in run 013, when it took in the base that held
+run 012 (`./bring`, which left this file, the case and two surfaces marked).
+They measured the same way and differed in what a surface calls its part.
+Kept: run 012's names, `under` with `needs`, because the part is called by
+the case's own word as `actions`, `cards` and `back` are, because `shows`
+already means something else in a surface (`one`), and because the base and
+the canteen's branch held them already. Carried over from run 013: a
+surface that has no such part is said in words and fails; a day after today
+is `{today+20}`, read by what the cases share, where run 012's case put
+`{later}` in for itself; the wrong variant names the last cell of a row and
+no class of one product; the pet shop's desk is among its pages. Of the pet
+shop's two surfaces run 012's asked more (a voided sale and a sale to a
+customer must be there, 60 cells, 15 held) and is the one kept. Decided by
+the session of run 013 on an instruction written by the coordinating
+session; the person has not seen it.
+
+The reasons above the tracker's paragraph are the library's and stay as
+written.
 
 ## What would be a regression
-At 1100 px or 800 px, with names of several words and rows that say the
-most they can (in the library a loan both overdue and renewed, in the
-canteen a voided sale paid from a balance): a cell of a list whose text
-runs under the column held in sight, or past the edge of the box the list
-is in.
+At 1100 px or 800 px, with names of several words and of ordinary length
+and rows that say the most they can (in the library a loan both overdue and
+renewed, in the canteen a voided sale paid from a balance, in the tracker a
+request in progress, held by a contractor and overdue): a cell of a list
+whose text runs under the column held in sight, or past the edge of the box
+the list is in.
 
 The case measures Chromium only, the names it enters, and those two widths.
