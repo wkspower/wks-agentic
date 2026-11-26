@@ -14,6 +14,10 @@ The person, run 004, 2026-11-19 (answer 1 of 3: "One click"). Runs 001 and
 not asked" and "Not yet decided".
 Accepted by the person on 2026-11-19 (run 005), from a one-line summary of this lesson given in another session; the person has not read this file.
 
+## State
+candidate · asked before: one click or a question page
+- pet shop: the person's answer, run 004 (answer 1 of 3)
+
 ## What would be a regression
 The list of appointments without a form that posts to the cancel address of
 each live appointment, a page that asks before cancelling, a GET that

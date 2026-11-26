@@ -20,6 +20,10 @@ questions asked in one round before building, each with a recommendation
 (answers 1, 3, 6, 7, 11, 12 and 15). They saw the recommendations as one or a
 few lines each; they have not read this file.
 
+## State
+candidate · asked before: who uses it
+- school canteen: the person's "Accepted" to fifteen recommendations, run 012 (answers 1, 3, 6, 7, 11, 12 and 15)
+
 ## What would be a regression
 A rebuild that adds one of the things named as out, or drops one named as
 in, without the person saying so.

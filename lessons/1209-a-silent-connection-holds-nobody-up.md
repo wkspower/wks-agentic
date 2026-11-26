@@ -21,6 +21,11 @@ have stalled on that build, and for how long, was not tried. The label is
 the library declare that label too, and what the case says of their builds
 is in the run record. The person has not seen this lesson.
 
+## State
+local
+- school canteen: a defect found by holding a connection open and silent with all 29 cases passing, run 012
+Its case passes with no event on: the pet shop, the school library and the maintenance tracker, none of which was asked about it.
+
 ## What would be a regression
 A request that waits while another connection is open and silent.
 

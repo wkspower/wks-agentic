@@ -16,6 +16,13 @@ Accepted by the person on 2026-11-19 (run 005), from a one-line summary of this 
 The case was made general in run 006, 2026-11-20, when the school library
 chose this label; what it needs to know of a product is in `surface/` (L0024).
 
+## State
+candidate
+- pet shop: a defect found using it by hand with all seven cases passing, run 001
+- school library: the person's "Ok" to this label, offered with the lessons it brings, run 006
+- school canteen: the person's "Accepted" to this label, offered with the lessons it brings, run 012
+- maintenance requests: the person's "Accepted" to this label, offered with the lessons it brings, run 013
+
 ## What would be a regression
 A placeholder whose text, typed as it stands, is refused; or a placeholder
 used as a label instead of an example.

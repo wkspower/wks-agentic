@@ -23,6 +23,13 @@ The run records of 001, 002 and 004 each say that nobody sat at it. Reworded
 on the person's decision of 2026-11-19 (run 005): the lesson says what
 really happens, and the person's use is kept apart from it.
 
+## State
+candidate
+- pet shop: the person's answer, run 001 (answer 14), and the person's decision on its wording, run 005
+- school library: a defect found by driving it with all 19 cases passing, run 006, and one by reading screenshots with all 25 passing, run 010
+- school canteen: two defects found with every case passing, run 012
+- maintenance requests: a defect read in a screenshot with all 28 cases passing, run 013
+
 ## What would be a regression
 A run reported as done with no account of what the script did and what the
 agent saw, or with no list of what was not verified; or a report that calls

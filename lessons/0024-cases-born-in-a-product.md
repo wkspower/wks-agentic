@@ -21,6 +21,13 @@ the pet shop's labels, their eight cases failed, and each was made general
 by moving what it knew about the pet shop into `surface/pet-shop.json`
 (L0034). They pass on both products with the checks they had.
 
+## State
+candidate
+- pet shop: the person's decision, in their words, run 005
+- school library: eight cases made general when it needed them, run 006
+- school canteen: two cases made general when it needed them, run 012
+- maintenance requests: one case made general and three widened when it needed them, run 013
+
 ## What would be a regression
 A case rewritten to be general with only one product to show what general
 means; or a second product that switches a label on and has its lesson's

@@ -7,7 +7,10 @@ its SessionStart hook the way a session start would: through sh, from another
 directory, with CLAUDE_PROJECT_DIR naming the tree. Works out from the lesson
 lines and product/LABELS, without the check's own code, what that must print.
 Every tree but the first is a copy of this one with a small change (L0002).
+Since run 014 (L1401) a label that is a product's name, the `label` of a file under
+surface/, is named with no product by its count alone: its lessons are that product's own.
 Run from the repository root."""
+import glob
 import json
 import os
 import re
@@ -33,6 +36,14 @@ def lines(tree, home):
         match = LINE.match(line)
         if match:
             found.append(({label(word) for word in match.group(2).split(",")}, line))
+    return found
+
+
+def products(tree):
+    found = set()
+    for path in glob.glob(os.path.join(tree, "surface", "*.json")):
+        with open(path, encoding="utf-8") as handle:
+            found.add(label(json.load(handle)["label"]))
     return found
 
 
@@ -96,13 +107,18 @@ def refusal(tree):
             return "for %s the hook prints %d lessons in force and %d are: %s" % (
                 ", ".join(declared), len(got), len(want), sorted(set(got) ^ set(want))[:1]), None
         return None, "%d lessons in force and %d labels that are off in %d characters" % (len(want), len(off), len(out))
+    made = products(tree)
+    shown = 0
     for word in off:
-        if sorted(under[word][1:]) != sorted(carried[word]):
-            return "with no product the hook does not print what '%s' brings: %d of its %d lessons" % (
-                word, len(under[word]) - 1, len(carried[word])), None
+        want = [] if word in made else sorted(line for labels, line in rest if word in labels and not labels <= made)
+        if sorted(under[word][1:]) != want:
+            return "with no product the hook does not print what '%s' brings: %d lessons where %d are %s" % (
+                word, len(under[word]) - 1, len(want), "a product's own and none is shown" if word in made else "practice"), None
+        shown += len(want)
     if under[None]:
         return "with no product the hook prints %d lessons under no label" % len(under[None]), None
-    return None, "%d labels with the %d lessons they bring in %d characters" % (len(off), len(rest), len(out))
+    return None, "%d labels of practice with the %d lessons they bring and %d products by their count, in %d characters" % (
+        len(set(off) - made), shown, len(set(off) & made), len(out))
 
 
 def fail(what):

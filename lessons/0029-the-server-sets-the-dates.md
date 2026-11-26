@@ -18,6 +18,10 @@ The person, run 006, 2026-11-20: "Ok" to the fourteen recommendations asked in
 one round before building (answers 6, 7 and 9).
 Accepted by the person on 2026-11-20 with one "ok", from a one-line summary of this lesson given in another session; the person has not read this file. The numbers (14 days, two renewals) are accepted as built and owed a confirmation by the school.
 
+## State
+candidate · asked before: the server sets every date
+- school library: the person's answers, run 006 (6, 7 and 9)
+
 ## What would be a regression
 A date taken from a form, a book due today shown as overdue, a third
 renewal accepted, a renewal counted from the old due date, a returned loan

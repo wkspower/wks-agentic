@@ -15,8 +15,10 @@ compaction. It runs `./check --start`, and Claude Code adds what a
 SessionStart hook prints to the context. That prints the lesson lines in
 force for the product in `product/` besides the `always` ones, and each
 label that is off with its count. With no product it prints every label
-with the lines it brings, because choosing labels is the first thing a new
-product does. It is worked out at the start of each session from
+of practice with the lines it brings, because choosing labels is the first
+thing a new product does; a label that is another product's name is printed
+with its count alone, and the questions products answered before are
+printed after them (L1401, L1403). It is worked out at the start of each session from
 `LESSONS.md` and `product/LABELS`, so there is nothing to keep up to date.
 
 `./check --start` always ends with 0, and says what is wrong in the record
@@ -67,6 +69,13 @@ What a hook does with its output, its matchers, its exit codes and the
 2026-11-20 through a summarising reader that quoted it; includes and when a
 folder's `CLAUDE.md` loads are from https://code.claude.com/docs/en/memory.md,
 read the same way.
+Run 014, 2026-11-26, on the coordinating session's instruction: with no
+product the text no longer holds the lessons that are one product's own
+(L1401). Its case was changed for that and for nothing else.
+
+## State
+local
+- the scaffold: the person's words as the coordinating session reports them, run 009
 
 ## What would be a regression
 `CLAUDE.md` telling a session to run a command to see its lessons; no

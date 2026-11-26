@@ -42,6 +42,10 @@ running the case on the library of run 006: the search for "5é" listed 0
 borrowers of class "5É".
 The change itself was accepted by the person on 2026-11-20 with one "ok", from a one-line suggestion given in another session; the person has not read this file.
 
+## State
+local
+- school library: the instruction of run 007, written in the person's voice, reversing what the builder had chosen in run 006
+
 ## What would be a regression
 Two headings on the overdue list for one class spelled with different
 capitals; a search by class that misses a borrower because of a capital, in

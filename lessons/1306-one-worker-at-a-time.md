@@ -13,6 +13,10 @@ what they hold that is not closed.
 The person, run 013, 2026-11-20: "Accepted", typed, to the sixteen recommendations asked in one round before building (answer 8). The builder's: no assignment on a closed request; an
 inactive worker keeps what they hold; the worker's page.
 
+## State
+local
+- maintenance requests: the person's answer, run 013 (answer 8)
+
 ## What would be a regression
 A request assigned to a worker who is inactive or does not exist; an
 assignment on a done or cancelled request; an assignment with no row in the

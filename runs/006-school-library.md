@@ -6,6 +6,18 @@
   automated notice, not a typed message; it was taken as the prompt file this
   branch is named for.
 
+## Measures
+- questions asked: 14
+- of them as precedent to confirm: 4 · asked again in full, the earlier answer as the recommendation
+- defects found by looking, every case passing: 2 · L0034 in the scaffold, read in a passing case's output, and L0035 in the product, by driving it
+- minutes, first command to last commit: 55 · from the base commit to the last, the wait for the answer included
+- tokens in, not from cache: · the record does not say, and the session's transcript went with its container
+- tokens written to cache:
+- tokens read from cache:
+- tokens out:
+
+Written in run 014 from what this record says below (L1404); empty where it does not say.
+
 ## Questions
 
 One round, 14 questions, each with a recommendation, asked before anything

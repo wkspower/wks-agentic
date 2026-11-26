@@ -15,6 +15,13 @@ Accepted by the person on 2026-11-19 (run 005), from a one-line summary of this 
 The case was made general in run 006, 2026-11-20, when the school library
 chose this label; what it needs to know of a product is in `surface/` (L0024).
 
+## State
+candidate
+- pet shop: the person's answers, run 001 (3, 4 and 7); the overwrite found by hand in the wizardly-cerf run
+- school library: the person's "Ok" to this label, offered with the lessons it brings, run 006
+- school canteen: the person's "Accepted" to this label, offered with the lessons it brings, run 012
+- maintenance requests: the person's "Accepted" to this label, offered with the lessons it brings, run 013
+
 ## What would be a regression
 A second program that changes the database, an import from outside the
 standard library, the shop answering on an address other than loopback, or

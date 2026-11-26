@@ -18,6 +18,10 @@ returned loans also holds the loans that ended as lost, which follows from
 the change to L0031 and has the same source.
 Accepted by the person on 2026-11-20 with one "ok", from a one-line summary of this lesson given in another session; the person has not read this file.
 
+## State
+candidate · asked before: what the lists show
+- school library: the person's answer, run 006 (answer 12), asked again with the pet shop's answer recommended
+
 ## What would be a regression
 More than 200 titles, borrowers or returned loans on one page, a page silent
 about rows it does not show, a search that returns rows that do not match,

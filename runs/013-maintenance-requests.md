@@ -5,6 +5,18 @@
   arrived as an automated notice, not a typed message; it was taken as the prompt file this branch
   is named for, and nothing was built on it until the person had answered.
 
+## Measures
+- questions asked: 16
+- of them as precedent to confirm: 4 · asked again in full, the earlier answer as the recommendation
+- defects found by looking, every case passing: 1 · L0042, read in a screenshot
+- minutes, first command to last commit: 85 · 65 from the answer to the last commit of the build, and 20 from the first command to the last commit of taking the base in
+- tokens in, not from cache: · the record does not say, and the session's transcript went with its container
+- tokens written to cache:
+- tokens read from cache:
+- tokens out:
+
+Written in run 014 from what this record says below (L1404); empty where it does not say.
+
 ## What the session had at its start
 
 Before its first action, a text beginning "Lessons at the start of this session", from the

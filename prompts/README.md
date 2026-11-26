@@ -19,6 +19,8 @@ to come from `CLAUDE.md` and the lessons; that is what is being tested.
 Add `runs/NNN-slug.md` on the run's branch with:
 
 - the prompt file and the branch;
+- `## Measures`, the eight lines `./check` asks for, each a whole number or empty
+  (L1404): `./check --tokens` gives the four token lines before the last commit;
 - the questions asked, in how many rounds, and how long each waited;
 - lessons added: how many with a case, how many prose only, and whether each
   case was committed before the fix it guards;

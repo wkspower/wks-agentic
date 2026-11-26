@@ -24,6 +24,13 @@ builder's choice between the two ways of making the sentence true; the
 person had not seen it when it was built.
 Accepted by the person on 2026-11-20 with one "ok", from a one-line summary of this lesson given in another session; the person has not read this file. That the scan field comes back empty was named in that summary and kept.
 
+## State
+candidate
+- school library: a defect found by driving it with all 19 cases passing, run 006
+- school canteen: the person's "Accepted" to this label, offered with the lessons it brings, run 012
+- maintenance requests: the person's "Accepted" to this label, offered with the lessons it brings, run 013
+Its case passes with no event on: the pet shop (run 013).
+
 ## What would be a regression
 A form that comes back empty after a refusal; a scanned field that comes
 back with the last scan in it; a refusal page that says the typed values

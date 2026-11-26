@@ -107,6 +107,13 @@ session; the person has not seen it.
 The reasons above the tracker's paragraph are the library's and stay as
 written.
 
+## State
+candidate
+- school library: a defect read in a screenshot with all 25 cases passing, run 010
+- school canteen: the same defect read in a screenshot, the lesson not in force there, run 012
+- maintenance requests: the same defect read in a screenshot, the lesson not in force there, run 013
+Its case passes with no event on: the pet shop (runs 012 and 013).
+
 ## What would be a regression
 At 1100 px or 800 px, with names of several words and of ordinary length
 and rows that say the most they can (in the library a loan both overdue and

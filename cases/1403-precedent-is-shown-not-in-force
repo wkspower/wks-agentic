@@ -1,0 +1,171 @@
+#!/usr/bin/env python3
+"""Case of lesson L1403 (lessons/1403-precedent-is-shown-not-in-force.md).
+Origin: run 014, 2026-11-26. Runs 006, 012 and 013 each asked four questions earlier
+products had answered and offered the earlier answer, because every product's rules were
+in front of them; L1401 takes those rules away from a new product's session.
+Works out from precedent/, the states in the lesson files and the surfaces, without the
+check's code, which products answered each question, and looks for that in what the
+SessionStart hook's command prints with no product. Then a fifth product answers one,
+and a product is put in the tree to see that precedent puts no case in force.
+Every tree is a copy of this one with a small change (L0002). Run from the repository root."""
+import glob
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+LINE = re.compile(r"- \*\*(L\d{4})\*\* \[([^\]]+)\]")
+HOOK = '"${CLAUDE_PROJECT_DIR}"/check --start'
+
+
+def label(text):
+    return " ".join(text.split()).lower()
+
+
+def section(text, name):
+    found = re.search(r"^## %s[^\n]*\n(.*?)(?=^## |\Z)" % name, text, re.M | re.S)
+    return " ".join(found.group(1).split()) if found else ""
+
+
+def read(path):
+    with open(path, encoding="utf-8") as handle:
+        return handle.read()
+
+
+def answered(tree):
+    """name of each question in precedent/ -> (question, answer, the products whose own lessons name it)."""
+    products = {label(json.loads(read(path))["label"]) for path in glob.glob(os.path.join(tree, "surface", "*.json"))}
+    of = {}
+    for line in read(os.path.join(tree, "LESSONS.md")).splitlines():
+        found = LINE.match(line)
+        if found:
+            of[found.group(1)] = [label(word) for word in found.group(2).split(",")]
+    named = {}
+    for path in glob.glob(os.path.join(tree, "lessons", "*.md")):
+        first = section(read(path), "State").split(" - ")[0]
+        lesson = "L" + os.path.basename(path)[:4]
+        if "asked before:" in first and all(word in products for word in of.get(lesson, ["?"])):
+            for name in first.split("asked before:")[1].split(";"):
+                named.setdefault(label(name), set()).update(of[lesson])
+    found = {}
+    for path in sorted(glob.glob(os.path.join(tree, "precedent", "*.md"))):
+        text = read(path)
+        name = label(text.splitlines()[0].lstrip("# "))
+        found[name] = (section(text, "Question"), section(text, "Answer"), sorted(named.get(name, ())))
+    return found
+
+
+def start(tree, command=HOOK):
+    done = subprocess.run(["sh", "-c", command], cwd=tempfile.gettempdir(), capture_output=True, text=True, timeout=60,
+                          env=dict(os.environ, CLAUDE_PROJECT_DIR=os.path.abspath(tree)))
+    return done.stdout if done.returncode == 0 else ""
+
+
+def refusal(tree, command=HOOK):
+    """Why a new product's session would ask a bare question that earlier products answered, or None."""
+    out = start(tree, command)
+    questions = answered(tree)
+    if not questions:
+        return "no question in precedent/: nothing was measured"
+    if "not a rule in force" not in out:
+        return "the text does not say that precedent is not a rule in force"
+    for name, (question, answer, products) in questions.items():
+        lines = [line for line in out.splitlines() if question and question in line]
+        if not question or not answer or len(lines) != 1:
+            return "the question '%s' is not put once in the text, as it was asked" % name
+        if answer not in lines[0]:
+            return "'%s' is shown without how it was answered" % name
+        if len(products) < 2 or not re.search(r"\b%d products\b" % len(products), lines[0]) or \
+                any(product not in lines[0] for product in products):
+            return "'%s' was answered by %d products (%s), and the text does not say so: %s" % (
+                name, len(products), ", ".join(products), lines[0][:80])
+    return None
+
+
+def fail(what):
+    print(what)
+    sys.exit(1)
+
+
+def copy(work, name):
+    tree = os.path.join(work, name)
+    shutil.copytree(".", tree, ignore=shutil.ignore_patterns(".git", "__pycache__", "node_modules", "*.db*", "product"))
+    return tree
+
+
+def cases(tree):
+    done = subprocess.run([os.path.join(tree, "check"), "--cases"], capture_output=True, text=True, timeout=60)
+    return sorted(done.stdout.split())
+
+
+work = tempfile.mkdtemp()
+try:
+    base = copy(work, "base")
+    why = refusal(base)
+    if why:
+        fail("with no product: " + why)
+    questions = answered(base)
+    first = sorted(questions)[0]
+    count = len(questions[first][2])
+
+    # A fifth product answers the first question the same way: one more product is counted, and named.
+    more = copy(work, "fifth")
+    with open(os.path.join(more, "surface", "fifth.json"), "w", encoding="utf-8") as handle:
+        json.dump({"label": "fifth product", "main": "product/fifth.py"}, handle)
+    with open(os.path.join(more, "LESSONS.md"), "a", encoding="utf-8") as handle:
+        handle.write("- **L1490** [fifth product] The fifth product answers as the others did. · prose: planted\n")
+    with open(os.path.join(more, "lessons", "1490-x.md"), "w", encoding="utf-8") as handle:
+        handle.write("# L1490\n\n## Reason\nBecause.\n\n## Source\nPlanted.\n\n## State\ncandidate · asked before: %s\n"
+                     "- fifth product: the person's answer\n" % first)
+    why = refusal(more)
+    if why:
+        fail("after a fifth product answered '%s': %s" % (first, why))
+    if len(answered(more)[first][2]) != count + 1:
+        fail("a fifth product answered '%s' and is not counted" % first)
+
+    # Not in force: a product that declares only labels of practice runs no case of a lesson that answers a question.
+    with_product = copy(work, "product")
+    practice = sorted({word for line in read("LESSONS.md").splitlines() if LINE.match(line)
+                       for word in [label(w) for w in LINE.match(line).group(2).split(",")]}
+                      - {label(json.loads(read(path))["label"]) for path in glob.glob("surface/*.json")})
+    os.makedirs(os.path.join(with_product, "product"))
+    with open(os.path.join(with_product, "product", "LABELS"), "w", encoding="utf-8") as handle:
+        handle.write("\n".join(practice) + "\n")
+    answering = {"L" + os.path.basename(path)[:4] for path in glob.glob("lessons/*.md")
+                 if "asked before:" in section(read(path), "State")}
+    running = set()
+    for case in cases(with_product):
+        running.update(re.findall(r"\blesson (L\d{4})\b", "".join(read(os.path.join(with_product, case)).splitlines(True)[:6])))
+    if not answering or answering & running:
+        fail("%d lessons answer a question asked before, and a product that chose only practice runs the cases of %s"
+             % (len(answering), sorted(answering & running)))
+
+    WRONG = {
+        "a hook that prints the labels and no precedent": '"${CLAUDE_PROJECT_DIR}"/check --lessons',
+        "a hook that drops the answers": HOOK + " | cut -c1-120",
+        "a hook that gives the questions bare": HOOK + " | sed 's/Answered by.*//'",
+    }
+    for name, command in WRONG.items():
+        if not refusal(base, command):
+            fail("wrong variant ACCEPTED: %s" % name)
+    spoiled = 0
+    for name, spoil in {
+        "a question that no product's lesson names": lambda t: open(os.path.join(t, "precedent", "zz.md"), "w").write(
+            "# never asked\n\n## Question\nWhy?\n\n## Answer\nBecause.\n"),
+        "a question with no answer": lambda t: open(sorted(glob.glob(os.path.join(t, "precedent", "*.md")))[0], "w").write(
+            "# %s\n\n## Question\n%s\n" % (first, questions[first][0])),
+    }.items():
+        tree = copy(work, "spoiled-%d" % spoiled)
+        spoil(tree)
+        if subprocess.run([os.path.join(tree, "check"), "--states"], capture_output=True).returncode == 0:
+            fail("wrong tree ACCEPTED by ./check --states: %s" % name)
+        spoiled += 1
+finally:
+    shutil.rmtree(work, ignore_errors=True)
+print("%d questions asked before are put to a new product's session, each with its answer and its products (%s); a "
+      "fifth product that answers one is counted; a product of practice alone runs none of the cases of the %d lessons "
+      "that answer them; %d wrong hooks and %d wrong trees refused"
+      % (len(questions), ", ".join("%d" % len(v[2]) for v in questions.values()), len(answering), len(WRONG), spoiled))

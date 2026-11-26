@@ -17,7 +17,8 @@ import tempfile
 
 ENV = dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_SYSTEM=os.devnull, GIT_AUTHOR_NAME="case",
            GIT_AUTHOR_EMAIL="case@example.invalid", GIT_COMMITTER_NAME="case", GIT_COMMITTER_EMAIL="case@example.invalid")
-LESSON = "# L%s\n\n## Reason\nBecause.\n\n## Source\nA run.\n"
+LESSON = "# L%s\n\n## Reason\nBecause.\n\n## Source\nA run.\n\n## State\nlocal\n- a run: it happened\n"  # a state since run 014 (L1402)
+MEASURES = "\n## Measures\n" + "".join("- %s:\n" % key for key in ("questions asked", "of them as precedent to confirm", "defects found by looking, every case passing", "minutes, first command to last commit", "tokens in, not from cache", "tokens written to cache", "tokens read from cache", "tokens out"))  # L1404
 CASE = "#!/bin/sh\n# Case of lesson L%s\necho '1 thing measured'\n"
 
 
@@ -42,7 +43,7 @@ def lesson(tree, number, record=None):
     write(tree, "lessons/%s-y.md" % number, LESSON % number)
     write(tree, "cases/%s-y" % number, CASE % number, True)
     if record:
-        write(tree, "runs/%s.md" % record, "# Run\n")
+        write(tree, "runs/%s.md" % record, "# Run\n" + MEASURES)
 
 
 def run(tree, *command):

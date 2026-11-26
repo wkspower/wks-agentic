@@ -65,6 +65,10 @@ time, "fixing the lesson numbering first". The scheme, the closed sequence,
 the record begun with the first lesson and `--next` are this run's (011).
 The person has not seen this lesson.
 
+## State
+local
+- the scaffold: the coordinating session's instruction, run 011
+
 ## What would be a regression
 A lesson numbered L0043 to L0099; a lesson past L0042 whose first two
 digits name no run the tree has a record of; a lesson given a new number

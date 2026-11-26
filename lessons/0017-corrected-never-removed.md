@@ -16,6 +16,10 @@ Kept by the person, run 004, 2026-11-19 (answer 2 of 3: a pet stays with the
 customer it was entered under).
 Accepted by the person on 2026-11-19 (run 005), from a one-line summary of this lesson given in another session; the person has not read this file.
 
+## State
+candidate · asked before: corrected, never removed
+- pet shop: the person's answer, run 002 (answer 4 of 4), kept in run 004
+
 ## What would be a regression
 An edit that skips a bound, changes another row, gives the row a new id or
 moves a pet to another customer; or any address that removes a customer, a

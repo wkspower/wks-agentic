@@ -1,0 +1,127 @@
+#!/usr/bin/env python3
+"""Case of lesson L1401 (lessons/1401-a-products-lessons-are-its-own.md).
+Origin: run 014, 2026-11-26. A session that started a new product was given every
+product's rules: 34 of the 43 lessons that were not `always`, in 8,861 of 10,000 characters.
+Runs the SessionStart hook's command as a session start does, in copies of this tree
+with no product, and works out without the check's code which lessons are one
+product's own: every label is the `label` of a file in surface/. Then gives the tree a
+fifth product with nine lessons and measures what that adds.
+Every tree is a copy of this one with a small change (L0002). Run from the repository root."""
+import glob
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+LINE = re.compile(r"- \*\*(L\d{4})\*\* \[([^\]]+)\]")
+CAP = 10000
+HOOK = '"${CLAUDE_PROJECT_DIR}"/check --start'
+
+
+def label(text):
+    return " ".join(text.split()).lower()
+
+
+def kinds(tree):
+    """The products, by their surfaces; the lines that are one product's own; the lines of practice."""
+    products = {}
+    for path in sorted(glob.glob(os.path.join(tree, "surface", "*.json"))):
+        with open(path, encoding="utf-8") as handle:
+            products[label(json.load(handle)["label"])] = 0
+    own, practice = [], []
+    for line in open(os.path.join(tree, "LESSONS.md"), encoding="utf-8").read().splitlines():
+        found = LINE.match(line)
+        if not found:
+            continue
+        labels = [label(word) for word in found.group(2).split(",")]
+        if all(word in products for word in labels):
+            own.append(line)
+            for word in labels:
+                products[word] += 1
+        else:
+            practice.append(line)
+    return products, own, practice
+
+
+def start(tree, command=HOOK):
+    done = subprocess.run(["sh", "-c", command], cwd=tempfile.gettempdir(), capture_output=True, text=True, timeout=60,
+                          env=dict(os.environ, CLAUDE_PROJECT_DIR=os.path.abspath(tree)))
+    return done.stdout if done.returncode == 0 else ""
+
+
+def refusal(tree, command=HOOK):
+    """Why a session starting a new product here would see another business's rules, or not see what it needs."""
+    products, own, practice = kinds(tree)
+    out = start(tree, command)
+    said = out.splitlines()
+    if not out:
+        return "the hook printed nothing", 0
+    shown = [line for line in own if line in said]
+    if shown:
+        return "%d lessons that are one product's own are shown, the first %s" % (len(shown), shown[0][:40]), len(out)
+    missing = [line for line in practice if line not in said]
+    if missing:
+        return "a lesson of practice is not shown: %s" % missing[0][:40], len(out)
+    for name, count in products.items():
+        if not any(re.match(r"\s*'%s': %d lessons?\b" % (re.escape(name), count), line) for line in said):
+            return "the product '%s' is not named with its %d lessons" % (name, count), len(out)
+    if len(out) > CAP:
+        return "%d characters, past the %d a session is given" % (len(out), CAP), len(out)
+    return None, len(out)
+
+
+def fail(what):
+    print(what)
+    sys.exit(1)
+
+
+def copy(work, name):
+    tree = os.path.join(work, name)
+    shutil.copytree(".", tree, ignore=shutil.ignore_patterns(".git", "__pycache__", "node_modules", "*.db*", "product"))
+    return tree
+
+
+def fifth(tree):
+    """A fifth product: its surface, and nine lessons of its own with their files."""
+    with open(os.path.join(tree, "surface", "fifth.json"), "w", encoding="utf-8") as handle:
+        json.dump({"label": "fifth product", "main": "product/fifth.py"}, handle)
+    with open(os.path.join(tree, "LESSONS.md"), "a", encoding="utf-8") as handle:
+        for place in range(90, 99):
+            handle.write("- **L14%02d** [fifth product] The fifth product's rule %d, a sentence of ordinary length "
+                         "that says what its business decided about one of its records and why.\n" % (place, place))
+
+
+work = tempfile.mkdtemp()
+try:
+    products, own, practice = kinds(".")
+    if len(products) < 2 or not own or not practice:
+        fail("%d products, %d lessons of their own and %d of practice: nothing to tell apart, so nothing was measured"
+             % (len(products), len(own), len(practice)))
+    base = copy(work, "base")
+    why, before = refusal(base)
+    if why:
+        fail("with no product: " + why)
+    more = copy(work, "fifth")
+    fifth(more)
+    why, after = refusal(more)
+    if why:
+        fail("after a fifth product: " + why)
+    if after - before > 80:
+        fail("a fifth product with nine lessons adds %d characters to the text at the start: more than its one line"
+             % (after - before))
+    WRONG = {
+        "a hook that prints every lesson line as well": HOOK + '; cat "${CLAUDE_PROJECT_DIR}"/LESSONS.md',
+        "a hook that prints what one product's label brings": '"${CLAUDE_PROJECT_DIR}"/check --lessons \'%s\'' % sorted(products)[0],
+        "a hook that prints only the first lines of the text": HOOK + " | head -3",
+    }
+    for name, command in WRONG.items():
+        if not refusal(base, command)[0]:
+            fail("wrong variant ACCEPTED: %s" % name)
+finally:
+    shutil.rmtree(work, ignore_errors=True)
+print("with no product the hook prints %d lessons of practice, none of the %d that are one product's own, and %d "
+      "products each with its count, in %d characters; a fifth product with nine lessons adds %d; %d of %d wrong "
+      "variants refused" % (len(practice), len(own), len(products), before, after - before, len(WRONG), len(WRONG)))

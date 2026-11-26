@@ -11,6 +11,18 @@
   25 lines, L0005 to L0036 and L0042, and said the next number, L1201. The
   session said so in its first message.
 
+## Measures
+- questions asked: 15
+- of them as precedent to confirm: 4 · asked again in full, the earlier answer as the recommendation
+- defects found by looking, every case passing: 2 · L0042, read in a screenshot, and L1209, by holding a connection open
+- minutes, first command to last commit: · the record gives two commit times and says the rest is not known
+- tokens in, not from cache: · the record does not say, and the session's transcript went with its container
+- tokens written to cache:
+- tokens read from cache:
+- tokens out:
+
+Written in run 014 from what this record says below (L1404); empty where it does not say.
+
 ## Questions
 
 One round, 15 questions, each with a recommendation, asked before anything

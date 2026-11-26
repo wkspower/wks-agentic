@@ -16,6 +16,10 @@ person's to confirm, and accepted with the rest.
 ## Source
 The person, run 013, 2026-11-20: "Accepted", typed, to the sixteen recommendations asked in one round before building (answer 9). The builder's: a corrected priority moves the day due.
 
+## State
+candidate · asked before: the server sets every date
+- maintenance requests: the person's answer, run 013 (answer 9)
+
 ## What would be a regression
 A date taken from a form; a day due other than 1, 7 or 30 days after the
 report; a request past due missing from the overdue list, or a done,

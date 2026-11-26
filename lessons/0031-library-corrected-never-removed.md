@@ -43,6 +43,10 @@ automated notice written in the person's voice, not as a typed message; see
 above; that is the builder's choice.
 Accepted by the person on 2026-11-20 with one "ok", from a one-line summary of this lesson given in another session; the person has not read this file. The change to lost while out was the person's, by the same "ok" to that summary's suggestion.
 
+## State
+candidate · asked before: corrected, never removed
+- school library: the person's answer, run 006 (answer 11), asked again with the pet shop's answer recommended; reversed in part in run 007
+
 ## What would be a regression
 An edit that skips a bound, changes another row or gives the row a new id;
 any address that removes a title, a copy or a borrower; a copy that is out

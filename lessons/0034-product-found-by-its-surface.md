@@ -23,6 +23,11 @@ source still in the tree. The case measured nothing about the library, and
 its summary line was the only sign.
 Accepted by the person on 2026-11-20 with one "ok", from a one-line summary of this lesson given in another session; the person has not read this file.
 
+## State
+local
+- school library: a defect in the scaffold, read in what a passing case printed, run 006
+Held, with no event: the school canteen and the maintenance tracker were each found by their surface from their first case on.
+
 ## What would be a regression
 A program name of some product in `caselib.py` or `caselib.js`; a case that
 starts a product without having asked for its surface; `product()` choosing

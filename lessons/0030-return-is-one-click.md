@@ -14,6 +14,10 @@ The person, run 006, 2026-11-20: "Ok" to the fourteen recommendations asked in
 one round before building (answer 10).
 Accepted by the person on 2026-11-20 with one "ok", from a one-line summary of this lesson given in another session; the person has not read this file.
 
+## State
+candidate · asked before: one click or a question page
+- school library: the person's answer, run 006 (answer 10), asked again with the pet shop's answer recommended
+
 ## What would be a regression
 A list of loans without a form that posts to the return address of each
 open loan, a page that asks before returning, a GET that returns, a second

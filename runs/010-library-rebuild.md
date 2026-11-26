@@ -4,6 +4,18 @@
 - **Branch:** `run/010-library-rebuild`, 2026-11-20, started from one commit
   with no history and no `product/`. No other branch was read or fetched.
 
+## Measures
+- questions asked: 0
+- of them as precedent to confirm: 0
+- defects found by looking, every case passing: 1 · L0042, read in screenshots, at 1100 px and again at 800 px
+- minutes, first command to last commit: 20
+- tokens in, not from cache: · the record does not say, and the session's transcript went with its container
+- tokens written to cache:
+- tokens read from cache:
+- tokens out:
+
+Written in run 014 from what this record says below (L1404); empty where it does not say.
+
 ## What the session had at its start, and how it knows
 
 Before its first action the session had a text that begins "Lessons at the

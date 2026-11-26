@@ -7,6 +7,18 @@
 - This record was begun with the run's first lesson, as L1101 asks, and
   written in full at the end.
 
+## Measures
+- questions asked: 0
+- of them as precedent to confirm: 0
+- defects found by looking, every case passing: 1 · `./bring --try` stopped on the real branches, which share no history with the base
+- minutes, first command to last commit: · the record says "not timed"
+- tokens in, not from cache: · the record does not say, and the session's transcript went with its container
+- tokens written to cache:
+- tokens read from cache:
+- tokens out:
+
+Written in run 014 from what this record says below (L1404); empty where it does not say.
+
 ## How the instruction arrived
 
 As an automated notice written by the coordinating session, which says so

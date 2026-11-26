@@ -20,7 +20,15 @@ case in force once, there (L0019, L0038).
 No session is told to run this file to see its lessons. The SessionStart hook
 in .claude/settings.json runs `check --start`, and what that prints is put in
 front of the session by Claude Code: the lessons in force besides those in
-CLAUDE.md, or, with no product, every label and what it brings (L0041).
+CLAUDE.md, or, with no product, every label of practice and what it brings (L0041).
+
+A product is named by the label of its file under surface/. A lesson whose every
+label is such a name is that product's own, its specification: with no product,
+the start text gives of each product its name and a count, and none of its
+lessons (L1401). Each lesson's file says its state under `## State` (L1402); a
+question products of two or more answered is a file in precedent/ and is put in
+the start text as evidence, never in force (L1403); every run record states
+eight measures under `## Measures` (L1404).
 
 Usage: ./check [TREE]       check a tree (default: the one this file is in)
        ./check --start      print what a session is given at its start; the hook runs this, and it always ends with 0
@@ -28,10 +36,14 @@ Usage: ./check [TREE]       check a tree (default: the one this file is in)
        ./check --lessons LABEL ...   print the lessons a label brings
        ./check --next       print the number the next lesson of this run takes; the start text says it too
        ./check --cases      print the cases in force, one per line, and run nothing
+       ./check --states     print how many lessons are in each state and what is wrong with any, and run nothing
+       ./check --measures   print the measures every run record states
+       ./check --tokens [TRANSCRIPT]   add up what this session's transcript says it used
        ./check --selftest   run the check against wrong trees it must refuse
        ./check --plant DIR  write the small right tree of the selftest to DIR, for a case to spoil
 """
 import compileall
+import glob
 import json
 import os
 import re
@@ -50,6 +62,13 @@ SETTINGS = os.path.join(".claude", "settings.json")
 HOOK = '"${CLAUDE_PROJECT_DIR}"/check --start'  # run by Claude Code at every start of a session
 HEAD = "Lessons at the start of this session"  # CLAUDE.md says a session without this text was not given its lessons
 LAST_PLAIN = 42  # the plain sequence of lesson numbers ended at L0042; past it a number is a run and a place in it (L1101)
+STATES = ("local", "candidate", "common", "retired")  # L1402
+RULED = {"common": "Accepted as common:", "retired": "Retired:"}  # the line such a state must carry, with something after it
+ASKED = "asked before:"  # on the first line of the state of a product's own lesson: the questions in precedent/ it answers
+MEASURES = ("questions asked", "of them as precedent to confirm", "defects found by looking, every case passing",
+            "minutes, first command to last commit", "tokens in, not from cache", "tokens written to cache",
+            "tokens read from cache", "tokens out")  # L1404: in every run record, in this order, a whole number or empty
+USAGE = ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens", "output_tokens")  # as MEASURES[4:]
 CAP = 10000  # characters of a hook's output that Claude Code puts in the context; past it, a preview of 2,000 and a file's path
 
 
@@ -260,6 +279,158 @@ def lines_of(path):
     return len(read(path).splitlines())
 
 
+def products(tree):
+    """The products there are: the label of each file under surface/ (L0034, L1401)."""
+    found = []
+    for name in names(tree, "surface"):
+        try:
+            found.append(label(json.loads(read(os.path.join(tree, "surface", name)))["label"]))
+        except (ValueError, KeyError, TypeError, AttributeError):
+            pass  # a surface that cannot be read names no product; the cases that need it say so
+    return found
+
+
+def own(labels, made):
+    """A lesson is a product's own, its specification, when every label it carries is a product's name."""
+    return all(word in made for word in labels)
+
+
+def precedents(tree, problems):
+    """The questions asked before: name -> (question, answer), from precedent/*.md."""
+    found = {}
+    for name in names(tree, "precedent"):
+        text = read(os.path.join(tree, "precedent", name))
+        title = label(text.splitlines()[0].lstrip("# ")) if text.startswith("# ") else ""
+        question, answer = (" ".join(section(text, part).split()) for part in ("Question", "Answer"))
+        if not (title and question and answer) or title in found:
+            problems.append("precedent/%s: a question asked before is a file that begins `# its name`, like no other, "
+                            "and says the question under `## Question` and how it was answered under `## Answer`" % name)
+        else:
+            found[title] = (question, answer)
+    return found
+
+
+def states(tree, lines, made, problems):
+    """Each lesson's state, from `## State` in its file (L1402), and who answered each question asked before (L1403).
+
+    Returns lesson -> state, and question -> ((question, answer), the products whose own lessons name it)."""
+    asked = precedents(tree, problems)
+    found, answered = {}, {name: [] for name in asked}
+    for lesson, labels, _, _ in lines:
+        mine = glob.glob(os.path.join(tree, "lessons", lesson[1:] + "-*.md"))
+        if len(mine) != 1 or not read(mine[0]):
+            continue  # said elsewhere: no file, two files, or an empty one
+        text = section(read(mine[0]), "State")
+        first, _, rest = text.partition("\n")
+        state, _, naming = first.partition("·")
+        state = state.strip()
+        if state not in STATES:
+            problems.append("%s: its file says no state under `## State`. The first line there is one of %s"
+                            % (lesson, ", ".join(STATES)) if not text else
+                            "%s: the state '%s' is none of %s" % (lesson, state[:30], ", ".join(STATES)))
+            continue
+        found[lesson] = state
+        who = []
+        for line in rest.splitlines():
+            if line.startswith("- ") and ":" in line and label(line[2:].split(":")[0]) not in who:
+                who.append(label(line[2:].split(":")[0]))
+        named = [label(name) for name in naming.split(ASKED)[1].split(";")] if ASKED in naming else []
+        for name in named:
+            if name not in asked:
+                problems.append("%s answers '%s', and no file in precedent/ is of that name" % (lesson, name))
+            elif not own(labels, made):
+                problems.append("%s answers a question asked before and is not one product's own lesson: precedent is "
+                                "of what products decided for themselves (L1403)" % lesson)
+            else:
+                answered[name] += [word for word in labels if word not in answered[name]]
+        if state in RULED:
+            if not any(line.startswith(RULED[state]) and line[len(RULED[state]):].strip() for line in rest.splitlines()):
+                problems.append("%s is %s and its state has no line `%s` that says %s" % (
+                    lesson, state, RULED[state], "who ruled, when, what they saw and how they said it (L0037). No session "
+                    "makes a lesson common" if state == "common" else "what replaced it, or that it never fires"))
+            continue
+        if not who:
+            problems.append("%s is %s with no event under its state: one line for each that met it, `- who: how`" % (lesson, state))
+        elif own(labels, made):
+            if (state == "candidate") != bool(named):
+                problems.append("%s is a product's own lesson: it is a candidate when it answers a question asked before, "
+                                "named on the first line of its state (`candidate · %s NAME`), and local when not" % (lesson, ASKED))
+        elif (state == "candidate") != (len(who) > 1):
+            problems.append("%s is %s and its state holds the events of %d (%s): a candidate is a lesson a second "
+                            "product met, and a local one a lesson only one did" % (lesson, state, len(who), ", ".join(who)))
+    for name, by in answered.items():
+        if len(by) < 2:
+            problems.append("precedent '%s' is named by the lessons of %d product%s: a question is precedent when "
+                            "products of two or more answered it" % (name, len(by), "" if len(by) == 1 else "s"))
+    return found, {name: (asked[name], by) for name, by in answered.items()}
+
+
+def measures(tree, problems):
+    """What each run record states under `## Measures` (L1404): record -> the eight values, each digits or empty."""
+    found = {}
+    for name in names(tree, "runs"):
+        if not re.match(r"\d{3}-.*\.md$", name):
+            continue
+        got = []
+        for line in section(read(os.path.join(tree, "runs", name)), "Measures").splitlines():
+            if line.startswith("- "):
+                key, _, value = line[2:].partition(":")
+                got.append((key.strip(), value.split("·")[0].strip()))
+        if tuple(key for key, _ in got) != MEASURES:
+            problems.append("runs/%s does not state its measures: a section `## Measures` with these lines in this order, "
+                            "each a whole number or empty: %s" % (name, "; ".join("`- %s:`" % key for key in MEASURES)))
+        elif not all(re.match(r"\d*$", value) for _, value in got):
+            problems.append("runs/%s: the measure '%s' is neither a whole number nor empty. What the record does not say "
+                            "stays empty, and none is estimated; a word about a number goes after ` · `"
+                            % (name, [key for key, value in got if not re.match(r"\d*$", value)][0]))
+        else:
+            found[name] = [value for _, value in got]
+    return found
+
+
+def print_measures(tree):
+    problems = []
+    for name, values in measures(tree, problems).items():
+        print("run %s: %s" % (name[:3], " · ".join("%s %s" % (key, value or "-") for key, value in zip(MEASURES, values))))
+    print("\n".join("FAIL " + problem for problem in problems) or "- is a measure the record does not say")
+    return not problems
+
+
+def print_tokens(path):
+    """Add up the `usage` of every answer of the model in a session's transcript, each answer once (L1404)."""
+    if path is None:
+        session = os.environ.get("CLAUDE_CODE_SESSION_ID", "")
+        found = glob.glob(os.path.join(os.path.expanduser("~"), ".claude", "projects", "*", session + ".jsonl")) if session else []
+        if len(found) != 1:
+            print("no transcript found for this session (CLAUDE_CODE_SESSION_ID is %s, and ~/.claude/projects/*/ holds %d "
+                  "file of that name): its tokens are not known here. Leave the four measures empty."
+                  % (session or "not set", len(found)))
+            return False
+        path = found[0]
+    answers, times = {}, []
+    for line in read(path).splitlines():
+        try:
+            entry = json.loads(line)
+            use = entry["message"]["usage"] if entry.get("type") == "assistant" else None
+            times += [entry["timestamp"]] if entry.get("timestamp") else []
+        except (ValueError, KeyError, TypeError, AttributeError):
+            continue
+        if use:  # one answer is written once for each of its parts: the last written is kept
+            answers[entry["message"].get("id") or len(answers)] = use
+    if not answers:
+        print("%s holds no answer of the model with its use: the tokens are not known. Leave the four measures empty." % path)
+        return False
+    for key, field in zip(MEASURES[4:], USAGE):
+        print("- %s: %d" % (key, sum(int(use.get(field) or 0) for use in answers.values())))
+    spent = ""
+    if times:
+        clock = [time.mktime(time.strptime(stamp[:19], "%Y-%m-%dT%H:%M:%S")) for stamp in (min(times), max(times))]
+        spent = " between %s and %s (%d minutes)" % (min(times)[:16], max(times)[:16], round((clock[1] - clock[0]) / 60))
+    print("from %d answers of the model%s, in %s. What the transcript holds up to now, each answer once; not what a "
+          "sub-agent used unless it is in this file, and not the bill." % (len(answers), spent, path))
+    return True
+
+
 def record(tree):
     """What the tree says, before any case runs."""
     problems = []
@@ -271,6 +442,23 @@ def record(tree):
     chosen = declared(tree, carried, problems)
     numbering(tree, lines, problems)
     return problems, lines, carried, chosen, set(chosen) | {ALWAYS}
+
+
+def counted(by):
+    return "%d product%s (%s)" % (len(by), "" if len(by) == 1 else "s", ", ".join(by))
+
+
+def print_states(tree):
+    """How many lessons are in each state, who answered each question asked before, and what is wrong with any."""
+    problems = []
+    lines = lessons(tree, [])
+    found, answered = states(tree, lines, products(tree), problems)
+    for name, (_, by) in answered.items():
+        print("  precedent '%s': %s" % (name, counted(by)))
+    print("  states: " + " · ".join("%s %d" % (state, list(found.values()).count(state)) for state in STATES))
+    for problem in problems:
+        print("FAIL " + problem)
+    return not problems
 
 
 def count(number):
@@ -302,8 +490,9 @@ def print_lessons(tree, asked):
     return True
 
 
-def start_text(lines, carried, chosen, problems=(), run=""):
-    """What the hook puts in front of a session: the lessons in force besides `always`, or every label with its lessons."""
+def start_text(lines, carried, chosen, problems=(), run="", made=(), answered=None):
+    """What the hook puts in front of a session: the lessons in force besides `always`; or, with no product, every
+    label of practice with its lessons, each product with a count, and the questions asked before (L1401, L1403)."""
     out = ["%s, printed by `./check --start` from the SessionStart hook in `%s`." % (HEAD, SETTINGS)]
     out += [run] if run else []
     if problems:
@@ -319,10 +508,23 @@ def start_text(lines, carried, chosen, problems=(), run=""):
         out += ["  '%s': %s" % (word, count(len(carried[word]))) for word in off]
     else:
         out.append("No product in this tree: only the `always` lessons in `%s` are in force. A product says what it "
-                   "is in `%s`, one label per line. The labels that exist, and the lessons each brings:" % (ENTRY, DECLARED))
+                   "is in `%s`, one label per line. The labels of common practice, and the lessons each brings:" % (ENTRY, DECLARED))
         for word in off:
-            out.append("  '%s': %s" % (word, count(len(carried[word]))))
-            out += [line for _, labels, _, line in lines if word in labels]
+            if word not in made:
+                out.append("  '%s': %s" % (word, count(len(carried[word]))))
+                out += [line for _, labels, _, line in lines if word in labels and not own(labels, made)]
+        mine = [word for word in off if word in made]
+        if mine:
+            out.append("The products there are. The lessons of each are its own specification: not shown here, and not "
+                       "for another product to follow.")
+            out += ["  '%s': %s" % (word, count(sum(1 for _, labels, _, _ in lines if word in labels and own(labels, made))))
+                    for word in mine]
+        if answered:
+            out.append("Asked before, of those products. This is precedent: evidence to put to the person (\"%d products "
+                       "answered this way; the same here?\"), not a rule in force."
+                       % max(len(by) for _, by in answered.values()))
+            out += ["- %s. Asked: %s Answered by %s: %s" % (name, question, counted(by), answer)
+                    for name, ((question, answer), by) in answered.items()]
     return "\n".join(out) + "\n"
 
 
@@ -330,13 +532,15 @@ def print_start(tree):
     """Never fails: when a hook ends with an error, Claude Code shows the session nothing of what it printed."""
     try:
         problems, lines, carried, chosen, _ = record(tree)
-        sys.stdout.write(start_text(lines, carried, chosen, problems, next_number(tree)[1]))
+        made = products(tree)
+        answered = states(tree, lines, made, [])[1]  # what is wrong with a state is the check's to say, not the start's
+        sys.stdout.write(start_text(lines, carried, chosen, problems, next_number(tree)[1], made, answered))
     except Exception as error:  # whatever is wrong, the session is told and goes on
         print("%s could not be printed (%s). Run `./check` and put that right first." % (HEAD, error))
     return 0
 
 
-def hook_problems(tree, lines, carried, chosen):
+def hook_problems(tree, lines, carried, chosen, made, answered):
     """The hook is there in the form Claude Code documents, and what it prints fits in what a hook may print."""
     problems = []
     try:
@@ -352,7 +556,7 @@ def hook_problems(tree, lines, carried, chosen):
         problems.append("%s: the SessionStart hook has a matcher, so it does not fire at every start (a new session, "
                         "a resume, a clear, a compaction)" % SETTINGS)
     run = next_number(tree)[1]  # on a run's branch the text also says the next lesson number, about 200 characters
-    sizes = [len(start_text(lines, carried, chosen, run=run)), len(start_text(lines, carried, [], run=run))]
+    sizes = [len(start_text(lines, carried, picked, run=run, made=made, answered=answered)) for picked in (chosen, [])]
     for size, where in zip(sizes, ("this tree", "this tree without its product")):
         if size > CAP:
             problems.append("`./check --start` prints %d characters for %s, and past %d Claude Code gives a session "
@@ -364,6 +568,9 @@ def check(tree, only_list=False):
     problems, lines, carried, chosen, on = record(tree)
     files = lesson_files(tree, lines, problems)
     cases = case_files(tree, lines, problems)
+    made = products(tree)
+    state_of, answered = states(tree, lines, made, problems)
+    measures(tree, problems)
     if only_list:
         for lesson, labels, _, _ in lines:
             if on & set(labels) and cases[lesson]:
@@ -404,12 +611,15 @@ def check(tree, only_list=False):
         shutil.rmtree(work, ignore_errors=True)
     if not lines:
         problems.append("no lesson found: an empty record is not a result")
-    more, at_start = hook_problems(tree, lines, carried, chosen)
+    more, at_start = hook_problems(tree, lines, carried, chosen, made, answered)
     problems += more
     for word in sorted(carried, key=lambda word: (word != ALWAYS, word)):
         print("  label '%s': %s, %s" % (word, "on" if word in on else "off", count(len(carried[word]))))
     for lesson in off:
         print("  not in force: %s" % lesson)
+    for name, (_, by) in answered.items():
+        print("  precedent '%s': %s" % (name, counted(by)))
+    print("  states: " + " · ".join("%s %d" % (state, list(state_of.values()).count(state)) for state in STATES))
     print("  the cases ran in a copy of the tree: %d source files of the product compiled and taken out of it%s"
           % (compiled, "; left in product/ as they are: " + ", ".join(kept) if kept else ""))
     entry = len(read(os.path.join(tree, ENTRY)).encode("utf-8"))
@@ -434,7 +644,8 @@ def line(number="0001", labels="always", case=True):
     return "- **L%s** [%s] One true thing.%s\n" % (number, labels, "" if case else " · prose: a judgement")
 
 
-GOOD_LESSON = "# L0001\n\n## Reason\nBecause.\n\n## Source\nA run.\n"
+GOOD_LESSON = "# L0001\n\n## Reason\nBecause.\n\n## Source\nA run.\n\n## State\nlocal\n- a run: it happened\n"
+GOOD_RECORD = "# Run %s\n\n## Measures\n" + "".join("- %s:\n" % key for key in MEASURES)
 GOOD_CASE = "#!/bin/sh\n# Case of lesson L%s\necho '1 thing measured'\n"
 BAD_CASE = "#!/bin/sh\n# Case of lesson L%s\necho no\nexit 1\n"
 
@@ -491,7 +702,7 @@ RIGHT = {
         lambda t: write(t, "cases/0007-y", GOOD_CASE % "0002", True), "cases run 3"),
     # Since run 011 (L1101): a number is a run and a place in it.
     "the first lesson of run 12, in a tree with the record of run 12": (
-        lambda t: third(t, "1201") or write(t, "runs/012-x.md", "# Run 012\n"), "in force 3 · not in force 0"),
+        lambda t: third(t, "1201") or write(t, "runs/012-x.md", GOOD_RECORD % "012"), "in force 3 · not in force 0"),
 }
 
 WRONG = {
@@ -541,7 +752,10 @@ WRONG = {
     # Since run 011 (L1101): the plain sequence ended at L0042, and a lesson past it belongs to a run the tree has a record of.
     "a lesson that takes the next number of the plain sequence": lambda t: third(t, "0043"),
     "a lesson of run 12 in a tree with no record of run 12": lambda t: third(t, "1201"),
-    "a lesson of run 12 when the tree has the record of another run": lambda t: third(t, "1201") or write(t, "runs/013-x.md", "# Run 013\n"),
+    # Since run 014: a lesson has a state (L1402) and a run record its measures (L1404). More wrong trees are in their cases.
+    "a lesson with no state": lambda t: write(t, "lessons/0002-x.md", GOOD_LESSON.split("## State")[0]),
+    "a run record that does not state its measures": lambda t: third(t, "1201") or write(t, "runs/012-x.md", "# Run 012\n"),
+    "a lesson of run 12 when the tree has the record of another run": lambda t: third(t, "1201") or write(t, "runs/013-x.md", GOOD_RECORD % "013"),
 }
 
 NOT_CAUGHT = (
@@ -551,7 +765,9 @@ NOT_CAUGHT = (
     "or too widely; a product that leaves out a label it should have chosen; "
     "a case under a general label that only works on the product it was born in; "
     "a lesson numbered in the block of a run that is in the tree and is not the run that learned it, which only "
-    "`./bring` can tell, from the branch that brings it; a lesson lost when two branches were put together by hand")
+    "`./bring` can tell, from the branch that brings it; a lesson lost when two branches were put together by hand; "
+    "a state whose events are not what happened; a ruling written by a session and not heard from a person; a measure "
+    "that is a number and is wrong")
 
 
 def said(tree):
@@ -602,6 +818,12 @@ if __name__ == "__main__":
         number, why = next_number(here())
         print("%s\n%s" % (number, why) if number else why or "This tree is no git checkout: a run's number comes from its branch.")
         sys.exit(0 if number else 1)
+    if args == ["--states"]:
+        sys.exit(0 if print_states(here()) else 1)
+    if args == ["--measures"]:
+        sys.exit(0 if print_measures(here()) else 1)
+    if args[:1] == ["--tokens"] and len(args) < 3:
+        sys.exit(0 if print_tokens(args[1] if len(args) == 2 else None) else 1)
     if args[:1] == ["--lessons"]:
         sys.exit(0 if print_lessons(here(), args[1:]) else 1)
     listing = args[:1] == ["--cases"]

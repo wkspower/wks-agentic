@@ -2,8 +2,12 @@
 
 One line per lesson, in the form `CLAUDE.md` describes. No session reads this
 file whole: a hook gives each session, at its start, the lines in force for
-the product in `product/`, or with no product every label and its lines
-(L0041). `./check --lessons LABEL` prints the lines a label brings.
+the product in `product/`, or with no product every label of practice and
+its lines (L0041). `./check --lessons LABEL` prints the lines a label brings.
+
+Two kinds of lesson are here (L1401). Under a product's name, the `label`
+of its file in `surface/`, are that product's own: its specification, shown
+to no other product. Under every other label is practice.
 
 - **L0005** [pet shop] The pet shop system is for staff: products and stock, customers and their pets, counter sales, grooming appointments. · prose: whether a feature is inside the scope is a reader's judgement
 - **L0006** [python stdlib and sqlite on localhost] The web app on localhost is the only way in, on Python's standard library and one SQLite file.

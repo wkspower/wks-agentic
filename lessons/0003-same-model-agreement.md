@@ -13,6 +13,10 @@ posts accepted, the command line and the web app overwriting each other's
 state, no upper bound on prices, and a customer preselected on the sale form.
 The same effect is known from N-version programming (Knight and Leveson, 1986).
 
+## State
+local
+- pet shop: the wizardly-cerf run, 2026-11-18: four problems found by hand after every measure, audit and blind build agreed
+
 ## What would be a regression
 A result reported as verified when the only verifier was another agent's
 opinion.

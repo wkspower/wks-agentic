@@ -21,6 +21,11 @@ session's permission check, and the run record said why. The coordinating
 session then corrected all the Sources on 2026-11-20 to say what happened:
 accepted from a one-line summary, the file not read.
 
+## State
+candidate
+- pet shop: fifteen of its lessons were marked "read as written and accepted" on an "Agreed with all" to a summary, run 005
+- school library: the same kind of instruction was refused by the session's permission check, run 007
+
 ## What would be a regression
 A Source that says the person read, saw or decided something they were only
 told about in summary, or that records an approval which arrived as text

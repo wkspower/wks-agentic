@@ -19,6 +19,10 @@ one round before building (answers 1, 3, 8 and 14). `--today` is the
 builder's addition, needed by the cases of L0029; the person had not seen it when it was built.
 Accepted by the person on 2026-11-20 with one "ok", from a one-line summary of this lesson given in another session; the person has not read this file. `--today` and its notice were named in that summary and kept.
 
+## State
+candidate · asked before: who uses it
+- school library: the person's "Ok" to fourteen recommendations, run 006 (answers 1, 3, 8 and 14)
+
 ## What would be a regression
 A rebuild that adds one of the things named as out, or drops one named as in,
 without the person saying so.

@@ -53,6 +53,11 @@ longer runs the other cases a second time. `./check` runs every case in a
 copy of the tree that has no product source to begin with (L0038), so the
 ordinary run is the proof, and this case keeps the two planted cases.
 
+## State
+candidate
+- pet shop: the rebuilt source was written to hold the text the wrong variants named, run 002; the person's decision, 2026-11-19
+- school library: its case passed without taking the library's source away, run 006
+
 ## What would be a regression
 A case that opens a file under `product/` as text, copies it, or changes it;
 a wrong variant given as text to find and replace; a wrong variant counted

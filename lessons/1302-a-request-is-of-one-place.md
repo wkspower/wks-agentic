@@ -23,6 +23,10 @@ The person, run 013, 2026-11-20: "Accepted", typed, to the sixteen recommendatio
 The builder's: the form is only on the place's page. The person had not
 seen that when it was built.
 
+## State
+local
+- maintenance requests: the person's answers, run 013 (4, 5, 6 and 12)
+
 ## What would be a regression
 A request stored with no place, with a place that does not exist or is
 inactive, with a category or priority outside its list, or without an
