@@ -9,14 +9,14 @@
 - questions asked: 0
 - of them as precedent to confirm: 0
 - defects found by looking, every case passing: 0 · two older cases failed on the first whole check and are named below; nothing was found by looking
-- minutes, first command to last commit:
-- tokens in, not from cache:
-- tokens written to cache:
-- tokens read from cache:
-- tokens out:
+- minutes, first command to last commit: 29 · by the transcript's clock, 12:25 to 12:54 UTC, the six minutes of the tries included
+- tokens in, not from cache: 106
+- tokens written to cache: 230848
+- tokens read from cache: 12103053
+- tokens out: 108722
 
 The tokens are what `./check --tokens` read in this session's transcript before the last commit:
-@TOKENS@ They leave out the turn that wrote them here and committed.
+54 answers of the model between 12:25 and 12:53 UTC. They leave out the turn that wrote them here and committed.
 
 ## How the instruction arrived, and whose words are whose
 
@@ -422,13 +422,25 @@ What the four cases measure, each by its last line:
 
 ## Check at the end
 
-    @SUMMARY@
+    lessons 64 · in force 21 · not in force 43 · with a case 55 · prose only 9 · cases run 16 · cases not run 42 · product: none · product 0 lines · cases in force 1714 lines · at the start of a session CLAUDE.md 9214 bytes and 4856 characters from the hook (4856 with no product) · 28 s
 
 `./check --selftest`: accepted 8 of 8 right trees, refused 37 of 37 wrong.
 
 ## The four products against this tree (`./bring --try`)
 
-@TRIES@
+Each ran this tree's whole check with that branch's product in a scratch copy and kept nothing.
+The pet shop was tried on `2f1f6b7` and the other three on `5a1f32c`, which differs from it by
+two lines of `prompts/README.md`; the final tree differs from that by this record alone.
+
+| Branch | Product | Result | In force | Cases run | Time |
+|---|---|---|---|---|---|
+| `run/005-labels` | pet shop | meets what is here | 39 lessons | 36 | 87 s |
+| `run/010-library-rebuild` | school library | meets what is here | 37 | 34 | 111 s |
+| `run/012-canteen-pos` | school canteen | meets what is here | 38 | 35 | 93 s |
+| `run/013-maintenance-requests` | maintenance requests | meets what is here | 38 | 35 | 108 s |
+
+A first round on `2eb069a` was stopped after two: the pet shop met it, and the library failed on
+`cases/1404` alone, for the defect in that case told above.
 
 No product's branch was touched. With a product in the tree nothing this run added is in force
 for it but the four `always` lessons, whose cases plant their own trees.
