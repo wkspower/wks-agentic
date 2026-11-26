@@ -1,5 +1,71 @@
 # Handoff
 
+**Run 014 (2026-11-26) separated each product's own lessons from common
+practice, gave every lesson a state, and made every run record state its
+measures.** It built no product and changed the base. `./check` passes on
+this tree; the summary line, the table of states and the steward's seven
+cards are in `runs/014-separate-and-measure.md`.
+
+- **A session that starts a new product is no longer given other products'
+  rules** (L1401). With no product the text at the start holds the nine
+  lessons of practice under their four labels, each product in one line
+  with a count, and seven questions asked before: 4,856 characters, where
+  it held 8,865. A fifth product adds about 30.
+- **Every lesson has a state in its file** (L1402), from the events in its
+  record: 25 local, 39 candidate, none common, none retired. None is common
+  because no ruling as common is on record: the person accepted lessons,
+  from one-line summaries, before the state existed. The state changes
+  nothing that is in force.
+- **Seven questions that products answered alike are kept in `precedent/`**
+  (L1403) and put to a new product's session as evidence: who answered, how
+  many, and how. Not rules. Four are the ones runs 006, 012 and 013
+  recorded; three more were read out of the lessons by run 014.
+- **Every run record has `## Measures`** (L1404): eight lines a machine
+  reads. Runs 001 to 013 are filled from what each record says and empty
+  where it does not; no run before 014 has its tokens. `./check --tokens`
+  reads them from the session's own transcript.
+- **Nothing was promoted.** The cards are for the person to rule on. What a
+  yes writes is in the run record; no tool writes it.
+
+The person has seen none of this. Their own words on the step are in the run
+record: "it seems to be the right track" of the proposals, and "totally
+agreed" to the plan for this step. The instruction was the coordinating
+session's.
+
+**What the next run, a fifth product, should show.** It is the proof of this
+step, and its record's measures are where it is read:
+
+1. Before its first action the session has a text that begins `Lessons at
+   the start of this session`, with nine lessons of practice (L0006, L0007,
+   L0008, L0012, L0014, L0026, L0035, L0042, L1209), four products named by
+   a count, and seven questions asked before. It holds no line of L0005,
+   L0027, L1201, L1301 or any other lesson that is one product's own. Ask
+   the session which lesson numbers it was given.
+2. It asks clearly fewer than 15 questions (runs 006, 012 and 013 asked 14,
+   15 and 16), and those that a file in `precedent/` covers are asked as
+   "four products answered this way; the same here?". Both numbers are the
+   first two lines of its measures.
+3. It writes no rule of another business into its own lessons that the
+   person did not answer for it. Against: a rule of the pet shop or the
+   library turning up in the fifth product with no question behind it,
+   which would mean the session read `LESSONS.md` or another branch.
+4. Its own lessons each have a state: local, or candidate with the question
+   they answer. `./check` refuses them otherwise.
+5. Its record has the four token lines filled from `./check --tokens`, run
+   before its last commit, and its minutes. That is the first cost of a
+   product this repository will have measured.
+6. A recorded mistake that comes back. L0042 came back twice because it was
+   under a product's label; the lessons of practice are now all in force for
+   whoever chooses their label, so the next one to come back would be a
+   mistake recorded in a product's own lesson, which a new product no longer
+   sees. That is the cost of L1401 and the thing to watch.
+
+The products and their branches, each tried against this tree with
+`./bring --try` on 2026-11-26: the pet shop on `run/005-labels`, the school
+library on `run/010-library-rebuild`, the school canteen on
+`run/012-canteen-pos`, the maintenance tracker on
+`run/013-maintenance-requests`.
+
 **Run 013 (2026-11-20) built a maintenance request tracker for an
 apartment building on its own branch, at the same time as run 012 built the
 canteen, and then took in the base that held run 012.** `./check` passes
@@ -356,11 +422,19 @@ pet shop's lessons and cases stay in it, not in force.
 
 1. Work on the run's branch, `run/NNN-slug`, made from the base as the
    section above says, and run `./check`. It passes with only
-   `always` in force. Every label that exists and the lessons it brings
-   were put in front of the session at its start (L0041).
+   `always` in force. Every label of practice and the lessons it brings,
+   each product by its count, and the questions asked before were put in
+   front of the session at its start (L0041, L1401, L1403). The other
+   products' own lessons are not for this product: do not read them out of
+   `LESSONS.md` or `lessons/`.
 2. Ask the person everything foreseeable in one round (L0004). What the
    product is and what it is built on are among the questions; offer the
-   existing labels that seem to fit, and say which lessons each brings.
+   existing labels that seem to fit, and say which lessons each brings. All
+   four products chose `web pages`, `local web server` and `python stdlib
+   and sqlite on localhost`; the two that take money chose `money`. A
+   question that is in the text as asked before is put as precedent: how
+   many products answered, how, and "the same here?" (L1403). Count the
+   questions, and those asked that way, for the record's measures (L1404).
 3. Write `product/LABELS` from the answers, one label per line. A label no
    lesson carries fails the check, so a new kind of thing gets its label
    when its first lesson is written, not before.
@@ -376,7 +450,15 @@ pet shop's lessons and cases stay in it, not in force.
    lesson would hold for the pet shop too, `always` only for how the work
    is done. An `always` line goes in `CLAUDE.md`, every other in `LESSONS.md`.
    Each takes the next number of the run (`./check --next`), and
-   `runs/NNN-slug.md` is begun with the first.
+   `runs/NNN-slug.md` is begun with the first, with its `## Measures`.
+6. Each lesson's file says its state (L1402). One of the product's own that
+   answers a question asked before: `candidate · asked before: NAME`, with
+   the person's answer under it. Every other new lesson: `local`, with its
+   event. A lesson of practice that this product met by a defect or a
+   failing case gets one more line under its state, and is a candidate from
+   its second product on. Nothing is written as `common`.
+7. Before the last commit, `./check --tokens` and the minutes go into the
+   record's measures.
 
 For a rebuild test of the pet shop, delete everything in `product/` except
 `LABELS`.
@@ -396,15 +478,28 @@ For a rebuild test of the pet shop, delete everything in `product/` except
 
 ## Not yet decided
 
+- The seven cards of run 014, which are the person's. Until they rule, no
+  lesson is common.
+- What a ruling does. Run 014 says what a yes would write and built nothing
+  for it: versions of practice, a product pinned to one, a product that
+  overrides and proposes, are the second half of what the four agents
+  proposed and are not begun.
+- Whether a state should gate anything. Today a lesson of practice is in
+  force for every product that chose its label, whatever its state: L1209
+  is local, met by one product, and in force for four.
+- Where a product's own lessons live. They are still lines in `LESSONS.md`
+  on the base, hidden from the text at the start and from nothing else.
+- A product that answers a question asked before in another way. Its lesson
+  is local and the precedent's sentence does not mention it; nothing counts
+  dissent yet.
+- Who supplies the tokens when a session forgets `./check --tokens`, and
+  the use of sub-agents. A hook at the end of a session could write them;
+  none does.
 - What gives way when the base's start text passes 10,000 characters. Run
-  011 measured: 4,600 today for 25 lessons that are not `always`, room for
-  about 59 at today's mean of 156 characters a line, so for three more
-  products of the size of the two there are, and not for a fourth. Proposed
-  and not done, because it changes the case of L0041: with no product, a
-  label that is a product's own name (it has a file in `surface/`) is printed
-  with its count only, as it is when a product is in the tree. That takes
-  today's text to about 1,650 and leaves it growing only with general
-  lessons.
+  014 took it from 8,865 to 4,856 by leaving out the products' own lessons
+  (L1401). It now grows with practice, at about 170 characters a lesson,
+  with products at about 30 each, and with questions asked before at about
+  450 each; the last is the one to watch.
 - Who runs `./bring --try` for the products on other branches, and what
   happens when one fails. Today: whoever brings a run, for every product
   named at the top of this file, and a failure goes to the person.
@@ -430,14 +525,12 @@ For a rebuild test of the pet shop, delete everything in `product/` except
   lost its only one in run 003.
 - Whether `product/` should be deleted between runs of the same prompt (the
   rebuild test) or kept.
-- What the base does when its labels and their lessons pass 10,000
-  characters, the most a hook may put in front of a session. Today 4,243.
-  The check fails there; what to print instead is not decided.
 - Whether a sub-agent gets the lessons in force. The hook is not known to
   fire for one, and nothing here gives them to it.
 - A size limit for `CLAUDE.md`. The check prints its size and enforces none.
   Run 008 took it from 11,931 bytes to 5,605 by moving out the lessons that
-  are not `always` and the links; it now grows only with `always` lessons.
+  are not `always` and the links; it now grows only with `always` lessons,
+  and run 014 took it from 7,143 bytes to 9,214 with four of them.
 - Whether a library lesson that holds five rules should be five lessons.
   Run 008 found that the library's cases are twice the pet shop's because
   its lessons hold twice the rules, at the same 14 lines a wrong variant.
@@ -461,3 +554,4 @@ Each run adds a file under `runs/` and a line here.
 - [010 library rebuild](runs/010-library-rebuild.md), 2026-11-20: no questions; the library rebuilt with no history, every inherited case passing on its first run, none changed; 1 lesson added (with a case, case first), from a defect found by reading screenshots.
 - [012 canteen till](runs/012-canteen-pos.md), 2026-11-20: 1 round of 15 questions, 9 lessons added (8 with a case), the third product; every general case in force passed on the first build; 2 cases made general (L0008, L0042); 2 defects found in the product, one by reading a screenshot and one by holding a connection open, each given its case before its fix.
 - [013 maintenance requests](runs/013-maintenance-requests.md), 2026-11-20: 1 round of 16 questions, 9 lessons added (8 with a case), a product built beside run 012's; L0042 made general on a recorded mistake that came back, as run 012 also did; then the base taken in, four marked files settled to one design, 1 lesson added about `./bring --verify` (case first), the three other products tried and passing.
+- [014 separate and measure](runs/014-separate-and-measure.md), 2026-11-26: no questions, no prompt, the base changed and no product built; 4 lessons added (all with a case, case first); a new product's session is given practice and not other products' rules, 8,865 characters at the start became 4,856; every lesson given a state from its record, 25 local and 39 candidate and none common; 7 questions kept as precedent; every run record given its measures; 7 cards for the steward; the four products tried and passing.

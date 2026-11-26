@@ -109,7 +109,7 @@ try:
         fail("a transcript of 2 answers over 31 minutes, one written twice, holds 5, 1040, 1000 and 350 tokens, and "
              "`./check --tokens` says: %s" % (said.stdout.strip() or said.stderr.strip()[-200:] or "nothing"))
     none = subprocess.run(["./check", "--tokens", os.path.join(work, "no-such.jsonl")], capture_output=True, text=True, timeout=60)
-    if none.returncode == 0 or re.search(r"\d{3}", none.stdout):
+    if none.returncode == 0 or "- tokens" in none.stdout:  # the path it names may hold digits; a measure's line may not be there
         fail("with no transcript to read, `./check --tokens` gives numbers or ends with 0: %s" % none.stdout.strip())
 finally:
     shutil.rmtree(work, ignore_errors=True)
