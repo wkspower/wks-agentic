@@ -1,0 +1,129 @@
+#!/usr/bin/env python3
+"""Case of lesson L1505 (lessons/1505-a-sale-is-voided-whole.md).
+Origin: card 7 of the steward's first queue, ruled on 2026-11-26 (rulings/2026-11-26-first-queue.md).
+Made general in run 015 from the cases of the two products that sell (0010 and 1204), which
+stay and hold what is each business's alone: stock that comes back, money returned to a
+balance (L0024). How a thing is priced, how a sale is made and how it is voided are the
+product's, from its surface ("money": "price", "sale" and "void"). Run from the repository root."""
+import json
+import re
+import sys
+
+sys.path.insert(0, ".")
+import caselib
+from caselib import fault, run
+
+MONEY = caselib.product().get("money") or {}
+if not MONEY.get("void"):
+    print("the surface of this product has no part 'void' under 'money': nothing was measured")
+    sys.exit(1)
+PRICE, SALE, VOID = MONEY["price"], MONEY["sale"], MONEY["void"]
+SALES = "/" + SALE["table"]
+CLAIMS = [("total", "0.01"), ("total_cents", "1"), ("price", "0.01"), ("price_cents", "1"), ("amount", "0.01")]
+
+
+def checks(shop):
+    for name, text in (("Dear thing", "2.50"), ("Cheap thing", "4.00")):
+        shop.post(303, PRICE["path"], **dict(PRICE["fields"], **{PRICE["named"]: name, PRICE["field"]: text}))
+    by_name = {row[PRICE["named"]]: row["id"] for row in shop.export()[PRICE["table"]]}
+    what, how_many = SALE["line"]
+
+    def sell(*more):
+        shop.post(303, SALE["path"], (what, by_name["Dear thing"]), (how_many, "3"),
+                  (what, by_name["Cheap thing"]), (how_many, "1"), *(list(SALE["fields"].items()) + list(more)))
+        return shop.export()[SALE["table"]][-1]["id"]
+
+    # The amount is what the server computes from its own prices, whatever the form says.
+    sale, other = sell(*CLAIMS), sell()
+    row = shop.row(SALE["table"], sale)
+    shop.expect(row[SALE["total"]] == 1150, "3 x 2.50 + 1 x 4.00, sent with a total of 0.01, is recorded as %r cents"
+                % row[SALE["total"]])
+    shop.expect(row[VOID["marked"]] is False, "a new sale is recorded as %s: %r" % (VOID["marked"], row[VOID["marked"]]))
+    # It is never edited: no address takes a change to it.
+    for end in ("", "/edit", "/lines", "/total"):
+        status, _ = shop.request("POST", "%s/%d%s" % (SALES, sale, end),
+                                 [(what, by_name["Cheap thing"]), (how_many, "9")] + list(SALE["fields"].items()) + CLAIMS)
+        shop.expect(status >= 400, "POST %s/%d%s answered %d: a sale can be edited" % (SALES, sale, end, status))
+    shop.expect(shop.row(SALE["table"], sale) == row, "a recorded sale was changed")
+    # Voided whole: marked so, and everything else about it stays as it was recorded.
+    path = VOID["path"].replace("{id}", str(sale))
+    shop.post(303, path, (what, by_name["Cheap thing"]), (how_many, "1"), ("amount", "1.00"))
+    voided = shop.row(SALE["table"], sale)
+    shop.expect(voided[VOID["marked"]] is True, "a voided sale is not marked: %s" % voided)
+    kept = {key: value for key, value in voided.items() if key not in VOID["changes"]}
+    shop.expect(kept == {key: value for key, value in row.items() if key not in VOID["changes"]},
+                "voiding changed more of the sale than %s: %s" % (", ".join(VOID["changes"]), voided))
+    # Once.
+    shop.post(400, path)
+    shop.expect(shop.row(SALE["table"], sale) == voided, "a second void changed the sale")
+    # It stays on record, and the sale beside it is as it was.
+    state = shop.export()[SALE["table"]]
+    shop.expect([r["id"] for r in state] == [sale, other] and shop.row(SALE["table"], other)[VOID["marked"]] is False,
+                "after one void the record holds the sales %s, expected %s with the second standing"
+                % ([r["id"] for r in state], [sale, other]))
+
+
+VOIDING = VOID["path"].replace("{id}", r"(\d+)")
+
+
+@fault("POST", VOIDING)
+def voided_twice(shop, ask, ident):
+    """A sale already voided is voided again."""
+    if any(row["id"] == int(ident) and row[VOID["marked"]] for row in shop.state()[SALE["table"]]):
+        shop.acted += 1
+        return 303, ""
+    return ask.send()
+
+
+removed = set()
+
+
+@fault(None, r"/export\.json|" + VOIDING)
+def void_removes(shop, ask, ident):
+    """A voided sale is taken off the record."""
+    status, body = ask.send()
+    if ident and ask.method == "POST" and status == 303:
+        removed.add(int(ident))
+    elif ask.path == "/export.json" and removed:
+        state = json.loads(body)
+        state[SALE["table"]] = [row for row in state[SALE["table"]] if row["id"] not in removed]
+        shop.acted += 1
+        body = json.dumps(state)
+    return status, body
+
+
+claimed = {}
+
+
+@fault(None, r"/export\.json|" + re.escape(SALE["path"]))
+def total_from_the_form(shop, ask):
+    """The amount recorded is the one the form sent."""
+    if ask.method == "POST" and ask.path == SALE["path"]:
+        answer = ask.send()
+        if answer[0] == 303 and ask.get("total_cents"):
+            claimed[shop.state()[SALE["table"]][-1]["id"]] = int(ask.get("total_cents"))
+        return answer
+    status, body = ask.send()
+    if ask.path == "/export.json" and claimed:
+        state = json.loads(body)
+        for row in state[SALE["table"]]:
+            if row["id"] in claimed:
+                row[SALE["total"]] = claimed[row["id"]]
+                shop.acted += 1
+        body = json.dumps(state)
+    return status, body
+
+
+@fault("POST", SALES + r"/(\d+)/edit")
+def can_be_edited(shop, ask, ident):
+    """There is an address that takes a change to a sale."""
+    shop.acted += 1
+    return 303, ""
+
+
+run(checks, wrong=[
+    ("a sale is voided twice", voided_twice),
+    ("a voided sale leaves the record", void_removes),
+    ("the amount is the one the form sent", total_from_the_form),
+    ("a sale can be edited", can_be_edited),
+])

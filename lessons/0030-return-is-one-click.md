@@ -15,7 +15,8 @@ one round before building (answer 10).
 Accepted by the person on 2026-11-20 with one "ok", from a one-line summary of this lesson given in another session; the person has not read this file.
 
 ## State
-candidate · asked before: one click or a question page
+local · carried by: L1504
+Until run 015 a candidate, as this product's answer to the question "one click or a question page" (card 4, now L1504), asked before of other products. The question was ruled on: the ruling and the person's words are in `rulings/2026-11-26-first-queue.md`. The rule the products share is carried as practice by L1504, whose case is general. This lesson stays in force for this product and keeps what is its alone: that the library's one click is returning a book, and that a loan is never edited or removed.
 - school library: the person's answer, run 006 (answer 10), asked again with the pet shop's answer recommended
 
 ## What would be a regression

@@ -11,7 +11,8 @@ The person, run 001, 2026-11-19 (answers 8 and 9).
 Accepted by the person on 2026-11-19 (run 005), from a one-line summary of this lesson given in another session; the person has not read this file.
 
 ## State
-candidate · asked before: a sale is voided whole
+local · carried by: L1505
+Until run 015 a candidate, as this product's answer to the question "a sale is voided whole" (card 7, now L1505), asked before of other products. The question was ruled on: the ruling and the person's words are in `rulings/2026-11-26-first-queue.md`. The rule the products share is carried as practice by L1505, whose case is general. This lesson stays in force for this product and keeps what is its alone: that a pet shop sale records its method and its customer, keeps the prices of its moment, and returns its stock once when voided.
 - pet shop: the person's answers, run 001 (8 and 9)
 
 ## What would be a regression

@@ -13,7 +13,8 @@ Run 001 had left it out and listed it under "Left out, and not asked".
 Accepted by the person on 2026-11-19 (run 005), from a one-line summary of this lesson given in another session; the person has not read this file.
 
 ## State
-candidate · asked before: one click or a question page
+local · carried by: L1504
+Until run 015 a candidate, as this product's answer to the question "one click or a question page" (card 4, now L1504), asked before of other products. The question was ruled on: the ruling and the person's words are in `rulings/2026-11-26-first-queue.md`. The rule the products share is carried as practice by L1504, whose case is general. This lesson stays in force for this product and keeps what is its alone: that the pet shop's record of money is a sale, what the question shows of it, and that a voided sale is not offered again.
 - pet shop: the person's answer, run 002 (answer 3 of 4)
 
 ## What would be a regression

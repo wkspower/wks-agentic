@@ -31,7 +31,8 @@ did not list: cash given, pay-out, kind, search text and the day asked for; so
 is what a card number may be made of.
 
 ## State
-candidate · asked before: a table of bounds
+local · carried by: L1502
+Until run 015 a candidate, as this product's answer to the question "a table of bounds" (card 2, now L1502), asked before of other products. The question was ruled on: the ruling and the person's words are in `rulings/2026-11-26-first-queue.md`. The rule the products share is carried as practice by L1502, whose case is general. This lesson stays in force for this product and keeps what is its alone: the canteen's table itself, every number in it, and that its prices include tax.
 - school canteen: the person's answer, run 012 (answer 14), asked again with the earlier answer recommended
 
 ## What would be a regression

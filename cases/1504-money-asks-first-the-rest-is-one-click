@@ -1,0 +1,137 @@
+#!/usr/bin/env python3
+"""Case of lesson L1504 (lessons/1504-money-asks-first-the-rest-is-one-click.md).
+Origin: card 4 of the steward's first queue, ruled on 2026-11-26 (rulings/2026-11-26-first-queue.md).
+Made general in run 015 from the products' own cases (0016, 0020, 0030, 1204, 1304), which
+stay and hold what is each business's alone (L0024). Which changes of state there are, on
+which list, and which of them undo a record of money are the product's, from its surface
+("clicks": "one" for a change that is one click, with what the row then says under "after", or
+what it said before under "was" when the new value is a day; "asks" for an undoing that asks first).
+A product with a part "money" and nothing under "asks" fails. Run from the repository root."""
+import re
+import sys
+from html.parser import HTMLParser
+
+sys.path.insert(0, ".")
+import caselib
+from caselib import fault, run
+
+SURFACE = caselib.product()
+PART = SURFACE.get("clicks")
+if not isinstance(PART, dict) or not PART.get("one"):
+    print("the surface of this product has no part 'clicks' that names a change of state made on a list: nothing was measured")
+    sys.exit(1)
+ONE, ASKS = PART["one"], PART.get("asks") or []
+
+
+class Reader(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.posts, self.links = [], []
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag == "form" and (attrs.get("method") or "get").lower() == "post":
+            self.posts.append(attrs.get("action") or "")
+        elif tag == "button" and attrs.get("formaction"):
+            self.posts.append(attrs["formaction"])
+        elif tag == "a":
+            self.links.append(attrs.get("href") or "")
+
+
+def pairs(fields):
+    return list(fields.items()) if isinstance(fields, dict) else [tuple(pair) for pair in fields]
+
+
+def checks(shop):
+    shop.expect(bool(ASKS) == ("money" in SURFACE), "the surface %s a part 'money' and names %d undoings that ask first"
+                % ("has" if "money" in SURFACE else "has not", len(ASKS)))
+    for path, fields in PART["posts"]:
+        shop.post(303, path, *pairs(fields))
+
+    def read(path):
+        status, body = shop.request("GET", path)
+        shop.expect(status == 200, "GET %s answered %d" % (path, status))
+        reader = Reader()
+        reader.feed(body)
+        return reader, body
+
+    def value(one):
+        return shop.row(one["table"], one["id"])[one["field"]]
+
+    # Undoing a record of money asks first, on a second page that shows it.
+    for one in ASKS:
+        reader, _ = read(one["list"])
+        shop.expect(one["page"] in reader.links and one["page"] not in reader.posts,
+                    "%s does not lead to the question at %s by a link, or undoes on one click" % (one["list"], one["page"]))
+        before = shop.export()
+        reader, body = read(one["page"])
+        shop.expect(reader.posts == [one["page"]], "the question at %s has the forms %s, expected one that posts to itself"
+                    % (one["page"], reader.posts))
+        shop.expect(all(text in body for text in one["shows"]), "the question at %s does not show what it asks about (%s)"
+                    % (one["page"], ", ".join(one["shows"])))
+        shop.expect(shop.export() == before, "opening the question at %s changed the record" % one["page"])
+        shop.post(303, one["page"])
+        shop.expect(value(one) == one["after"], "after the answer at %s, %s of %s %d is %r" % (
+            one["page"], one["field"], one["table"], one["id"], value(one)))
+    # Every other change of state is one click on the list: no question page, and opening an address changes nothing.
+    for one in ONE:
+        reader, _ = read(one["list"])
+        shop.expect(one["post"] in reader.posts, "%s has no button that posts to %s" % (one["list"], one["post"]))
+        before = shop.export()
+        was = value(one)
+        shop.expect(was == one["was"] if "was" in one else was != one["after"], "%s of %s %d is %r before the change" % (
+            one["field"], one["table"], one["id"], was))
+        for path in (one["post"], one["post"] + "/ask", one["post"] + "?sure=1"):
+            status, _ = shop.request("GET", path)
+            shop.expect(status >= 400, "GET %s answered %d: a page stands between the list and the change" % (path, status))
+        shop.expect(shop.export() == before, "opening %s changed the record" % one["post"])
+        shop.post(303, one["post"], *pairs(one.get("form", {})))
+        shop.expect(value(one) != was if "was" in one else value(one) == one["after"], "after one post to %s, %s of %s %d is %r" % (
+            one["post"], one["field"], one["table"], one["id"], value(one)))
+
+
+@fault("GET", "|".join(re.escape(one["post"]) for one in ONE))
+def opening_changes(shop, ask):
+    """Opening the address of a change makes the change."""
+    one = [one for one in ONE if one["post"] == ask.path][0]
+    shop.real("POST", ask.path, pairs(one.get("form", {})))
+    shop.acted += 1
+    return 303, ""
+
+
+@fault(None, "|".join(re.escape(one["post"]) + r"(\?sure=1)?" for one in ONE))
+def asks_before_one_click(shop, ask, *_):
+    """A question page stands between the list and the change."""
+    if ask.method == "POST" or ask.path.endswith("?sure=1"):
+        if ask.path.endswith("?sure=1"):
+            return ask.send()
+        shop.acted += 1
+        return 200, '<p>Are you sure?</p><a href="%s?sure=1">Yes</a>' % ask.path
+    return ask.send()
+
+
+@fault("GET", "|".join(re.escape(one["page"]) for one in ASKS) or "/no such address")
+def question_undoes(shop, ask):
+    """Opening the question already undoes the record of money."""
+    answer = ask.send()
+    if shop.real("POST", ask.path)[0] == 303:
+        shop.acted += 1
+    return answer
+
+
+@fault("GET", "|".join(re.escape(one["list"]) for one in ASKS) or "/no such address")
+def undone_on_one_click(shop, ask):
+    """The list undoes a record of money on one click: a button where the link to the question was."""
+    status, body = ask.send()
+    for one in ASKS:
+        link = re.search(r'<a\b[^>]*href="%s"[^>]*>.*?</a>' % re.escape(one["page"]), body, re.S)
+        if link:
+            body = body.replace(link.group(0), '<form method="post" action="%s"><button>Undo</button></form>' % one["page"])
+            shop.acted += 1
+    return status, body
+
+
+run(checks, wrong=[("opening the address of a change makes it", opening_changes),
+                   ("a question page before a change that is one click", asks_before_one_click)]
+    + ([("opening the question undoes the record of money", question_undoes),
+        ("a record of money is undone on one click", undone_on_one_click)] if ASKS else []))

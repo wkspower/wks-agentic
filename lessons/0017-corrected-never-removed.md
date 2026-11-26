@@ -17,7 +17,8 @@ customer it was entered under).
 Accepted by the person on 2026-11-19 (run 005), from a one-line summary of this lesson given in another session; the person has not read this file.
 
 ## State
-candidate · asked before: corrected, never removed
+local · carried by: L1501
+Until run 015 a candidate, as this product's answer to the question "corrected, never removed" (card 1, now L1501), asked before of other products. The question was ruled on: the ruling and the person's words are in `rulings/2026-11-26-first-queue.md`. The rule the products share is carried as practice by L1501, whose case is general. This lesson stays in force for this product and keeps what is its alone: which records of the pet shop can be corrected (customers and pets, and products since run 001), that a pet stays with its customer, and that a correction is held to the bounds of L0025. The pet shop has no mark for what is no longer used.
 - pet shop: the person's answer, run 002 (answer 4 of 4), kept in run 004
 
 ## What would be a regression

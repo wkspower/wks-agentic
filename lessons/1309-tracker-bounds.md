@@ -27,7 +27,8 @@ floor of an area may be empty. The person had not seen those when they were
 built.
 
 ## State
-candidate · asked before: a table of bounds
+local · carried by: L1502
+Until run 015 a candidate, as this product's answer to the question "a table of bounds" (card 2, now L1502), asked before of other products. The question was ruled on: the ruling and the person's words are in `rulings/2026-11-26-first-queue.md`. The rule the products share is carried as practice by L1502, whose case is general. This lesson stays in force for this product and keeps what is its alone: the tracker's table itself and every number in it.
 - maintenance requests: the person's answer, run 013 (answer 14), asked again with the earlier answer recommended
 
 ## What would be a regression

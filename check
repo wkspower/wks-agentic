@@ -28,7 +28,8 @@ the start text gives of each product its name and a count, and none of its
 lessons (L1401). Each lesson's file says its state under `## State` (L1402); a
 question products of two or more answered is a file in precedent/ and is put in
 the start text as evidence, never in force (L1403); every run record states
-eight measures under `## Measures` (L1404).
+eight measures under `## Measures` (L1404). A question ruled yes leaves precedent/
+for a lesson of practice; one ruled no says so in its file and is still asked (L1506).
 
 Usage: ./check [TREE]       check a tree (default: the one this file is in)
        ./check --start      print what a session is given at its start; the hook runs this, and it always ends with 0
@@ -65,6 +66,9 @@ LAST_PLAIN = 42  # the plain sequence of lesson numbers ended at L0042; past it 
 STATES = ("local", "candidate", "common", "retired")  # L1402
 RULED = {"common": "Accepted as common:", "retired": "Retired:"}  # the line such a state must carry, with something after it
 ASKED = "asked before:"  # on the first line of the state of a product's own lesson: the questions in precedent/ it answers
+CARRIED = "carried by:"  # there too: the lessons of practice that carry, since a ruling, what this lesson once answered (L1506)
+WAS_ASKED = "was asked:"  # on the first line of the state of a lesson of practice: the question it was, ruled yes and no longer asked
+RULED_NO = re.compile(r"no · on (\d+) products?$")  # the first line under `## Ruled` in a file of precedent/
 MEASURES = ("questions asked", "of them as precedent to confirm", "defects found by looking, every case passing",
             "minutes, first command to last commit", "tokens in, not from cache", "tokens written to cache",
             "tokens read from cache", "tokens out")  # L1404: in every run record, in this order, a whole number or empty
@@ -296,7 +300,7 @@ def own(labels, made):
 
 
 def precedents(tree, problems):
-    """The questions asked before: name -> (question, answer), from precedent/*.md."""
+    """The questions asked before: name -> (question, answer, on how many products it was ruled no or None), from precedent/*.md."""
     found = {}
     for name in names(tree, "precedent"):
         text = read(os.path.join(tree, "precedent", name))
@@ -306,16 +310,27 @@ def precedents(tree, problems):
             problems.append("precedent/%s: a question asked before is a file that begins `# its name`, like no other, "
                             "and says the question under `## Question` and how it was answered under `## Answer`" % name)
         else:
-            found[title] = (question, answer)
+            ruled = section(text, "Ruled")
+            on = RULED_NO.match(ruled.splitlines()[0].strip()) if ruled else None
+            record = re.search(r"`(rulings/[^`]+\.md)`", ruled)
+            if ruled and ruled.split()[0].strip(".,:;").lower() == "yes":
+                problems.append("precedent/%s is ruled yes and is still a question: a question ruled yes is no longer asked. Its "
+                                "lesson of practice carries it and says `%s` its name; the file goes (L1506)" % (name, WAS_ASKED))
+            elif ruled and not (on and record and os.path.isfile(os.path.join(tree, record.group(1)))):
+                problems.append("precedent/%s: under `## Ruled` the first line is `no · on N products`, and the lines after it "
+                                "name between backticks the file in rulings/ that holds the person's words (L1506, L0037)" % name)
+            found[title] = (question, answer, int(on.group(1)) if on else None)
     return found
 
 
 def states(tree, lines, made, problems):
     """Each lesson's state, from `## State` in its file (L1402), and who answered each question asked before (L1403).
 
-    Returns lesson -> state, and question -> ((question, answer), the products whose own lessons name it)."""
+    Returns lesson -> state, and question -> ((question, answer, ruled no on how many or None), the products whose
+    own lessons name it)."""
     asked = precedents(tree, problems)
     found, answered = {}, {name: [] for name in asked}
+    practice = {lesson for lesson, labels, _, _ in lines if ALWAYS not in labels and not own(labels, made)}
     for lesson, labels, _, _ in lines:
         mine = glob.glob(os.path.join(tree, "lessons", lesson[1:] + "-*.md"))
         if len(mine) != 1 or not read(mine[0]):
@@ -323,7 +338,7 @@ def states(tree, lines, made, problems):
         text = section(read(mine[0]), "State")
         first, _, rest = text.partition("\n")
         state, _, naming = first.partition("·")
-        state = state.strip()
+        state, clauses = state.strip(), [clause.strip() for clause in naming.split("·")]
         if state not in STATES:
             problems.append("%s: its file says no state under `## State`. The first line there is one of %s"
                             % (lesson, ", ".join(STATES)) if not text else
@@ -334,7 +349,18 @@ def states(tree, lines, made, problems):
         for line in rest.splitlines():
             if line.startswith("- ") and ":" in line and label(line[2:].split(":")[0]) not in who:
                 who.append(label(line[2:].split(":")[0]))
-        named = [label(name) for name in naming.split(ASKED)[1].split(";")] if ASKED in naming else []
+        named, carriers, was = ([label(name) for clause in clauses if clause.startswith(start)
+                                 for name in clause[len(start):].split(";")] for start in (ASKED, CARRIED, WAS_ASKED))
+        for name in carriers:  # L1506: what a ruling moved to practice is named where it came from
+            if not own(labels, made) or name.upper() not in practice:
+                problems.append("%s says `%s %s`: that is said by a product's own lesson, of a lesson of practice under a "
+                                "label (L1506)" % (lesson, CARRIED, name.upper()))
+        for name in was:
+            if own(labels, made) or ALWAYS in labels:
+                problems.append("%s says `%s %s` and is not a lesson of practice under a label (L1506)" % (lesson, WAS_ASKED, name))
+            elif name in asked:
+                problems.append("%s says it was the question '%s', and precedent/ still holds that question: a question "
+                                "ruled yes is no longer asked (L1506)" % (lesson, name))
         for name in named:
             if name not in asked:
                 problems.append("%s answers '%s', and no file in precedent/ is of that name" % (lesson, name))
@@ -359,6 +385,9 @@ def states(tree, lines, made, problems):
             problems.append("%s is %s and its state holds the events of %d (%s): a candidate is a lesson a second "
                             "product met, and a local one a lesson only one did" % (lesson, state, len(who), ", ".join(who)))
     for name, by in answered.items():
+        if (asked[name][2] or 0) > len(by):
+            problems.append("precedent '%s' says it was ruled no on %d products, and the lessons of %d name it"
+                            % (name, asked[name][2], len(by)))
         if len(by) < 2:
             problems.append("precedent '%s' is named by the lessons of %d product%s: a question is precedent when "
                             "products of two or more answered it" % (name, len(by), "" if len(by) == 1 else "s"))
@@ -444,8 +473,13 @@ def record(tree):
     return problems, lines, carried, chosen, set(chosen) | {ALWAYS}
 
 
-def counted(by):
-    return "%d product%s (%s)" % (len(by), "" if len(by) == 1 else "s", ", ".join(by))
+def counted(by, ruled=None):
+    """Who answered a question; and, for whoever makes the next queue, whether it was ruled no and on how many (L1506)."""
+    said = "%d product%s (%s)" % (len(by), "" if len(by) == 1 else "s", ", ".join(by))
+    if ruled is None:
+        return said
+    return said + " · ruled no on %d: %s" % (ruled, "not to be proposed again until another product answers it" if ruled >= len(by)
+                                             else "%d more answered since" % (len(by) - ruled))
 
 
 def print_states(tree):
@@ -453,8 +487,8 @@ def print_states(tree):
     problems = []
     lines = lessons(tree, [])
     found, answered = states(tree, lines, products(tree), problems)
-    for name, (_, by) in answered.items():
-        print("  precedent '%s': %s" % (name, counted(by)))
+    for name, (question, by) in answered.items():
+        print("  precedent '%s': %s" % (name, counted(by, question[2])))
     print("  states: " + " · ".join("%s %d" % (state, list(found.values()).count(state)) for state in STATES))
     for problem in problems:
         print("FAIL " + problem)
@@ -524,7 +558,7 @@ def start_text(lines, carried, chosen, problems=(), run="", made=(), answered=No
                        "answered this way; the same here?\"), not a rule in force."
                        % max(len(by) for _, by in answered.values()))
             out += ["- %s. Asked: %s Answered by %s: %s" % (name, question, counted(by), answer)
-                    for name, ((question, answer), by) in answered.items()]
+                    for name, ((question, answer, _), by) in answered.items()]
     return "\n".join(out) + "\n"
 
 
@@ -617,8 +651,8 @@ def check(tree, only_list=False):
         print("  label '%s': %s, %s" % (word, "on" if word in on else "off", count(len(carried[word]))))
     for lesson in off:
         print("  not in force: %s" % lesson)
-    for name, (_, by) in answered.items():
-        print("  precedent '%s': %s" % (name, counted(by)))
+    for name, (question, by) in answered.items():
+        print("  precedent '%s': %s" % (name, counted(by, question[2])))
     print("  states: " + " · ".join("%s %d" % (state, list(state_of.values()).count(state)) for state in STATES))
     print("  the cases ran in a copy of the tree: %d source files of the product compiled and taken out of it%s"
           % (compiled, "; left in product/ as they are: " + ", ".join(kept) if kept else ""))
