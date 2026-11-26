@@ -3,8 +3,8 @@
 Origin: run 015, 2026-11-26. The steward's first queue ruled yes on five questions and no on
 one, and the tree had no place for either: a question ruled yes would have gone on being
 asked, and one ruled no would have been proposed again on the same four answers.
-Reads precedent/, the lesson files and what the SessionStart hook's command prints with no
-product, without the check's code. Then copies of this tree with one small change each
+Reads precedent/, the lesson files and what the SessionStart hook's command prints in a copy
+of this tree with no product, without the check's code. Then copies of this tree with one small change each
 (L0002): six wrong, and one right, in which a fifth product answers the question ruled no.
 Run from the repository root."""
 import glob
@@ -28,6 +28,7 @@ def section(text, name):
 
 def fail(what):
     print(what)
+    shutil.rmtree(work, ignore_errors=True)
     sys.exit(1)
 
 
@@ -59,7 +60,9 @@ def state_line(tree, lesson, new):
         handle.write(text.replace("## State\n" + old, "## State\n" + new(old), 1))
 
 
-out = start(".")
+work = tempfile.mkdtemp()
+base = copy(work, "base")  # with no product: the start text is then what a new product's session is given
+out = start(base)
 passed, printed = states(".")
 if not passed:
     fail("`./check --states` refuses this tree: " + printed.strip().splitlines()[-1][:160])
@@ -133,7 +136,6 @@ WRONG = {
     "a lesson that was a question still asked": lambda t: state_line(t, yes_lesson, lambda old: old.replace(yes_name, no_name)),
     "carried by a lesson that is not practice": lambda t: state_line(t, own_lesson, lambda old: old.split("carried by:")[0] + "carried by: " + own_lesson),
 }
-work = tempfile.mkdtemp()
 try:
     more = copy(work, "fifth")
     fifth(more)
