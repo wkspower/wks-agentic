@@ -25,7 +25,8 @@ person had not seen it when it was built.
 Accepted by the person on 2026-11-20 with one "ok", from a one-line summary of this lesson given in another session; the person has not read this file. That the scan field comes back empty was named in that summary and kept.
 
 ## State
-candidate
+common
+Accepted as common: the person, 2026-11-26, as card 6 of the steward's first queue (`rulings/2026-11-26-first-queue.md`). They saw one table row in the coordinating session that named the eight lessons of practice only as "cross-site refused, real browser, narrow lists as cards, whole cents, and so on", with "2 to 4 products each" as the evidence and the coordinating session's view "Yes"; they had not read this file. They said "6. ok".
 - school library: a defect found by driving it with all 19 cases passing, run 006
 - school canteen: the person's "Accepted" to this label, offered with the lessons it brings, run 012
 - maintenance requests: the person's "Accepted" to this label, offered with the lessons it brings, run 013

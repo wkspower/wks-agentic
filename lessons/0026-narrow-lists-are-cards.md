@@ -42,7 +42,8 @@ decision, "on a narrow screen a list is shown as stacked cards, not as a
 table"; their three cases stay as checks under it.
 
 ## State
-candidate
+common
+Accepted as common: the person, 2026-11-26, as card 6 of the steward's first queue (`rulings/2026-11-26-first-queue.md`). They saw one table row in the coordinating session that named the eight lessons of practice only as "cross-site refused, real browser, narrow lists as cards, whole cents, and so on", with "2 to 4 products each" as the evidence and the coordinating session's view "Yes"; they had not read this file. They said "6. ok".
 - pet shop: three defects read in screenshots, runs 001, 002 and 004; the person's decision to make them one lesson, run 005
 - school library: the person's "Ok" to this label, offered with the lessons it brings, run 006; two of its cases refused the first build
 - school canteen: the person's "Accepted" to this label, offered with the lessons it brings, run 012; its four cases passed on the first build

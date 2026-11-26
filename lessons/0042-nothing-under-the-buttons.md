@@ -108,7 +108,8 @@ The reasons above the tracker's paragraph are the library's and stay as
 written.
 
 ## State
-candidate
+common
+Accepted as common: the person, 2026-11-26, as card 6 of the steward's first queue (`rulings/2026-11-26-first-queue.md`). They saw one table row in the coordinating session that named the eight lessons of practice only as "cross-site refused, real browser, narrow lists as cards, whole cents, and so on", with "2 to 4 products each" as the evidence and the coordinating session's view "Yes"; they had not read this file. They said "6. ok".
 - school library: a defect read in a screenshot with all 25 cases passing, run 010
 - school canteen: the same defect read in a screenshot, the lesson not in force there, run 012
 - maintenance requests: the same defect read in a screenshot, the lesson not in force there, run 013

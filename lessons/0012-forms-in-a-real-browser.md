@@ -15,7 +15,8 @@ The case was made general in run 006, 2026-11-20, when the school library
 chose this label; what it needs to know of a product is in `surface/` (L0024).
 
 ## State
-candidate
+common
+Accepted as common: the person, 2026-11-26, as card 6 of the steward's first queue (`rulings/2026-11-26-first-queue.md`). They saw one table row in the coordinating session that named the eight lessons of practice only as "cross-site refused, real browser, narrow lists as cards, whole cents, and so on", with "2 to 4 products each" as the evidence and the coordinating session's view "Yes"; they had not read this file. They said "6. ok".
 - pet shop: a customer preselected on the sale form in the wizardly-cerf run; the person's answer, run 001 (answer 14)
 - school library: the person's "Ok" to this label, offered with the lessons it brings, run 006
 - school canteen: the person's "Accepted" to this label, offered with the lessons it brings, run 012
