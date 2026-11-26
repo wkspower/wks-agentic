@@ -5,6 +5,18 @@
   and record their review of L0005 to L0022.
 - **Branch:** `run/005-labels`, 2026-11-19, started from the end of run 004.
 
+## Measures
+- questions asked: 0
+- of them as precedent to confirm: 0
+- defects found by looking, every case passing: · the record does not say
+- minutes, first command to last commit: · the record does not say
+- tokens in, not from cache: · the record does not say, and the session's transcript went with its container
+- tokens written to cache:
+- tokens read from cache:
+- tokens out:
+
+Written in run 014 from what this record says below (L1404); empty where it does not say.
+
 ## Questions
 
 None. The instructions said everything had been answered, and nothing in

@@ -20,6 +20,10 @@ Changed 2026-11-19 on the person's decision after run 002: until then the
 small change was one line of the product's source replaced by another, and
 the rebuilt product had been written to contain those lines. See L0019.
 
+## State
+local
+- pet shop: 40,257 lines of planted wrong builds in the wizardly-cerf run, 2026-11-18; the person's decision after run 002
+
 ## What would be a regression
 Two files of 20 lines or more with the same bytes anywhere in the tree.
 The case does not catch near-copies that differ by a line; those still need

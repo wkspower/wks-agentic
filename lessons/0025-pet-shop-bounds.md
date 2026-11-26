@@ -26,6 +26,10 @@ run 002, 2026-11-19 (answer 1 of 4). Until run 005 this was the second half
 of L0008; split off on the person's decision of 2026-11-19, and accepted by the person the same day, from a one-line summary given in another session; the person has not read this file. The case is the bounds part of the
 old case of L0008, with its three wrong variants, unchanged.
 
+## State
+candidate · asked before: a table of bounds
+- pet shop: the person's answers, run 001 (6 and 13); the table kept in run 002
+
 ## What would be a regression
 A value outside the table stored, or a new input added without a row in the
 table.

@@ -116,9 +116,9 @@ try:
     with open(os.path.join(more, "surface", "fifth.json"), "w", encoding="utf-8") as handle:
         json.dump({"label": "fifth product", "main": "product/fifth.py"}, handle)
     with open(os.path.join(more, "LESSONS.md"), "a", encoding="utf-8") as handle:
-        handle.write("- **L9801** [fifth product] The fifth product answers as the others did. · prose: planted\n")
-    with open(os.path.join(more, "lessons", "9801-x.md"), "w", encoding="utf-8") as handle:
-        handle.write("# L9801\n\n## Reason\nBecause.\n\n## Source\nPlanted.\n\n## State\ncandidate · asked before: %s\n"
+        handle.write("- **L1490** [fifth product] The fifth product answers as the others did. · prose: planted\n")
+    with open(os.path.join(more, "lessons", "1490-x.md"), "w", encoding="utf-8") as handle:
+        handle.write("# L1490\n\n## Reason\nBecause.\n\n## Source\nPlanted.\n\n## State\ncandidate · asked before: %s\n"
                      "- fifth product: the person's answer\n" % first)
     why = refusal(more)
     if why:

@@ -105,6 +105,11 @@ repository itself: `./bring --try run/010-library-rebuild` stopped at
 scratch repositories; no two real runs have been brought with it yet. The person has not seen this
 lesson.
 
+## State
+local
+- the scaffold: the coordinating session's instruction, run 011
+Held, with no event: the first real bring of two runs was refused at the base as this lesson says, run 013.
+
 ## What would be a regression
 A run's lessons brought to the base by copying its tree; a line or a file
 of either side missing after a bring; a lesson's number changed by the

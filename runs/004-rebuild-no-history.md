@@ -6,6 +6,18 @@
   read; the product was written from `CLAUDE.md`, the lessons, the cases and
   the two case libraries.
 
+## Measures
+- questions asked: 3
+- of them as precedent to confirm: 0
+- defects found by looking, every case passing: 1 · L0022, read in a screenshot
+- minutes, first command to last commit: 16 · by the commit times, the wait for the answers included
+- tokens in, not from cache: · the record does not say, and the session's transcript went with its container
+- tokens written to cache:
+- tokens read from cache:
+- tokens out:
+
+Written in run 014 from what this record says below (L1404); empty where it does not say.
+
 ## Questions
 
 One round, 3 questions, each with a recommendation, asked before anything

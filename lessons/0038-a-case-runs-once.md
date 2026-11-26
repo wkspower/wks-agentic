@@ -25,6 +25,10 @@ before any change: 87 s, 42 s of it in that case. The person's own word was
 proposal to run the cases without the source in the first place are the
 coordinating session's. The person has not seen this lesson.
 
+## State
+local
+- the scaffold: the coordinating session's instruction and measure, run 008
+
 ## What would be a regression
 A case that starts the other cases of its tree; `./check` running a case
 while the product's source is in the tree the case runs in; a case line or

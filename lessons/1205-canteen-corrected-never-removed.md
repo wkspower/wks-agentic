@@ -20,6 +20,10 @@ questions asked in one round before building, each with a recommendation
 they have not read this file. That a card number belongs to one account is the
 builder's.
 
+## State
+candidate · asked before: corrected, never removed
+- school canteen: the person's answers, run 012 (5, 6 and 9), asked again with the earlier answer recommended
+
 ## What would be a regression
 A way to remove an item or an account; a past sale whose lines changed
 when the menu did; an item marked sold out by opening an address; a

@@ -29,6 +29,10 @@ ends in X (ISO 2108), and the bound as asked, "10 or 13 digits", would have
 refused those books. The person had not seen these three when they were built.
 Accepted by the person on 2026-11-20 with one "ok", from a one-line summary of this lesson given in another session; the person has not read this file. The ISBN ending in X and the bounds for search text and copy number were named in that summary and kept.
 
+## State
+candidate · asked before: a table of bounds
+- school library: the person's answer, run 006 (answer 13), asked again with the pet shop's answer recommended
+
 ## What would be a regression
 A value outside the table stored, or a new input added without a row in the
 table.

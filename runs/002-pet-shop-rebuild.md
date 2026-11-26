@@ -4,6 +4,18 @@
 - **Branch:** `run/002-pet-shop-rebuild`, 2026-11-19. Started with no
   `product/`: the lessons and cases of run 001 were all there was.
 
+## Measures
+- questions asked: 4
+- of them as precedent to confirm: 0
+- defects found by looking, every case passing: 1 · L0018, read in a screenshot
+- minutes, first command to last commit: 10 · by the commit times, the wait for the answers not counted
+- tokens in, not from cache: · the record does not say, and the session's transcript went with its container
+- tokens written to cache:
+- tokens read from cache:
+- tokens out:
+
+Written in run 014 from what this record says below (L1404); empty where it does not say.
+
 ## Questions
 
 One round, 4 questions, each with a recommendation, asked before anything

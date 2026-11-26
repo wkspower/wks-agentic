@@ -12,6 +12,10 @@ The person, run 002, 2026-11-19 (answer 3 of 4: "Confirm on a second page").
 Run 001 had left it out and listed it under "Left out, and not asked".
 Accepted by the person on 2026-11-19 (run 005), from a one-line summary of this lesson given in another session; the person has not read this file.
 
+## State
+candidate · asked before: one click or a question page
+- pet shop: the person's answer, run 002 (answer 3 of 4)
+
 ## What would be a regression
 A form on a list or on the first page that posts to a void address, a void
 page that changes the sale or the stock when it is only opened, or the

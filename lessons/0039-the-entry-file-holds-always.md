@@ -47,6 +47,10 @@ knew whether a session would run that command: "sounds like we are relying
 on non determinism for something we want determinism?", as the coordinating
 session reports it. What replaced it is L0041.
 
+## State
+local
+- the scaffold: the coordinating session's instruction and measure, run 008; amended in run 009
+
 ## What would be a regression
 A lesson line with a link or a path on it; a lesson in `CLAUDE.md` that is
 not `always`, or an `always` lesson in `LESSONS.md`; `./check --lessons`

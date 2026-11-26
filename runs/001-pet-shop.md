@@ -3,6 +3,18 @@
 - **Prompt:** `prompts/001-pet-shop.md` ("Build a system for a pet shop.")
 - **Branch:** `run/001-pet-shop`, 2026-11-19.
 
+## Measures
+- questions asked: 14
+- of them as precedent to confirm: 0 · the first product
+- defects found by looking, every case passing: 2 · L0014 and L0015, found using it by hand
+- minutes, first command to last commit: 13 · by the commit times, the wait for the answer not counted
+- tokens in, not from cache: · the record does not say, and the session's transcript went with its container
+- tokens written to cache:
+- tokens read from cache:
+- tokens out:
+
+Written in run 014 from what this record says below (L1404); empty where it does not say.
+
 ## Questions
 
 One round, 14 questions, each with a recommendation, asked before anything

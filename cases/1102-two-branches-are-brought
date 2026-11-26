@@ -19,7 +19,8 @@ import tempfile
 
 ENV = dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_SYSTEM=os.devnull, GIT_AUTHOR_NAME="case",
            GIT_AUTHOR_EMAIL="case@example.invalid", GIT_COMMITTER_NAME="case", GIT_COMMITTER_EMAIL="case@example.invalid")
-LESSON = "# L%s\n\n## Reason\nBecause of %s.\n\n## Source\nRun %s.\n"
+LESSON = "# L%s\n\n## Reason\nBecause of %s.\n\n## Source\nRun %s.\n\n## State\nlocal\n- a run: it happened\n"  # a state since run 014 (L1402)
+MEASURES = "\n## Measures\n" + "".join("- %s:\n" % key for key in ("questions asked", "of them as precedent to confirm", "defects found by looking, every case passing", "minutes, first command to last commit", "tokens in, not from cache", "tokens written to cache", "tokens read from cache", "tokens out"))  # L1404
 CASE = "#!/bin/sh\n# Case of lesson L%s\necho '1 thing measured for %s'\n"
 HELPER = "def start():\n    return 'started'\n\n\n# between\n\n\ndef stop():\n    return 'stopped'\n"
 HANDOFF = "# Handoff\n\nThe base: every lesson and no product.\n\n## Runs\n\n- 001: the first run.\n"
@@ -85,7 +86,7 @@ def branch(repo, name, lessons, spoil=None, history=True):
     run_number, slug = name[4:7], name[8:]
     lines = [learn(repo, number, labels, slug) for number, labels in lessons]
     write(repo, "surface/%s.json" % slug, '{"label": "%s"}\n' % slug)
-    write(repo, "runs/%s-%s.md" % (run_number, slug), "# Run %s: the %s\n" % (run_number, slug))
+    write(repo, "runs/%s-%s.md" % (run_number, slug), "# Run %s: the %s\n" % (run_number, slug) + MEASURES)
     top, rest = read(repo, "HANDOFF.md").split("\n", 1)
     write(repo, "HANDOFF.md", "%s\n\n**Run %s built the %s.**\n%s- %s: the %s.\n" % (top, run_number, slug, rest, run_number, slug))
     write(repo, "product/LABELS", "web pages\n")
@@ -107,7 +108,7 @@ def plant(work, name, a=None, b=None, a_lessons=(("1201", "web pages"), ("1202",
         shutil.copy(tool, os.path.join(repo, tool))
     write(repo, "HANDOFF.md", HANDOFF)
     write(repo, "caselib.py", HELPER)
-    write(repo, "runs/001-first.md", "# Run 001\n")
+    write(repo, "runs/001-first.md", "# Run 001\n" + MEASURES)
     git(repo, "init", "-q", "-b", "base")
     commit(repo, "the base")
     lines = branch(repo, A, a_lessons, a) + branch(repo, b_name, b_lessons, b, history)
@@ -290,7 +291,7 @@ WRONG = {
     "a branch numbered a lesson in the block of a run that is not its own":
         (dict(a_lessons=(("1305", "web pages"),)), 0, "L1305"),
     "both branches wrote the same file of the same run record": (dict(
-        a=lambda r: write(r, "runs/014-next.md", "# by the shop\n"), b=lambda r: write(r, "runs/014-next.md", "# by the library\n")),
+        a=lambda r: write(r, "runs/014-next.md", "# by the shop\n" + MEASURES), b=lambda r: write(r, "runs/014-next.md", "# by the library\n" + MEASURES)),
         1, "runs/014-next.md"),
 }
 

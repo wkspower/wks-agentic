@@ -33,6 +33,12 @@ prints the ones in force (L0039). What a label is, and when a lesson is in
 force, did not change. Since run 009 a hook puts those lines in front of
 every session at its start (L0041).
 
+## State
+candidate
+- pet shop: the person's decision after four runs, in their words, run 005
+- school canteen: a lesson under another product's label was not in force and its defect came back, run 012
+- maintenance requests: the same, run 013
+
 ## What would be a regression
 A lesson line with no label; a fixed list of labels that a new lesson must
 choose from; a case run for a lesson the product did not switch on, or not

@@ -16,6 +16,13 @@ Accepted by the person on 2026-11-19 (run 005), from a one-line summary of this 
 The case was made general in run 006, 2026-11-20, when the school library
 chose this label; what it needs to know of a product is in `surface/` (L0024).
 
+## State
+candidate
+- pet shop: cross-site posts accepted in the wizardly-cerf run; the person's answer, run 001 (answer 7)
+- school library: the person's "Ok" to this label, offered with the lessons it brings, run 006
+- school canteen: the person's "Accepted" to this label, offered with the lessons it brings, run 012
+- maintenance requests: the person's "Accepted" to this label, offered with the lessons it brings, run 013
+
 ## What would be a regression
 A post with a foreign Origin, or `Sec-Fetch-Site` other than same-origin, or
 any request with a foreign Host, answered with anything but 403.

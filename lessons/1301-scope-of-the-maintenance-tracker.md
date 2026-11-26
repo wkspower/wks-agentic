@@ -17,6 +17,10 @@ is set.
 ## Source
 The person, run 013, 2026-11-20: "Accepted", typed, to the sixteen recommendations asked in one round before building (answers 1, 3, 5, 15 and 16).
 
+## State
+candidate · asked before: who uses it
+- maintenance requests: the person's "Accepted" to sixteen recommendations, run 013 (answers 1, 3, 5, 15 and 16)
+
 ## What would be a regression
 A rebuild that adds one of the things named as out, or drops one named as
 in, without the person saying so.

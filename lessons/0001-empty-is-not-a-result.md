@@ -12,6 +12,12 @@ wizardly-cerf run of this repository, 2026-11-18: the web check was written
 to fail when the browser was missing instead of skipping, and that is the
 only reason its 150 browser cases can be trusted.
 
+## State
+candidate
+- pet shop: the wizardly-cerf run, 2026-11-18: the web check was written to fail when the browser was missing
+- school library: a passing case that had measured nothing about the library, read in its output, run 006 (L0034)
+- maintenance requests: `./bring --try` named a commit it had not tried, seen in run 013
+
 ## What would be a regression
 A case that exits 0 with no output, or `./check` passing on a tree with no
 lessons. `./check --selftest` plants both.

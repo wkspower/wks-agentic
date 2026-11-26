@@ -30,6 +30,10 @@ have not read this file. Five rows are the builder's, for inputs the answer
 did not list: cash given, pay-out, kind, search text and the day asked for; so
 is what a card number may be made of.
 
+## State
+candidate · asked before: a table of bounds
+- school canteen: the person's answer, run 012 (answer 14), asked again with the earlier answer recommended
+
 ## What would be a regression
 A value outside the table stored, or a new input added without a row in
 the table.

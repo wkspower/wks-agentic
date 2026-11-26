@@ -13,6 +13,10 @@ built it this way without asking and listed both under "Left out, and not
 asked".
 Accepted by the person on 2026-11-19 (run 005), from a one-line summary of this lesson given in another session; the person has not read this file.
 
+## State
+candidate · asked before: what the lists show
+- pet shop: the person's answer, run 004 (answer 3 of 3)
+
 ## What would be a regression
 More than 200 sales listed on the page, an older sale missing from
 `/export.json`, or the page silent about sales it does not show.

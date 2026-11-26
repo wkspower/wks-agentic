@@ -46,6 +46,10 @@ asked that what `./bring` takes not be undone; no tool could say it had not
 been. That a marker left behind passes was found writing the case, not met
 in the real bring. The person has not seen this lesson.
 
+## State
+local
+- maintenance requests: real data: the first bring of two real runs that had to be settled, run 013
+
 ## What would be a regression
 `--verify` refusing a settling that changed only the marked files and this
 side's own; `--verify` accepting a settled tree in which a file or a handoff

@@ -15,9 +15,10 @@ the lessons and the cases are what lasts.
 | Path | Holds |
 |---|---|
 | `CLAUDE.md` | This file. Read at the start of every session. One line for each lesson that is `always` in force. |
-| `LESSONS.md` | One line for every other lesson, with its labels. Not read whole: the ones in force are given to a session at its start. |
+| `LESSONS.md` | One line for every other lesson, with its labels: practice under a general label, and each product's own, which are its specification (L1401). Not read whole: the ones in force are given to a session at its start. |
 | `.claude/settings.json` | The hook that gives a session the lessons in force at its start, by running `./check --start`. |
-| `lessons/` | One file per lesson, `lessons/NNNN-*.md` for LNNNN: the reason, the source, what would be a regression. |
+| `lessons/` | One file per lesson, `lessons/NNNN-*.md` for LNNNN: the reason, the source, its state and the events behind it (L1402), what would be a regression. |
+| `precedent/` | One file per question that products of two or more answered: the question and how it was answered. Evidence for the person, never in force (L1403). |
 | `cases/` | The cases. Each says in its first lines which lesson it is a case of; most are `cases/NNNN-*`. |
 | `caselib.py`, `caselib.js` | What the cases share: start the product, put a fault in front of it. |
 | `surface/` | One file per product: what a case under a general label may know about it. |
@@ -26,15 +27,16 @@ the lessons and the cases are what lasts.
 | `HANDOFF.md` | State of the work and how to resume. Read it second. |
 | `product/` | Whatever a run builds. May be deleted and rebuilt at any time. |
 | `product/LABELS` | What the product is: the labels it chose, one per line. No product, no labels. |
-| `prompts/`, `runs/` | The prompts under test and what each run showed. |
+| `prompts/`, `runs/` | The prompts under test and what each run showed; each record states its measures under `## Measures` (L1404). |
 
 ## What a session does
 
 - **The lessons in force are in front of you with no step to take** (L0041).
   The ones below hold for every product. A hook adds the others in force for
-  the product in `product/`, and with no product every label that exists and
-  the lessons it brings, in a text that begins `Lessons at the start of this
-  session`. If you have no such text, the hook did not run here: say so
+  the product in `product/`; with no product, every label of practice and
+  the lessons it brings, each product by its name and a count, and the
+  questions products answered before (L1401, L1403). The text begins
+  `Lessons at the start of this session`. If you have no such text, the hook did not run here: say so
   first, and take the text from `./check --start`.
 - **When something is learned, it becomes a lesson before the work goes on.**
   Learned means: the person decides or corrects something, a defect is found,
@@ -54,6 +56,13 @@ the lessons and the cases are what lasts.
 - **If a machine can check it, write the case first.** Its first lines say
   `Case of lesson LNNNN`. See it fail, then fix. If no machine can check it,
   end the line with `· prose:` and say why not.
+- **A lesson's file says its state** (L1402): `local` when it is written,
+  with the event behind it; `candidate` when a second product met it, or
+  when it is the product's own answer to a question in `precedent/`. No
+  session writes `common`: that is a person's ruling, recorded as L0037 asks.
+- **A question in `precedent/` is asked as precedent** (L1403): "four
+  products answered this way; the same here?", and counted apart in the
+  run's measures (L1404). `./check --tokens` gives the four token lines.
 - **A lesson or a case changes only on evidence from outside**: the person,
   real data, or a case that fails. Say which in the lesson's Source.
 - **Run `./check` before saying the work is done**, and report its summary

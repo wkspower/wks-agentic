@@ -11,6 +11,10 @@ A request shows only the buttons its state allows.
 ## Source
 The person, run 013, 2026-11-20: "Accepted", typed, to the sixteen recommendations asked in one round before building (answer 10).
 
+## State
+candidate · asked before: one click or a question page
+- maintenance requests: the person's answer, run 013 (answer 10), asked again with the earlier answer recommended
+
 ## What would be a regression
 A list of open requests without a form that posts to the start, done and
 cancel address of each as its state allows; a closed list without reopen;

@@ -21,6 +21,10 @@ each; they have not read this file. That a pay-out is of any amount up to the
 balance and has no void (a wrong one is put right with a top-up), and that a
 void may pass the ceiling, are the builder's; the person has not seen them.
 
+## State
+local
+- school canteen: the person's answers, run 012 (4, 10 and 14)
+
 ## What would be a regression
 A balance that differs from what its records add up to; a balance below
 zero; a field on any form that sets a balance; a top-up or pay-out that

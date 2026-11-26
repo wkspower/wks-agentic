@@ -18,6 +18,10 @@ questions asked in one round before building, each with a recommendation
 they have not read this file. That a top-up's void asks first, like a sale's,
 is the builder's.
 
+## State
+candidate · asked before: one click or a question page; a sale is voided whole
+- school canteen: the person's answers, run 012 (8 and 10), asked again with the earlier answer recommended
+
 ## What would be a regression
 A sale or top-up whose amount or lines change; a second void that returns
 the money again; a voided sale that disappears; a void on one click, or on

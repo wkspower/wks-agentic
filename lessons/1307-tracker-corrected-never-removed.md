@@ -15,6 +15,10 @@ there is refused whatever its capitals.
 ## Source
 The person, run 013, 2026-11-20: "Accepted", typed, to the sixteen recommendations asked in one round before building (answer 11). The builder's: no two places share a name.
 
+## State
+candidate · asked before: corrected, never removed
+- maintenance requests: the person's answer, run 013 (answer 11), asked again with the earlier answer recommended
+
 ## What would be a regression
 A correction not stored or not in the history; an address that removes
 anything; an inactive place or worker gone from the export or its list;

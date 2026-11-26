@@ -26,6 +26,10 @@ numbers that name a row, the search text, the size of a form, and that the
 floor of an area may be empty. The person had not seen those when they were
 built.
 
+## State
+candidate · asked before: a table of bounds
+- maintenance requests: the person's answer, run 013 (answer 14), asked again with the earlier answer recommended
+
 ## What would be a regression
 A value outside the table stored, or a new input added without a row in the
 table.

@@ -41,6 +41,13 @@ having read all three: they become one lesson, and the lesson is a design
 decision, "on a narrow screen a list is shown as stacked cards, not as a
 table"; their three cases stay as checks under it.
 
+## State
+candidate
+- pet shop: three defects read in screenshots, runs 001, 002 and 004; the person's decision to make them one lesson, run 005
+- school library: the person's "Ok" to this label, offered with the lessons it brings, run 006; two of its cases refused the first build
+- school canteen: the person's "Accepted" to this label, offered with the lessons it brings, run 012; its four cases passed on the first build
+- maintenance requests: the person's "Accepted" to this label, offered with the lessons it brings, run 013; one of its cases refused the first build twice
+
 ## What would be a regression
 At 320, 390 or 600 px: a list row whose fields sit side by side, a field
 shown without the name of its column, or any box that scrolls sideways.

@@ -6,6 +6,18 @@
 - **Branch:** `run/003-variants-by-behaviour`, 2026-11-19. A change to the
   cases only. `product/petshop.py` is byte for byte what run 002 left.
 
+## Measures
+- questions asked: 0
+- of them as precedent to confirm: 0
+- defects found by looking, every case passing: · the record names none and does not say there was none
+- minutes, first command to last commit: 15 · by the container's clock
+- tokens in, not from cache: · the record does not say, and the session's transcript went with its container
+- tokens written to cache:
+- tokens read from cache:
+- tokens out:
+
+Written in run 014 from what this record says below (L1404); empty where it does not say.
+
 ## The finding it answers
 
 Run 002 reported that not one of the old wrong variants had to be rewritten

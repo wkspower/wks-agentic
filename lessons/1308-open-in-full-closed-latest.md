@@ -12,6 +12,10 @@ many matched. Everything, with every history row, is in `/export.json`.
 ## Source
 The person, run 013, 2026-11-20: "Accepted", typed, to the sixteen recommendations asked in one round before building (answer 13).
 
+## State
+candidate · asked before: what the lists show
+- maintenance requests: the person's answer, run 013 (answer 13), asked again with the earlier answer recommended
+
 ## What would be a regression
 An open request missing from the list, or the list in another order; a
 closed list that shows more than 200 rows or does not say the count; a

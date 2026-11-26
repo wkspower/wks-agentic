@@ -11,6 +11,10 @@ choice; the person saw them and kept them in run 002, 2026-11-19 (answer 2
 of 4).
 Accepted by the person on 2026-11-19 (run 005), from a one-line summary of this lesson given in another session; the person has not read this file.
 
+## State
+local
+- pet shop: the person's answer, run 001 (answer 11); the hours kept in run 002
+
 ## What would be a regression
 Two live appointments in one slot, an appointment with no pet or for a pet
 that does not exist, a time off the hour accepted, or a cancelled appointment

@@ -17,6 +17,11 @@ Split in two on the person's decision of 2026-11-19 (run 005): this half
 holds for any product that handles money; the pet shop's numbers and "tax
 included" went to L0025. Accepted by the person the same day, from a one-line summary given in another session; the person has not read this file.
 
+## State
+candidate
+- pet shop: no upper bound on prices in the wizardly-cerf run; the person's answers, run 001 (6 and 13)
+- school canteen: the person's "Accepted" to this label, run 012; its case then failed there for want of a pet shop and was made general
+
 ## What would be a regression
 A price kept as anything but integer cents, an amount that went through
 floating point on its way in, or an input added with no bound stated in a

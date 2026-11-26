@@ -16,6 +16,10 @@ questions asked in one round before building, each with a recommendation
 have not read this file. The account's page and the menu shown whole are the
 builder's.
 
+## State
+candidate · asked before: what the lists show
+- school canteen: the person's answer, run 012 (answer 13), asked again with the earlier answer recommended
+
 ## What would be a regression
 A list that grows without bound; a list cut short that does not say how
 many there are; something recorded that is missing from `/export.json`.

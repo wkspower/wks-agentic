@@ -5,6 +5,18 @@
 - **Branch:** `run/007-library-review`, 2026-11-20, started from the last
   commit of run 006 (`6aabc65`), with the library in `product/`.
 
+## Measures
+- questions asked: 0
+- of them as precedent to confirm: 0
+- defects found by looking, every case passing: 0 · its one defect was found writing a case
+- minutes, first command to last commit: 30
+- tokens in, not from cache: · the record does not say, and the session's transcript went with its container
+- tokens written to cache:
+- tokens read from cache:
+- tokens out:
+
+Written in run 014 from what this record says below (L1404); empty where it does not say.
+
 ## How the instruction arrived, and what was not done because of it
 
 The instruction is written in the person's voice ("I have read them all ...

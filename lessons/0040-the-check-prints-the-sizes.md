@@ -25,6 +25,10 @@ measurement: cases 3,007 lines, product 800. The person's own word was
 "growth", choosing which open problem to work on. The person has not seen
 this lesson.
 
+## State
+local
+- the scaffold: the coordinating session's instruction, run 008
+
 ## What would be a regression
 A summary line without the two counts; a case that is off counted as in
 force; a limit on either number enforced by the check.

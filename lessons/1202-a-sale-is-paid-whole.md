@@ -25,6 +25,10 @@ each; they have not read this file. That the way of paying follows from which
 field was filled, and that cash always needs the amount given, are the
 builder's; the person has not seen them.
 
+## State
+local
+- school canteen: the person's answers, run 012 (3, 4, 6 and 7)
+
 ## What would be a regression
 A total, a price or a change taken from the form; a sale recorded in part;
 a balance below zero; a sale that took both cash and a balance; a sold-out

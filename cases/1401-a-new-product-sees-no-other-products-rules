@@ -89,8 +89,8 @@ def fifth(tree):
     with open(os.path.join(tree, "surface", "fifth.json"), "w", encoding="utf-8") as handle:
         json.dump({"label": "fifth product", "main": "product/fifth.py"}, handle)
     with open(os.path.join(tree, "LESSONS.md"), "a", encoding="utf-8") as handle:
-        for place in range(1, 10):
-            handle.write("- **L98%02d** [fifth product] The fifth product's rule number %d, a sentence of ordinary length "
+        for place in range(90, 99):
+            handle.write("- **L14%02d** [fifth product] The fifth product's rule %d, a sentence of ordinary length "
                          "that says what its business decided about one of its records and why.\n" % (place, place))
 
 

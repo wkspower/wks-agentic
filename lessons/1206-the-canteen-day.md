@@ -22,6 +22,10 @@ questions asked in one round before building, each with a recommendation
 have not read this file. On which day a void counts, and that an earlier day
 can be opened, are the builder's; the person has not seen them.
 
+## State
+candidate · asked before: the server sets every date
+- school canteen: the person's answer, run 012 (answer 12)
+
 ## What would be a regression
 A date taken from a form; a day's cash expected that changes when one of
 its sales is voided on a later day; a void that is not taken out of the

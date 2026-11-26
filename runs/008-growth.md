@@ -5,6 +5,18 @@
 - **Branch:** `run/008-growth`, 2026-11-20, started from `9c2ad27` with the
   school library in `product/`. The product was not changed.
 
+## Measures
+- questions asked: 0
+- of them as precedent to confirm: 0
+- defects found by looking, every case passing: 0 · its one defect was in the run's own case, found by that case's control
+- minutes, first command to last commit: 50
+- tokens in, not from cache: · the record does not say, and the session's transcript went with its container
+- tokens written to cache:
+- tokens read from cache:
+- tokens out:
+
+Written in run 014 from what this record says below (L1404); empty where it does not say.
+
 ## How the instruction arrived
 
 As an automated notice written by the coordinating session, which says so
