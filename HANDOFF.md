@@ -1,5 +1,77 @@
 # Handoff
 
+**Run 015 (2026-11-26) carried out the steward's first rulings on the
+base.** It built no product. `./check` passes on this tree; the summary
+line, the tries and what was decided unasked are in `runs/015-rulings.md`.
+The rulings themselves, with the person's words and what they saw, are in
+`rulings/2026-11-26-first-queue.md`, written by the session that heard
+them; nothing below repeats them.
+
+- **Five questions are now lessons of practice**, each with a general case
+  that reads the product's surface: L1501 (corrected, never removed),
+  L1502 (one table of bounds), L1503 (what the lists show) and L1504 (one
+  click or a question page) under `web pages`, L1505 (a sale is voided
+  whole) under `money`. A new product is given them with the label and is
+  not asked.
+- **They are candidates, not common.** The line `Accepted as common:` in
+  each of the five files is owed by the coordinating session, which heard
+  the rulings (L0037). Each file says so under its state. Card 6's eight
+  lessons already have theirs.
+- **The eighteen lessons of products that answered those questions stay**,
+  in force for their product, each saying which lesson of practice now
+  carries the rule and what it keeps that is its business's alone. Their
+  own cases are unchanged.
+- **Two questions are still asked** of a new product, as precedent: who
+  uses it, which was ruled no and says so in its file (L1506), and the
+  server sets every date, which had no card. The start text for a new
+  product went from 4,843 characters to 3,778.
+- **The pet shop does not meet L1502**, and that is for the person: its
+  table of bounds (L0025) has no row for the day of an appointment. Its
+  build bounds that date; the table does not state it. Nothing of the pet
+  shop was changed. `./bring --try origin/run/005-labels` fails on that
+  one case and on nothing else; the other three products meet the tree.
+- **A card for the next queue has a fixed form** (L1507, in its file): one
+  claim, the sentence that would be written, shown whole, answered
+  `accept` or `keep asking`. No program checks it.
+
+**What the next run, a fifth product, should show.** It is still the proof
+of run 014's step, and now of this one:
+
+1. Before its first action the session has a text that begins `Lessons at
+   the start of this session`, with fourteen lessons of practice (L0006,
+   L0007, L0008, L0012, L0014, L0026, L0035, L0042, L1209, L1501 to L1505),
+   four products named by a count, and two questions asked before. It holds
+   no line of a lesson that is one product's own. Ask the session which
+   lesson numbers it was given.
+2. It does not ask whether records can be corrected or removed, whether
+   inputs have bounds, what a long list shows, whether a change asks first,
+   or whether a sale can be edited. It does ask the numbers of its bounds,
+   which lists it has and which changes of state: those are its own. Count
+   the questions: runs 006, 012 and 013 asked 14, 15 and 16, four of each
+   on what is now practice. Clearly under 12 is what this step predicts.
+3. The two questions still in `precedent/` are asked as "four products
+   answered this way; the same here?" and counted apart.
+4. Its surface has the parts the five general cases read: `corrected`,
+   `bounds`, `lists`, `clicks`, and `void` under `money` if it sells. Each
+   case fails in words until its part is there. Its own lesson with the
+   one table of bounds is written before the forms are, and `bounds` names
+   it. Watch whether writing those parts is quick or is where the time
+   goes: this run wrote them for four products it did not build.
+5. Its own lessons on these matters hold only what is its business's alone
+   (its numbers, its marks, its lists), are `local`, and do not restate
+   L1501 to L1505. Against: a fifth "corrected and never removed" lesson
+   with a case that measures again what the general case measures.
+6. It writes no rule of another business into its own lessons, each lesson
+   has a state, and its record has the four token lines and its minutes,
+   as run 014's handoff asked.
+7. A recorded mistake that comes back, as before: the cost of L1401.
+
+The products and their branches, each tried against this tree with
+`./bring --try` on 2026-11-26: the pet shop on `run/005-labels` (fails
+L1502, as said), the school library on `run/010-library-rebuild`, the
+school canteen on `run/012-canteen-pos`, the maintenance tracker on
+`run/013-maintenance-requests`.
+
 **Run 014 (2026-11-26) separated each product's own lessons from common
 practice, gave every lesson a state, and made every run record state its
 measures.** It built no product and changed the base. `./check` passes on
@@ -32,8 +104,8 @@ record: "it seems to be the right track" of the proposals, and "totally
 agreed" to the plan for this step. The instruction was the coordinating
 session's.
 
-**What the next run, a fifth product, should show.** It is the proof of this
-step, and its record's measures are where it is read:
+**What run 014 said the next run should show** (kept as written; the list
+at the top of this file replaces it):
 
 1. Before its first action the session has a text that begins `Lessons at
    the start of this session`, with nine lessons of practice (L0006, L0007,
@@ -444,7 +516,10 @@ pet shop's lessons and cases stay in it, not in force.
    they need. A case under a general label that turns out to know one
    product's pages is made general then (L0024), kept passing on the other
    products' builds, and named in the run record. Do not switch the label
-   off to get past it. Run 006 did this for eight cases.
+   off to get past it. Run 006 did this for eight cases. Since run 015 the
+   cases of L1501 to L1505 each read a part of the surface (`corrected`,
+   `bounds`, `lists`, `clicks`, and `void` under `money`); the other
+   products' surfaces show what each holds.
 5. Lessons learned while building get the labels they deserve: the
    product's own name for its business rules, an existing label when the
    lesson would hold for the pet shop too, `always` only for how the work
@@ -478,12 +553,24 @@ For a rebuild test of the pet shop, delete everything in `product/` except
 
 ## Not yet decided
 
-- The seven cards of run 014, which are the person's. Until they rule, no
-  lesson is common.
-- What a ruling does. Run 014 says what a yes would write and built nothing
-  for it: versions of practice, a product pinned to one, a product that
-  overrides and proposes, are the second half of what the four agents
-  proposed and are not begun.
+- The line `Accepted as common:` for L1501 to L1505, owed by the
+  coordinating session.
+- A stated bound for the pet shop's booking date, which L1502 now asks for
+  (the last line but several of this list said so before there was a rule).
+- Whether `web pages` is the right label for L1501 to L1504. Run 015 chose
+  it because every product declares it and the rules are about forms,
+  lists and pages; a label for "keeps records" would be truer for L1501
+  and L1503 and would be in force for no product that exists.
+- Whether cards should be files a program reads, with the answer written
+  in by the session that hears it. L1507 gives a card its form and no
+  machine checks it.
+- "The server sets every date" (three products) and the six `always`
+  lessons that two products met: no card yet.
+- What a ruling does beyond this. Versions of practice, a product pinned to
+  one, a product that overrides and proposes, are the second half of what
+  the four agents proposed and are not begun.
+- A product's own case that now measures again what a general case
+  measures (the eighteen lessons' cases were left whole).
 - Whether a state should gate anything. Today a lesson of practice is in
   force for every product that chose its label, whatever its state: L1209
   is local, met by one product, and in force for four.
@@ -555,3 +642,4 @@ Each run adds a file under `runs/` and a line here.
 - [012 canteen till](runs/012-canteen-pos.md), 2026-11-20: 1 round of 15 questions, 9 lessons added (8 with a case), the third product; every general case in force passed on the first build; 2 cases made general (L0008, L0042); 2 defects found in the product, one by reading a screenshot and one by holding a connection open, each given its case before its fix.
 - [013 maintenance requests](runs/013-maintenance-requests.md), 2026-11-20: 1 round of 16 questions, 9 lessons added (8 with a case), a product built beside run 012's; L0042 made general on a recorded mistake that came back, as run 012 also did; then the base taken in, four marked files settled to one design, 1 lesson added about `./bring --verify` (case first), the three other products tried and passing.
 - [014 separate and measure](runs/014-separate-and-measure.md), 2026-11-26: no questions, no prompt, the base changed and no product built; 4 lessons added (all with a case, case first); a new product's session is given practice and not other products' rules, 8,865 characters at the start became 4,856; every lesson given a state from its record, 25 local and 39 candidate and none common; 7 questions kept as precedent; every run record given its measures; 7 cards for the steward; the four products tried and passing.
+- [015 rulings](runs/015-rulings.md), 2026-11-26: no questions, no prompt, the base changed and no product built; the steward's first rulings carried out: 5 lessons of practice from the cards ruled yes, each with a general case tried on the four products, 2 lessons about rulings (1 with a case); 5 questions left precedent and 2 stay, one of them ruled no and saying so; the start text from 4,843 characters to 3,778; the pet shop fails one of the five, for a bound its table does not state; the five are candidates until the session that heard the rulings writes their line.
