@@ -1,0 +1,119 @@
+#!/usr/bin/env python3
+"""Case of lesson L1404 (lessons/1404-a-run-states-its-measures.md).
+Origin: run 014, 2026-11-26. Thirteen run records each said in a sentence of its own
+how many questions were asked and how long it took, and none said what it cost.
+Reads the section `## Measures` of every record here without the check's code and
+compares with `./check --measures`. Plants a record in the selftest's small tree and
+spoils its measures, one way at a time (L0002). Then plants a transcript whose use is
+known, with one answer written twice, and asks `./check --tokens` for the sum.
+Run from the repository root."""
+import glob
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+KEYS = ("questions asked", "of them as precedent to confirm", "defects found by looking, every case passing",
+        "minutes, first command to last commit", "tokens in, not from cache", "tokens written to cache",
+        "tokens read from cache", "tokens out")
+
+
+def fail(what):
+    print(what)
+    sys.exit(1)
+
+
+def measures(path):
+    found = re.search(r"^## Measures[^\n]*\n(.*?)(?=^## |^# |\Z)", open(path, encoding="utf-8").read(), re.M | re.S)
+    if not found:
+        fail("%s has no section `## Measures`" % path)
+    got = {}
+    for line in found.group(1).splitlines():
+        if line.startswith("- "):
+            key, _, value = line[2:].partition(":")
+            got[key.strip()] = value.split("·")[0].strip()
+    if tuple(got) != KEYS:
+        fail("%s: its measures are not the eight, in their order: %s" % (path, list(got)))
+    return got
+
+
+def section(values):
+    return "# Run 012\n\n## Measures\n" + "".join("- %s: %s\n" % pair for pair in values) + "\n## After\nMore.\n"
+
+
+def write(tree, name, text):
+    os.makedirs(os.path.dirname(os.path.join(tree, name)), exist_ok=True)
+    with open(os.path.join(tree, name), "w", encoding="utf-8") as handle:
+        handle.write(text)
+
+
+records = sorted(glob.glob("runs/[0-9][0-9][0-9]-*.md"))
+if len(records) < 13:
+    fail("%d run records here: nothing like the thirteen this was written for" % len(records))
+printed = subprocess.run(["./check", "--measures"], capture_output=True, text=True, timeout=60).stdout.splitlines()
+filled = 0
+for path in records:
+    got = measures(path)
+    run = os.path.basename(path)[:3]
+    line = [line for line in printed if line.startswith("run %s:" % run)]
+    want = " · ".join("%s %s" % (key, got[key] or "-") for key in KEYS)
+    if len(line) != 1 or want not in line[0]:
+        fail("run %s holds [%s] and `./check --measures` says: %s" % (run, want, line[:1] or "nothing"))
+    filled += sum(1 for key in KEYS if got[key])
+
+FULL = [(key, str(place)) for place, key in enumerate(KEYS)]
+EMPTY = [(key, "") for key in KEYS]
+RIGHT = {
+    "eight numbers": FULL,
+    "eight empty places: the record does not say": EMPTY,
+    "a number with a word on where it is from": [FULL[0], (KEYS[1], "4 · asked again, the earlier answer recommended")] + FULL[2:],
+}
+WRONG = {
+    "a record with no measures": None,
+    "a measure left out": FULL[:3] + FULL[4:],
+    "a measure nobody asked for": FULL + [("lines written", "900")],
+    "a measure in words": [FULL[0], FULL[1], FULL[2], (KEYS[3], "about 65")] + FULL[4:],
+    "an estimate marked as one": FULL[:4] + [(KEYS[4], "~200000")] + FULL[5:],
+    "the measures out of their order": [FULL[1], FULL[0]] + FULL[2:],
+}
+work = tempfile.mkdtemp()
+try:
+    for count, (name, values) in enumerate(list(RIGHT.items()) + list(WRONG.items())):
+        tree = os.path.join(work, str(count))
+        if subprocess.run(["./check", "--plant", tree], capture_output=True).returncode != 0:
+            fail("./check --plant did not plant a tree")
+        write(tree, "runs/012-x.md", section(values) if values is not None else "# Run 012\n\nNo measures.\n")
+        passed = subprocess.run(["./check", tree], capture_output=True, text=True, timeout=600).returncode == 0
+        if name in RIGHT and not passed:
+            fail("%s: refused" % name)
+        if name in WRONG and passed:
+            fail("wrong variant ACCEPTED: %s" % name)
+
+    # A transcript: two answers of the model, the first written twice as its parts arrived, and lines that are no answer.
+    def answer(ident, at, **usage):
+        return json.dumps({"type": "assistant", "timestamp": at, "message": {"id": ident, "usage": usage}})
+    transcript = os.path.join(work, "session.jsonl")
+    write(work, "session.jsonl", "\n".join([
+        json.dumps({"type": "user", "timestamp": "2026-11-26T12:00:00.000Z", "message": {"content": "go"}}),
+        answer("a", "2026-11-26T12:00:05.000Z", input_tokens=3, cache_creation_input_tokens=1000, cache_read_input_tokens=0, output_tokens=10),
+        answer("a", "2026-11-26T12:00:09.000Z", input_tokens=3, cache_creation_input_tokens=1000, cache_read_input_tokens=0, output_tokens=250),
+        "not json at all",
+        answer("b", "2026-11-26T12:31:00.000Z", input_tokens=2, cache_creation_input_tokens=40, cache_read_input_tokens=1000, output_tokens=100),
+    ]) + "\n")
+    said = subprocess.run(["./check", "--tokens", transcript], capture_output=True, text=True, timeout=60)
+    want = ["- tokens in, not from cache: 5", "- tokens written to cache: 1040", "- tokens read from cache: 1000", "- tokens out: 350"]
+    if said.returncode != 0 or said.stdout.splitlines()[:4] != want or "2 answers" not in said.stdout or "31 minutes" not in said.stdout:
+        fail("a transcript of 2 answers over 31 minutes, one written twice, holds 5, 1040, 1000 and 350 tokens, and "
+             "`./check --tokens` says: %s" % (said.stdout.strip() or said.stderr.strip()[-200:] or "nothing"))
+    none = subprocess.run(["./check", "--tokens", os.path.join(work, "no-such.jsonl")], capture_output=True, text=True, timeout=60)
+    if none.returncode == 0 or re.search(r"\d{3}", none.stdout):
+        fail("with no transcript to read, `./check --tokens` gives numbers or ends with 0: %s" % none.stdout.strip())
+finally:
+    shutil.rmtree(work, ignore_errors=True)
+print("%d run records each state the eight measures in their place, %d of them filled, as `./check --measures` prints; "
+      "%d right records accepted, %d of %d wrong ones refused; a planted transcript of 2 answers, one written twice, "
+      "adds up to 5, 1040, 1000 and 350 tokens over 31 minutes, and no transcript gives no number"
+      % (len(records), filled, len(RIGHT), len(WRONG), len(WRONG)))

@@ -1,0 +1,94 @@
+#!/usr/bin/env python3
+"""Case of lesson L1402 (lessons/1402-every-lesson-has-a-state.md).
+Origin: run 014, 2026-11-26. A lesson one product met and a lesson four had each paid
+for looked the same, and so did one the person ruled on and one nobody had read.
+Counts the states in the lesson files of this tree without the check's code and compares
+with what ./check prints. Then plants the small right tree of the selftest and spoils
+the state of one lesson, one way at a time (L0002). Run from the repository root."""
+import glob
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+STATES = ("local", "candidate", "common", "retired")
+
+
+def fail(what):
+    print(what)
+    sys.exit(1)
+
+
+def state(path):
+    found = re.search(r"^## State[^\n]*\n(.*?)(?=^## |\Z)", open(path, encoding="utf-8").read(), re.M | re.S)
+    return found.group(1).strip().split("\n")[0].split("·")[0].strip() if found else None
+
+
+def check(tree):
+    done = subprocess.run(["./check", tree], capture_output=True, text=True, timeout=600)
+    return done.returncode == 0, done.stdout
+
+
+def write(tree, name, text):
+    os.makedirs(os.path.dirname(os.path.join(tree, name)), exist_ok=True)
+    with open(os.path.join(tree, name), "w", encoding="utf-8") as handle:
+        handle.write(text)
+
+
+def lesson(body):
+    return "# L0002\n\n## Reason\nBecause.\n\n## Source\nA run.\n\n## State\n%s\n" % body
+
+
+here = {word: 0 for word in STATES}
+for path in glob.glob("lessons/*.md"):
+    if state(path) not in here:
+        fail("%s has the state %r, which is none of %s" % (path, state(path), ", ".join(STATES)))
+    here[state(path)] += 1
+want = "states: " + " · ".join("%s %d" % (word, here[word]) for word in STATES)
+printed = subprocess.run(["./check", "--states"], capture_output=True, text=True, timeout=60).stdout
+if want not in printed:
+    fail("the lesson files hold %s, and `./check --states` does not say so: %s" % (want, printed.strip()[-120:] or "nothing"))
+
+ONE = "- pet shop: a defect, run 001"
+TWO = ONE + "\n- school library: its case failed on the first build, run 006"
+PRECEDENT = "# kept\n\n## Question\nMay a record be removed?\n\n## Answer\nNo.\n"
+RIGHT = {
+    "local, the event of one product": lambda t: write(t, "lessons/0002-x.md", lesson("local\n" + ONE)),
+    "candidate, the events of two products": lambda t: write(t, "lessons/0002-x.md", lesson("candidate\n" + TWO)),
+    "common, with the ruling written": lambda t: write(t, "lessons/0002-x.md", lesson(
+        "common\nAccepted as common: the person, 2026-11-26, typed \"yes\" to a card that showed the sentence.\n" + TWO)),
+    "retired, with what replaced it": lambda t: write(t, "lessons/0002-x.md", lesson("retired\nRetired: L0001 says it.\n" + ONE)),
+}
+WRONG = {
+    "a lesson file with no state": lambda t: write(t, "lessons/0002-x.md", lesson("").replace("## State\n", "")),
+    "a state that is none of the four": lambda t: write(t, "lessons/0002-x.md", lesson("accepted\n" + ONE)),
+    "a state with no event under it": lambda t: write(t, "lessons/0002-x.md", lesson("local")),
+    "candidate on the events of one product": lambda t: write(t, "lessons/0002-x.md", lesson("candidate\n" + ONE)),
+    "local with the events of two products": lambda t: write(t, "lessons/0002-x.md", lesson("local\n" + TWO)),
+    "common with no ruling written": lambda t: write(t, "lessons/0002-x.md", lesson("common\n" + TWO)),
+    "common with a ruling that says nothing": lambda t: write(t, "lessons/0002-x.md", lesson("common\nAccepted as common:\n" + TWO)),
+    "retired without saying why": lambda t: write(t, "lessons/0002-x.md", lesson("retired\n" + ONE)),
+    "a lesson of practice that names a question asked before": lambda t: write(t, "precedent/kept.md", PRECEDENT) or write(
+        t, "lessons/0002-x.md", lesson("candidate · asked before: kept\n" + TWO)),
+}
+work = tempfile.mkdtemp()
+try:
+    for count, (name, change) in enumerate(list(RIGHT.items()) + list(WRONG.items())):
+        tree = os.path.join(work, str(count))
+        if subprocess.run(["./check", "--plant", tree], capture_output=True).returncode != 0:
+            fail("./check --plant did not plant a tree")
+        if not check(tree)[0]:
+            fail("the planted tree does not pass before it is changed: nothing would be measured")
+        change(tree)
+        passed, out = check(tree)
+        if name in RIGHT and not passed:
+            fail("%s: refused: %s" % (name, [line for line in out.splitlines() if line.startswith("FAIL")][:1]))
+        if name in WRONG and passed:
+            fail("wrong variant ACCEPTED: %s" % name)
+finally:
+    shutil.rmtree(work, ignore_errors=True)
+print("%d lesson files: %s, as the check prints; %d right states accepted in a planted tree, %d of %d wrong ones refused"
+      % (sum(here.values()), want, len(RIGHT), len(WRONG), len(WRONG)))
