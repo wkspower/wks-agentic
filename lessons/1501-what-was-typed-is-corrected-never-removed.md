@@ -36,8 +36,8 @@ rule would have been in force for none of the four whose answers are its
 evidence.
 
 ## State
-candidate · was asked: corrected, never removed
-Owed by the coordinating session, which heard the ruling: the line `Accepted as common:`, saying what the person saw and how they said it (L0037). Until it is written this lesson is a candidate, and the check neither refuses it nor calls it common.
+common · was asked: corrected, never removed
+Accepted as common: the person, 2026-11-26, as card 1 of the steward's first queue (`rulings/2026-11-26-first-queue.md`). In the coordinating session they saw one table with a row per card, not the card as written and not this file: a row that read "What was typed can be corrected, and nothing is ever removed; unused things are marked so", "4 of 4 products", and the coordinating session's view "Yes, without the \"marked\" half: the pet shop has no such mark". They said "1. yes", and then, asked which they meant, chose "Without the mark (Recommended)". The sentence of this lesson is that narrower one.
 - pet shop: the person's answer, run 002 (answer 4 of 4), kept in run 004
 - school library: the person's answer, run 006 (answer 11), asked again with the pet shop's answer recommended
 - school canteen: the person's answers, run 012 (5, 6 and 9), asked again with the earlier answer recommended

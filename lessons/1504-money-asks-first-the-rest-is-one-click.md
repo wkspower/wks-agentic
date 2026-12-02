@@ -34,8 +34,8 @@ product that also takes money; the case requires an undoing that asks of
 every product whose surface has a part "money", and none of the others.
 
 ## State
-candidate · was asked: one click or a question page
-Owed by the coordinating session, which heard the ruling: the line `Accepted as common:`, saying what the person saw and how they said it (L0037). Until it is written this lesson is a candidate, and the check neither refuses it nor calls it common.
+common · was asked: one click or a question page
+Accepted as common: the person, 2026-11-26, as card 4 of the steward's first queue (`rulings/2026-11-26-first-queue.md`). In the coordinating session they saw one table with a row per card, not the card as written and not this file: a row that read "Undoing a record of money asks first; any other change is one click; opening an address changes nothing", "4 of 4", and the view "Your call: the line \"a record of money\" is the run's reading, and you never drew it". They said "4. ok".
 - pet shop: the person's answers, run 002 (answer 3 of 4) and run 004 (answer 1 of 3)
 - school library: the person's answer, run 006 (answer 10), asked again with the pet shop's answer recommended
 - school canteen: the person's answers, run 012 (8 and 10), asked again with the earlier answer recommended

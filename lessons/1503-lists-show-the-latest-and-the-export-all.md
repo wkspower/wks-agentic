@@ -32,8 +32,8 @@ The label is `web pages`, chosen by this run: the rule is about what a
 page shows, beside L0026 and L0042, which are about how a list is shown.
 
 ## State
-candidate · was asked: what the lists show
-Owed by the coordinating session, which heard the ruling: the line `Accepted as common:`, saying what the person saw and how they said it (L0037). Until it is written this lesson is a candidate, and the check neither refuses it nor calls it common.
+common · was asked: what the lists show
+Accepted as common: the person, 2026-11-26, as card 3 of the steward's first queue (`rulings/2026-11-26-first-queue.md`). In the coordinating session they saw one table with a row per card, not the card as written and not this file: a row that read "A growing list shows its latest 200 with a count; search shows the first 200; the export holds everything", "4 of 4 for the main part", and the view "Yes, but 200 has never met real volume". They said "3. yes".
 - pet shop: the person's answer, run 004 (answer 3 of 3)
 - school library: the person's answer, run 006 (answer 12), asked again with the pet shop's answer recommended
 - school canteen: the person's answer, run 012 (answer 13), asked again with the earlier answer recommended

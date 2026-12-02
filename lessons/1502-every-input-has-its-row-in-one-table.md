@@ -45,8 +45,8 @@ L0025 nor the pet shop was changed: the bound of that date is under "Not
 yet decided" in `HANDOFF.md`, and deciding it is the person's.
 
 ## State
-candidate · was asked: a table of bounds
-Owed by the coordinating session, which heard the ruling: the line `Accepted as common:`, saying what the person saw and how they said it (L0037). Until it is written this lesson is a candidate, and the check neither refuses it nor calls it common.
+common · was asked: a table of bounds
+Accepted as common: the person, 2026-11-26, as card 2 of the steward's first queue (`rulings/2026-11-26-first-queue.md`). In the coordinating session they saw one table with a row per card, not the card as written and not this file: a row that read "Every input has a stated limit, all in one table per product", "4 of 4", and the view "Yes. The numbers stay each product's own". They said "2. yes". Run 015 then found that the pet shop's table has no row for the day of an appointment; they had not been told that when they ruled.
 - pet shop: the person's answers, run 001 (6 and 13); the table kept in run 002; this lesson's case failed on its build in run 015, for a typed input with no row
 - school library: the person's answer, run 006 (answer 13), asked again with the pet shop's answer recommended
 - school canteen: the person's answer, run 012 (answer 14), asked again with the earlier answer recommended

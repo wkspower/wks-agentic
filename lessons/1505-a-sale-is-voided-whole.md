@@ -29,8 +29,8 @@ The label is `money`, as the card and the instruction say: it holds for a
 product that sells, beside L0008.
 
 ## State
-candidate · was asked: a sale is voided whole
-Owed by the coordinating session, which heard the ruling: the line `Accepted as common:`, saying what the person saw and how they said it (L0037). Until it is written this lesson is a candidate, and the check neither refuses it nor calls it common.
+common · was asked: a sale is voided whole
+Accepted as common: the person, 2026-11-26, as card 7 of the steward's first queue (`rulings/2026-11-26-first-queue.md`). In the coordinating session they saw one table with a row per card, not the card as written and not this file: a row that read "A sale is recorded with the computed amount, never edited, voided whole once", "2 products", and the view "Not yet. Two is the least evidence of the seven". They said "7. ok", and then, asked whether that accepted the card or agreed to wait, chose "Accept it as common".
 - pet shop: the person's answers, run 001 (8 and 9)
 - school canteen: the person's answers, run 012 (8 and 10), asked again with the pet shop's answer recommended
 
