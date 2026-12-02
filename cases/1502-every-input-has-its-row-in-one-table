@@ -1,0 +1,141 @@
+#!/usr/bin/env python3
+"""Case of lesson L1502 (lessons/1502-every-input-has-its-row-in-one-table.md).
+Origin: card 2 of the steward's first queue, ruled on 2026-11-26 (rulings/2026-11-26-first-queue.md).
+Made general in run 015 from the four products' own cases (0025, 0033, 1208, 1309), which stay
+and try every number at its edge (L0024). This one measures what they share: the product's own
+lesson holds one table of bounds; every input a person types into on the product's pages has
+its row there; and for each such row a value inside it is taken and one outside it is refused
+and not stored. Which lesson, which row each input goes by and what is tried are the
+product's, from its surface ("bounds"); the pages are those of "examples". An input a person
+types into is an `input` that is not hidden, a radio, a checkbox or a button, or a `textarea`:
+a choice from a list is bounded by its list. Run from the repository root."""
+import glob
+import re
+import sys
+from html.parser import HTMLParser
+
+sys.path.insert(0, ".")
+import caselib
+from caselib import fault, run
+
+SURFACE = caselib.product()
+PART = SURFACE.get("bounds")
+if not isinstance(PART, dict) or not PART.get("tried"):
+    print("the surface of this product has no part 'bounds' that names its lesson and what is tried: nothing was measured")
+    sys.exit(1)
+NOT_TYPED = ("hidden", "radio", "checkbox", "submit", "button", "reset", "image", "file")
+
+
+def table_rows():
+    """The first cells of the one table of bounds in the product's own lesson, or why there is none."""
+    found = glob.glob("lessons/%s-*.md" % PART["lesson"][1:])
+    if len(found) != 1:
+        return None, "%s has %d files in lessons/" % (PART["lesson"], len(found))
+    with open(found[0], encoding="utf-8") as handle:
+        lines = [line.strip() for line in handle]
+    heads = [spot for spot, line in enumerate(lines) if re.match(r"\|\s*Input\s*\|\s*Bound\s*\|$", line)]
+    if len(heads) != 1:
+        return None, "%s holds %d tables headed `| Input | Bound |`: the bounds are all in one table" % (found[0], len(heads))
+    rows = []
+    for line in lines[heads[0] + 2:]:
+        if not line.startswith("|"):
+            break
+        cells = [cell.strip() for cell in line.strip("|").split("|")]
+        if len(cells) != 2 or not all(cells):
+            return None, "%s: the row '%s' of the table is not an input and its bound" % (found[0], line[:40])
+        rows.append(cells[0])
+    return rows, found[0]
+
+
+class Typed(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.names = []
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if attrs.get("name") and (tag == "textarea" or (tag == "input" and (attrs.get("type") or "text").lower() not in NOT_TYPED)):
+            self.names.append(attrs["name"])
+
+
+def pairs(fields):
+    return list(fields.items()) if isinstance(fields, dict) else [tuple(pair) for pair in fields]
+
+
+def long(text):
+    """`{81*y}` in a surface is 81 times y."""
+    return re.sub(r"\{(\d+)\*(.)\}", lambda found: int(found.group(1)) * found.group(2), text)
+
+
+for one in PART["tried"]:
+    one["in"], one["out"] = [long(value) for value in one["in"]], [long(value) for value in one["out"]]
+
+
+def checks(shop):
+    rows, where = table_rows()
+    shop.expect(rows, where)
+    for path, fields in SURFACE["examples"]["seed"] + PART.get("posts", []):
+        shop.post(303, path, *pairs(fields))
+    # Every input a person types into has its row in the table.
+    typed = {}
+    for page in SURFACE["examples"]["pages"]:
+        status, body = shop.request("GET", page)
+        shop.expect(status == 200, "GET %s answered %d" % (page, status))
+        reader = Typed()
+        reader.feed(body)
+        for name in reader.names:
+            typed.setdefault(name, page)
+    shop.expect(len(typed) >= 3, "only %d inputs a person types into were found on the pages" % len(typed))
+    needed = set()
+    for name, page in sorted(typed.items()):
+        mine = PART["typed"].get(name)
+        mine = [mine] if isinstance(mine, str) else mine or []
+        shop.expect(mine and all(row in rows for row in mine),
+                    "the input '%s', typed into on %s, has no row in the table of bounds of %s (rows: %s)"
+                    % (name, page, PART["lesson"], "; ".join(rows)))
+        needed.update(mine)
+    # For each of those rows: inside is taken and stored, outside is refused and nothing is stored.
+    done = set()
+    for one in PART["tried"]:
+        shop.expect(one["row"] in rows, "the surface tries '%s', which is no row of the table" % one["row"])
+        for value, fine in [(value, True) for value in one["in"]] + [(value, False) for value in one["out"]]:
+            before = shop.export()
+            if "get" in one:
+                status, _ = shop.request("GET", one["get"].replace("{}", value))
+                shop.expect(status == (200 if fine else 400), "%s: GET %s answered %d for '%s', which is %s its bound"
+                            % (one["row"], one["get"].split("?")[0], status, value[:30], "inside" if fine else "outside"))
+                continue
+            form = [(name, text.replace("{#}", str(shop.checks))) for name, text in pairs(one["form"]) if name != one["field"]]
+            shop.post(303 if fine else 400, one["path"], *(form + [(one["field"], value)]))
+            shop.expect((shop.export() != before) == fine, "%s: '%s' at %s was %s"
+                        % (one["row"], value[:30], one["path"], "taken and nothing was stored" if fine else "refused and stored"))
+        done.add(one["row"])
+    shop.expect(needed <= done, "rows of the table that an input goes by and the surface does not try: %s"
+                % "; ".join(sorted(needed - done)))
+
+
+@fault("POST", ".*")
+def made_to_fit(shop, ask):
+    """What is outside its bound is made to fit and stored, where it should have been refused."""
+    for one in PART["tried"]:
+        if one.get("path") == ask.path and ask.get(one["field"]) in [value.strip() for value in one["out"]] and ask.get(one["field"]):
+            ask.put(one["field"], one["in"][0])
+            shop.acted += 1
+            break
+    return ask.send()
+
+
+@fault("GET", "|".join(re.escape(page) for page in SURFACE["examples"]["pages"]))
+def an_input_with_no_row(shop, ask):
+    """A page takes one more thing a person types, and no row of the table speaks of it."""
+    status, body = ask.send()
+    if "</form>" in body:
+        body = body.replace("</form>", '<input name="nickname"></form>', 1)
+        shop.acted += 1
+    return status, body
+
+
+run(checks, wrong=[
+    ("what is outside its bound is made to fit and stored", made_to_fit),
+    ("an input with no row in the table", an_input_with_no_row),
+])

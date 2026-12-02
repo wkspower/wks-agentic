@@ -18,7 +18,8 @@ the lessons and the cases are what lasts.
 | `LESSONS.md` | One line for every other lesson, with its labels: practice under a general label, and each product's own, which are its specification (L1401). Not read whole: the ones in force are given to a session at its start. |
 | `.claude/settings.json` | The hook that gives a session the lessons in force at its start, by running `./check --start`. |
 | `lessons/` | One file per lesson, `lessons/NNNN-*.md` for LNNNN: the reason, the source, its state and the events behind it (L1402), what would be a regression. |
-| `precedent/` | One file per question that products of two or more answered: the question and how it was answered. Evidence for the person, never in force (L1403). |
+| `precedent/` | One file per question that products of two or more answered: the question and how it was answered. Evidence for the person, never in force (L1403). One ruled yes has left for a lesson of practice; one ruled no says so (L1506). |
+| `rulings/` | The person's rulings, each file written by the session that heard them: what they saw, their words. No other session writes here (L0037). |
 | `cases/` | The cases. Each says in its first lines which lesson it is a case of; most are `cases/NNNN-*`. |
 | `caselib.py`, `caselib.js` | What the cases share: start the product, put a fault in front of it. |
 | `surface/` | One file per product: what a case under a general label may know about it. |
@@ -63,6 +64,9 @@ the lessons and the cases are what lasts.
 - **A question in `precedent/` is asked as precedent** (L1403): "four
   products answered this way; the same here?", and counted apart in the
   run's measures (L1404). `./check --tokens` gives the four token lines.
+- **A ruling is the person's, in `rulings/`.** What it changes in the tree
+  points there and repeats none of their words (L1506); a card for a ruling
+  has the form in `lessons/1507-*.md`.
 - **A lesson or a case changes only on evidence from outside**: the person,
   real data, or a case that fails. Say which in the lesson's Source.
 - **Run `./check` before saying the work is done**, and report its summary
@@ -96,3 +100,5 @@ the lessons and the cases are what lasts.
 - **L1402** [always] Every lesson has a state in its file, from the events its record holds: local, candidate once a second product met the same event, common only by a steward's ruling recorded as L0037 asks, or retired.
 - **L1403** [always] A question that earlier products answered is put to the person as precedent, saying how many products answered it and how, with the same answer offered; precedent is evidence shown to the person and is never in force.
 - **L1404** [always] A run's record states its measures in one fixed place that a machine reads: the questions asked and how many of them as precedent, the defects found by looking with every case passing, the minutes, and the tokens as the session's transcript holds them; what the record does not say stays empty, and none is estimated.
+- **L1506** [always] A question the steward has ruled on says so where it is kept: ruled yes, it leaves `precedent/` and is given as its lesson of practice, named by the products' own lessons it carries; ruled no, its file says so, on how many products and where the person's words are, and it is still asked.
+- **L1507** [always] A card put to the steward is one claim in the words that would be written, shown as it is and not as a summary, with any part that fewer products met on a card of its own; it is answered `accept` or `keep asking`, any other word is asked again before anything is written, and a view shown beside it is given in those same two words. · prose: whether a sentence holds one claim is a judgement, and what a person was shown happens outside this tree

@@ -1,0 +1,156 @@
+#!/usr/bin/env python3
+"""Case of lesson L1506 (lessons/1506-a-ruled-question-says-so.md).
+Origin: run 015, 2026-11-26. The steward's first queue ruled yes on five questions and no on
+one, and the tree had no place for either: a question ruled yes would have gone on being
+asked, and one ruled no would have been proposed again on the same four answers.
+Reads precedent/, the lesson files and what the SessionStart hook's command prints in a copy
+of this tree with no product, without the check's code. Then copies of this tree with one small change each
+(L0002): six wrong, and one right, in which a fifth product answers the question ruled no.
+Run from the repository root."""
+import glob
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+
+def read(path):
+    with open(path, encoding="utf-8") as handle:
+        return handle.read()
+
+
+def section(text, name):
+    found = re.search(r"^## %s[^\n]*\n(.*?)(?=^## |\Z)" % name, text, re.M | re.S)
+    return found.group(1).strip() if found else ""
+
+
+def fail(what):
+    print(what)
+    shutil.rmtree(work, ignore_errors=True)
+    sys.exit(1)
+
+
+def copy(work, name):
+    tree = os.path.join(work, name)
+    shutil.copytree(".", tree, ignore=shutil.ignore_patterns(".git", "__pycache__", "node_modules", "*.db*", "product"))
+    return tree
+
+
+def states(tree):
+    done = subprocess.run([os.path.join(tree, "check"), "--states"], capture_output=True, text=True, timeout=60)
+    return done.returncode == 0, done.stdout
+
+
+def start(tree):
+    return subprocess.run([os.path.join(tree, "check"), "--start"], capture_output=True, text=True, timeout=60).stdout
+
+
+def append(tree, name, text):
+    with open(os.path.join(tree, name), "a", encoding="utf-8") as handle:
+        handle.write(text)
+
+
+def state_line(tree, lesson, new):
+    path = glob.glob(os.path.join(tree, "lessons", lesson[1:] + "-*.md"))[0]
+    text = read(path)
+    old = section(text, "State").splitlines()[0]
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write(text.replace("## State\n" + old, "## State\n" + new(old), 1))
+
+
+work = tempfile.mkdtemp()
+base = copy(work, "base")  # with no product: the start text is then what a new product's session is given
+out = start(base)
+passed, printed = states(".")
+if not passed:
+    fail("`./check --states` refuses this tree: " + printed.strip().splitlines()[-1][:160])
+
+# Ruled no: the file says so and where the person's words are, the check says so, and it is still asked.
+ruled_no = {}
+for path in sorted(glob.glob("precedent/*.md")):
+    text = read(path)
+    ruled = section(text, "Ruled")
+    if ruled:
+        name = text.splitlines()[0].lstrip("# ").strip()
+        on = re.match(r"no · on (\d+) products?$", ruled.splitlines()[0])
+        record = re.search(r"`(rulings/[^`]+\.md)`", ruled)
+        if not on or not record or not os.path.isfile(record.group(1)):
+            fail("%s is ruled, and does not say `no · on N products` and the file in rulings/ that holds the person's words" % path)
+        if not re.search(r"precedent '%s': .*ruled no on %s\b" % (re.escape(name), on.group(1)), printed):
+            fail("'%s' was ruled no on %s products and `./check --states` does not say so" % (name, on.group(1)))
+        if out.count(" ".join(section(text, "Question").split())) != 1:
+            fail("'%s' was ruled no and is not put once to a new product's session: a no keeps it a question" % name)
+        ruled_no[name] = path
+
+# Ruled yes: the question is no longer in precedent/ or in the start text, and its lesson is there as practice.
+was_asked, carried = {}, {}
+lines = {found.group(1): found.group(0) for found in re.finditer(r"^- \*\*(L\d{4})\*\* \[[^\]]*\] .*$", read("LESSONS.md"), re.M)}
+for path in sorted(glob.glob("lessons/*.md")):
+    lesson = "L" + os.path.basename(path)[:4]
+    for clause in section(read(path), "State").splitlines()[0].split("·")[1:]:
+        clause = clause.strip()
+        if clause.startswith("was asked:"):
+            was_asked[lesson] = clause[len("was asked:"):].strip()
+        if clause.startswith("carried by:"):
+            carried[lesson] = [name.strip() for name in clause[len("carried by:"):].split(";")]
+for lesson, name in was_asked.items():
+    if any(read(path).splitlines()[0].lstrip("# ").strip() == name for path in glob.glob("precedent/*.md")):
+        fail("%s was the question '%s', ruled yes, and precedent/ still holds it" % (lesson, name))
+    if "- %s. Asked:" % name in out:
+        fail("'%s' was ruled yes and is still put to a new product's session as a question" % name)
+    if lines.get(lesson, "no line") not in out:
+        fail("%s carries what was the question '%s' and is not given to a new product's session as practice" % (lesson, name))
+    if not any(lesson in names for names in carried.values()):
+        fail("%s was the question '%s' and no product's own lesson says it is carried by it" % (lesson, name))
+if not ruled_no or not was_asked:
+    fail("%d questions ruled no and %d ruled yes in this tree: nothing was measured" % (len(ruled_no), len(was_asked)))
+
+no_name, no_path = sorted(ruled_no.items())[0]
+yes_lesson, yes_name = sorted(was_asked.items())[0]
+own_lesson = sorted(carried)[0]
+FIFTH = ("- **L1590** [fifth product] The fifth product answers as the others did. · prose: planted\n",
+         "# L1590\n\n## Reason\nBecause.\n\n## Source\nPlanted.\n\n## State\ncandidate · asked before: %s\n- fifth product: the person's answer\n" % no_name)
+
+
+def fifth(tree):
+    with open(os.path.join(tree, "surface", "fifth.json"), "w", encoding="utf-8") as handle:
+        handle.write('{"label": "fifth product", "main": "product/fifth.py"}')
+    append(tree, "LESSONS.md", FIFTH[0])
+    with open(os.path.join(tree, "lessons", "1590-x.md"), "w", encoding="utf-8") as handle:
+        handle.write(FIFTH[1])
+
+
+def rewrite(tree, path, change):
+    text = read(os.path.join(tree, path))
+    with open(os.path.join(tree, path), "w", encoding="utf-8") as handle:
+        handle.write(change(text))
+
+
+WRONG = {
+    "ruled no, with no record of the ruling named": lambda t: rewrite(t, no_path, lambda text: re.sub(r"`rulings/[^`]+`", "the record", text)),
+    "ruled no, naming a record that is not there": lambda t: rewrite(t, no_path, lambda text: text.replace("`rulings/", "`rulings/not-")),
+    "ruled no on more products than answered it": lambda t: rewrite(t, no_path, lambda text: re.sub(r"no · on \d+", "no · on 9", text)),
+    "ruled yes and kept as a question": lambda t: rewrite(t, no_path, lambda text: re.sub(r"no · on \d+ products?", "yes", text)),
+    "a lesson that was a question still asked": lambda t: state_line(t, yes_lesson, lambda old: old.replace(yes_name, no_name)),
+    "carried by a lesson that is not practice": lambda t: state_line(t, own_lesson, lambda old: old.split("carried by:")[0] + "carried by: " + own_lesson),
+}
+try:
+    more = copy(work, "fifth")
+    fifth(more)
+    passed, printed = states(more)
+    if not passed or not re.search(r"precedent '%s': .*ruled no on \d+: 1 more answered since" % re.escape(no_name), printed):
+        fail("a fifth product answered '%s', ruled no before it, and the check does not say that one more answered since: %s"
+             % (no_name, [line for line in printed.splitlines() if no_name in line or line.startswith("FAIL")][:2]))
+    for count, (name, spoil) in enumerate(WRONG.items()):
+        tree = copy(work, "wrong-%d" % count)
+        spoil(tree)
+        if states(tree)[0]:
+            fail("wrong tree ACCEPTED by ./check --states: %s" % name)
+finally:
+    shutil.rmtree(work, ignore_errors=True)
+print("%d question ruled no says so, names its record and is still asked (%s); %d ruled yes are out of precedent/ and of the "
+      "start text, each a lesson of practice given in their place (%s) and named by the %d lessons of products it carries; "
+      "a fifth answer after a no is counted as new; %d of %d wrong trees refused"
+      % (len(ruled_no), ", ".join(ruled_no), len(was_asked), ", ".join(sorted(was_asked)), len(carried), len(WRONG), len(WRONG)))

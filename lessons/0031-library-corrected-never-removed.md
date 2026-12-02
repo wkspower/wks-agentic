@@ -44,7 +44,8 @@ above; that is the builder's choice.
 Accepted by the person on 2026-11-20 with one "ok", from a one-line summary of this lesson given in another session; the person has not read this file. The change to lost while out was the person's, by the same "ok" to that summary's suggestion.
 
 ## State
-candidate · asked before: corrected, never removed
+local · carried by: L1501
+Until run 015 a candidate, as this product's answer to the question "corrected, never removed" (card 1, now L1501), asked before of other products. The question was ruled on: the ruling and the person's words are in `rulings/2026-11-26-first-queue.md`. The rule the products share is carried as practice by L1501, whose case is general. This lesson stays in force for this product and keeps what is its alone: which records of the library can be corrected, and its marks: a copy lost or withdrawn and back, lost while out ending its loan that day, a borrower who has left.
 - school library: the person's answer, run 006 (answer 11), asked again with the pet shop's answer recommended; reversed in part in run 007
 
 ## What would be a regression

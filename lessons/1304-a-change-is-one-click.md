@@ -12,7 +12,8 @@ A request shows only the buttons its state allows.
 The person, run 013, 2026-11-20: "Accepted", typed, to the sixteen recommendations asked in one round before building (answer 10).
 
 ## State
-candidate · asked before: one click or a question page
+local · carried by: L1504
+Until run 015 a candidate, as this product's answer to the question "one click or a question page" (card 4, now L1504), asked before of other products. The question was ruled on: the ruling and the person's words are in `rulings/2026-11-26-first-queue.md`. The rule the products share is carried as practice by L1504, whose case is general. This lesson stays in force for this product and keeps what is its alone: the tracker's four changes (start, done, cancel, reopen) and which of them each state of a request offers.
 - maintenance requests: the person's answer, run 013 (answer 10), asked again with the earlier answer recommended
 
 ## What would be a regression

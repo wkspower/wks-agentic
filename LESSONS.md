@@ -52,3 +52,8 @@ to no other product. Under every other label is practice.
 - **L1307** [maintenance requests] A request's place, category, priority, description and reporter can be corrected and nothing is ever removed: a place or a worker is marked inactive and back, and no two places have one name.
 - **L1308** [maintenance requests] Open and in-progress requests are listed in full, urgent first and then oldest; done and cancelled show the latest 200 and say how many; a search shows the first 200 matches and says how many; `/export.json` holds everything.
 - **L1309** [maintenance requests] The maintenance tracker's inputs are refused outside the table of bounds in the lesson.
+- **L1501** [web pages] What a person typed can be corrected, and nothing is ever removed.
+- **L1502** [web pages] Every input has a stated bound, all of them in one table in the product's own lesson, and what is outside it is refused.
+- **L1503** [web pages] A list that only grows shows its latest 200 and says how many there are; a search shows the first 200 matches and says how many; what is still open is shown in full; `/export.json` holds everything.
+- **L1504** [web pages] Undoing a record of money asks first, on a second page that shows it; every other change of state is one click on the list, with no question page; and opening an address changes nothing.
+- **L1505** [money] A sale is recorded with the amount the server computed and is never edited: it is voided whole, once, and stays on record.

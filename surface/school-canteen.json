@@ -4,7 +4,8 @@
  "one": {"table": "accounts", "fields": {"name": "Ana Lima", "kind": "pupil", "class": "7B", "card": ""}, "shows": "name"},
  "money": {
   "price": {"path": "/items", "faulted": "/items(/\\d+/edit)?", "table": "items", "named": "name", "field": "price", "cents": "price_cents", "most": "999.99", "fields": {"category": "Food"}},
-  "sale": {"path": "/sales", "line": ["item_id", "qty"], "fields": {"given": "200.00"}, "table": "sales", "total": "total_cents"}
+  "sale": {"path": "/sales", "line": ["item_id", "qty"], "fields": {"given": "200.00"}, "table": "sales", "total": "total_cents"},
+  "void": {"path": "/sales/{id}/void", "marked": "voided", "changes": ["voided", "voided_day"]}
  },
  "examples": {
   "seed": [
@@ -250,6 +251,60 @@
   "needs": [
    {"page": "/sales", "patterns": ["voided", "balance of Maria Aparecida de Souza Albuquerque"], "what": "the list of sales has no voided sale and no sale from a balance to measure"},
    {"page": "/accounts/1", "patterns": ["voided on \\d{4}-\\d\\d-\\d\\d"], "what": "the account's page has no voided top-up to measure"}
+  ]
+ },
+ "corrected": {
+  "posts": [
+   ["/items", {"name": "Chese roll", "category": "Food", "price": "2.35"}],
+   ["/items", {"name": "Apple", "category": "Fruit", "price": "0.80"}],
+   ["/accounts", {"name": "Anna Lima", "kind": "pupil", "class": "7B", "card": "1001"}],
+   ["/accounts", {"name": "Bo Li", "kind": "staff", "class": "", "card": ""}],
+   ["/sales", {"item_id": "1", "qty": "2", "given": "5.00"}]
+  ],
+  "rows": [
+   {"table": "items", "id": 1, "edit": "/items/1/edit", "form": {"name": "Cheese roll", "category": "Food", "price": "2.40"}, "stored": {"name": "Cheese roll", "price_cents": 240}},
+   {"table": "accounts", "id": 1, "edit": "/accounts/1/edit", "form": {"name": "Ana Lima", "kind": "pupil", "class": "7C", "card": "1001", "active": "1"}, "stored": {"name": "Ana Lima", "class": "7C"}}
+  ]
+ },
+ "bounds": {
+  "lesson": "L1208",
+  "typed": {"price": "price", "qty": "quantity on a line", "given": "cash given", "amount": ["top-up", "pay-out"], "name": "item name, person's name", "category": "category", "class": "class", "card": "card number", "q": "search text", "date": "the day asked for"},
+  "tried": [
+   {"row": "price", "path": "/items", "form": {"name": "Thing {#}", "category": "Food"}, "field": "price", "in": ["0.01", "999.99"], "out": ["0", "1000.00"]},
+   {"row": "quantity on a line", "path": "/sales", "form": [["item_id", "1"], ["given", "200.00"]], "field": "qty", "in": ["1", "99"], "out": ["0", "100"]},
+   {"row": "cash given", "path": "/sales", "form": [["item_id", "1"], ["qty", "1"]], "field": "given", "in": ["2.00", "9999.99"], "out": ["1.99", "10000.00"]},
+   {"row": "top-up", "path": "/accounts/1/topup", "form": {}, "field": "amount", "in": ["0.01", "5.00"], "out": ["0", "500.01"]},
+   {"row": "pay-out", "path": "/accounts/1/payout", "form": {}, "field": "amount", "in": ["0.01"], "out": ["0", "5000.00"]},
+   {"row": "item name, person's name", "path": "/items", "form": {"category": "Food", "price": "1.00"}, "field": "name", "in": ["n", "{80*n}"], "out": ["", "{81*n}"]},
+   {"row": "category", "path": "/items", "form": {"name": "Thing {#}", "price": "1.00"}, "field": "category", "in": ["c", "{40*c}"], "out": ["", "{41*c}"]},
+   {"row": "class", "path": "/accounts", "form": {"name": "Bo Li", "kind": "pupil", "card": ""}, "field": "class", "in": ["", "{20*c}"], "out": ["{21*c}"]},
+   {"row": "card number", "path": "/accounts", "form": {"name": "Bo Li", "kind": "pupil", "class": ""}, "field": "card", "in": ["A-1", "{20*7}"], "out": ["a b", "{21*7}"]},
+   {"row": "search text", "get": "/accounts?q={}", "in": ["{100*q}"], "out": ["{101*q}"]},
+   {"row": "the day asked for", "get": "/day?date={}", "in": ["2026-11-20"], "out": ["2026-13-45", "yesterday"]}
+  ]
+ },
+ "lists": {
+  "posts": [
+   ["/items", {"name": "Gum", "category": "Sweets", "price": "0.01"}]
+  ],
+  "search": {"each": [["/accounts", {"name": "Pupil {nnn}", "kind": "pupil", "class": "7B", "card": "C-{nnn}"}]], "other": [["/accounts", {"name": "Bo Li", "kind": "staff", "class": "", "card": ""}]], "page": "/accounts?q=pupil", "row": "href=\"/accounts/(\\d+)\"", "table": "accounts"},
+  "open": "none: nothing in the canteen is opened and later closed; its menu is shown whole, which is L1207's",
+  "grows": {"each": [["/sales", {"item_id": "1", "qty": "1", "given": "1.00"}]], "page": "/sales", "row": "href=\"/sales/(\\d+)/void\"", "table": "sales"}
+ },
+ "clicks": {
+  "posts": [
+   ["/items", {"name": "Cheese roll", "category": "Food", "price": "2.35"}],
+   ["/accounts", {"name": "Ana Lima", "kind": "pupil", "class": "7B", "card": "1001"}],
+   ["/accounts/1/topup", {"amount": "10.00"}],
+   ["/accounts/1/topup", {"amount": "3.00"}],
+   ["/sales", {"item_id": "1", "qty": "3", "card": "1001"}]
+  ],
+  "one": [
+   {"list": "/items", "post": "/items/1/available", "form": {"available": "0"}, "table": "items", "id": 1, "field": "available", "after": false}
+  ],
+  "asks": [
+   {"list": "/sales", "page": "/sales/1/void", "shows": ["7.05", "Cheese roll", "Ana Lima"], "table": "sales", "id": 1, "field": "voided", "after": true},
+   {"list": "/accounts/1", "page": "/movements/2/void", "shows": ["3.00", "Ana Lima"], "table": "movements", "id": 2, "field": "voided", "after": true}
   ]
  }
 }

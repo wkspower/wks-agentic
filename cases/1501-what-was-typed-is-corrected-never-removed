@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""Case of lesson L1501 (lessons/1501-what-was-typed-is-corrected-never-removed.md).
+Origin: card 1 of the steward's first queue, ruled on 2026-11-26 (rulings/2026-11-26-first-queue.md).
+Made general in run 015 from the four products' own cases (0017, 0031, 1205, 1307), which stay
+and hold what is each business's alone (L0024). What can be corrected, by which form and how it
+is then stored are the product's, from its surface ("corrected"). The mark for what is no
+longer used is not measured here: it was not ruled. Run from the repository root."""
+import html
+import json
+import re
+import sys
+
+sys.path.insert(0, ".")
+import caselib
+from caselib import fault, run
+
+PART = caselib.product().get("corrected")
+if not isinstance(PART, dict) or not PART.get("rows"):
+    print("the surface of this product has no part 'corrected' that names a row a person can correct: nothing was measured")
+    sys.exit(1)
+ROWS = PART["rows"]
+BASES = sorted({row["edit"][:-len("/edit")] for row in ROWS})
+REMOVALS = [("DELETE", ""), ("POST", "/delete"), ("POST", "/remove"), ("GET", "/delete"), ("GET", "/remove")]
+
+
+def pairs(fields):
+    return list(fields.items()) if isinstance(fields, dict) else [tuple(pair) for pair in fields]
+
+
+def ids(state):
+    return {table: sorted(row["id"] for row in rows) for table, rows in state.items()
+            if isinstance(rows, list) and all(isinstance(row, dict) and "id" in row for row in rows)}
+
+
+def checks(shop):
+    for path, fields in PART["posts"]:
+        shop.post(303, path, *pairs(fields))
+    for row in ROWS:
+        table, ident = row["table"], row["id"]
+        before = shop.export()
+        old = shop.row(table, ident)
+        # The form arrives holding what is stored, so that a correction starts from it.
+        status, body = shop.request("GET", row["edit"])
+        shop.expect(status == 200, "GET %s answered %d" % (row["edit"], status))
+        held = [name for name in row["stored"] if isinstance(old[name], str) and old[name]]  # words as typed; a number may be shown another way
+        shop.expect(held, "the surface names no word of %s %d that its form should hold" % (table, ident))
+        for name in held:
+            shop.expect(html.escape(old[name]) in body, "the form at %s does not hold the stored %s, '%s'"
+                        % (row["edit"], name, old[name]))
+        # The correction is stored on that row, which keeps its number, and on no other row of its table.
+        shop.post(303, row["edit"], *pairs(row["form"]))
+        after = shop.export()
+        new = shop.row(table, ident)
+        shop.expect(all(new[name] == value for name, value in row["stored"].items()) and new != old,
+                    "after the correction at %s the row is %s, expected %s" % (row["edit"], new, row["stored"]))
+        shop.expect([r for r in after[table] if r["id"] != ident] == [r for r in before[table] if r["id"] != ident],
+                    "correcting %s %d changed another row of %s" % (table, ident, table))
+        shop.expect(all(set(found) >= set(ids(before)[name]) for name, found in ids(after).items()),
+                    "a correction removed a row: %s before, %s after" % (ids(before), ids(after)))
+    # Nothing is removed, by any address tried, and opening one changes nothing.
+    before = shop.export()
+    tried = 0
+    for base in BASES:
+        for method, end in REMOVALS:
+            status, _ = shop.request(method, base + end)
+            shop.expect(status >= 400, "%s %s answered %d" % (method, base + end, status))
+            tried += 1
+    after = shop.export()
+    shop.expect(tried == len(BASES) * len(REMOVALS) and ids(after) == ids(before),
+                "after %d attempts to remove a row the record holds %s, and held %s" % (tried, ids(after), ids(before)))
+
+
+@fault("POST", "|".join(re.escape(row["edit"]) for row in ROWS))
+def correction_not_stored(shop, ask):
+    """A correction is accepted, and the row is left as it was."""
+    shop.acted += 1
+    return 303, ""
+
+
+gone = set()
+
+
+@fault(None, r"/export\.json|(%s)(/delete|/remove)?" % "|".join(re.escape(base) for base in BASES))
+def can_be_removed(shop, ask, base, how):
+    """There is an address that removes a row, and the record no longer holds it."""
+    if base and (ask.method == "DELETE" or (ask.method == "POST" and how)):
+        gone.update((row["table"], row["id"]) for row in ROWS if row["edit"] == base + "/edit")
+        shop.acted += 1
+        return 303, ""
+    status, body = ask.send()
+    if ask.path == "/export.json" and gone:
+        state = json.loads(body)
+        for table, ident in gone:
+            state[table] = [row for row in state[table] if row["id"] != ident]
+        body = json.dumps(state)
+    return status, body
+
+
+run(checks, wrong=[
+    ("a correction is accepted and not stored", correction_not_stored),
+    ("a row can be removed", can_be_removed),
+])

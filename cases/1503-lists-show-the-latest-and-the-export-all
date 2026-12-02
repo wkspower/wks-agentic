@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+"""Case of lesson L1503 (lessons/1503-lists-show-the-latest-and-the-export-all.md).
+Origin: card 3 of the steward's first queue, ruled on 2026-11-26 (rulings/2026-11-26-first-queue.md).
+Made general in run 015 from the four products' own cases (0021, 0032, 1207, 1308), which stay
+and hold what is each business's alone: which lists, in what order, searched by what (L0024).
+Enters 205 of each thing and reads the pages. Which list only grows, which is searched and
+which holds what is still open are the product's, from its surface ("lists": "grows",
+"search", "open"). A product that has no search, or nothing that is open and later closed,
+says so there in words, and that part is counted as not measured. Run from the repository root."""
+import json
+import re
+import sys
+
+sys.path.insert(0, ".")
+import caselib
+from caselib import fault, run
+
+PART = caselib.product().get("lists")
+if not isinstance(PART, dict) or not isinstance(PART.get("grows"), dict):
+    print("the surface of this product has no part 'lists' that names a list that only grows: nothing was measured")
+    sys.exit(1)
+MADE, SHOWN = 205, 200
+PARTS = [name for name in ("search", "open", "grows") if isinstance(PART.get(name), dict)]
+ABSENT = ["%s (%s)" % (name, PART.get(name) or "the surface does not say why") for name in ("search", "open") if name not in PARTS]
+
+
+def filled(text, n):
+    return str(text).replace("{n/10}", str(1 + (n - 1) // 10)).replace("{n}", str(n)).replace("{nnn}", "%03d" % n)
+
+
+def enter(shop, posts, n=0):
+    for path, fields in posts:
+        fields = fields.items() if isinstance(fields, dict) else fields
+        shop.post(303, filled(path, n), *[(name, filled(value, n)) for name, value in fields])
+
+
+def read(shop, part):
+    status, body = shop.request("GET", part["page"])
+    shop.expect(status == 200, "GET %s answered %d" % (part["page"], status))
+    seen = []
+    for ident in re.findall(part["row"], body):
+        if int(ident) not in seen:
+            seen.append(int(ident))
+    return seen, re.sub(r"<[^>]+>", " ", body)
+
+
+def says(text, number):
+    return re.search(r"(?<![\d#.,:-])%d(?![\d.,:-]\d)" % number, text) is not None
+
+
+def checks(shop):
+    enter(shop, PART["posts"])
+    for name in PARTS:
+        part = PART[name]
+        for n in range(1, MADE + 1):
+            enter(shop, part["each"], n)
+        enter(shop, part.get("other", []))  # one more thing, which a search must not show
+        there = part.get("there", MADE)  # how many the list now holds, when what was entered before is on it too
+        ids = sorted(row["id"] for row in shop.export()[part["table"]])
+        seen, text = read(shop, part)
+        if name == "open":
+            # What is still open is shown in full.
+            shop.expect(len(seen) == there, "%d are open and %s shows %d: what is still open is shown in full"
+                        % (there, part["page"], len(seen)))
+            continue
+        shop.expect(len(seen) == SHOWN, "%s holds %d and shows %d, expected %d" % (part["page"], there, len(seen), SHOWN))
+        shop.expect(says(text, there), "%s shows %d and does not say that there are %d" % (part["page"], len(seen), there))
+        if name == "grows":
+            # A list that only grows shows its latest.
+            latest = part.get("latest") or ids[-SHOWN:]
+            if isinstance(latest, list) and len(latest) == 2:
+                latest = list(range(latest[0], latest[1] + 1))
+            shop.expect(sorted(seen) == sorted(latest), "the %d shown on %s are not the latest: %d of them are older"
+                        % (SHOWN, part["page"], len(set(seen) - set(latest))))
+        else:
+            # A search shows matches only: the one thing entered that does not match is not among them.
+            shop.expect(part.get("other") and max(ids) not in seen and set(seen) <= set(ids),
+                        "the search at %s shows what does not match, or the surface enters nothing that does not" % part["page"])
+    # The export holds everything.
+    state = shop.export()
+    for name in PARTS:
+        part = PART[name]
+        shop.expect(len(state[part["table"]]) >= part.get("held", MADE), "/export.json holds %d of %s, expected %d at least"
+                    % (len(state[part["table"]]), part["table"], part.get("held", MADE)))
+
+
+GROWS = PART["grows"]
+
+
+@fault("GET", r"/export\.json")
+def export_cut(shop, ask):
+    """The export holds what the page shows and no more."""
+    status, body = ask.send()
+    state = json.loads(body)
+    if len(state[GROWS["table"]]) > SHOWN:
+        state[GROWS["table"]] = state[GROWS["table"]][-SHOWN:]
+        shop.acted += 1
+    return status, json.dumps(state)
+
+
+@fault("GET", re.escape(GROWS["page"]))
+def count_not_said(shop, ask):
+    """The page shows 200 and does not say how many there are."""
+    status, body = ask.send()
+    there = str(GROWS.get("there", MADE))
+    if len(set(re.findall(GROWS["row"], body))) == SHOWN and re.search(r"(?<![\d/=\"-])%s(?![\d\"])" % there, body):
+        body = re.sub(r"(?<![\d/=\"-])%s(?![\d\"])" % there, "many", body)
+        shop.acted += 1
+    return status, body
+
+
+@fault("GET", re.escape(GROWS["page"]))
+def oldest_shown(shop, ask):
+    """The page shows 200 that are not the latest: an older row stands where the newest was."""
+    status, body = ask.send()
+    found = sorted({int(ident) for ident in re.findall(GROWS["row"], body)})
+    if len(found) == SHOWN and found[0] > 1:
+        newest = GROWS["row"].replace(r"(\d+)", str(found[-1]))
+        body = re.sub(newest, lambda hit: hit.group(0).replace(str(found[-1]), str(found[0] - 1)), body)
+        shop.acted += 1
+    return status, body
+
+
+if ABSENT:
+    print("not measured, because the product has none: %s" % "; ".join(ABSENT))
+run(checks, wrong=[
+    ("the export holds only what the page shows", export_cut),
+    ("the page does not say how many there are", count_not_said),
+    ("the rows shown are not the latest", oldest_shown),
+])

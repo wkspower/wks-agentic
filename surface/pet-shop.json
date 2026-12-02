@@ -174,7 +174,8 @@
  },
  "money": {
   "price": {"path": "/products", "faulted": "/products(/\\d+/edit)?", "table": "products", "named": "name", "field": "price", "cents": "price_cents", "most": "99999.99", "fields": {"stock": "50", "low_at": "0"}},
-  "sale": {"path": "/sales", "line": ["product_id", "qty"], "fields": {"method": "cash"}, "table": "sales", "total": "total_cents"}
+  "sale": {"path": "/sales", "line": ["product_id", "qty"], "fields": {"method": "cash"}, "table": "sales", "total": "total_cents"},
+  "void": {"path": "/sales/{id}/void", "marked": "voided", "changes": ["voided"]}
  },
  "under": {
   "posts": [
@@ -196,6 +197,56 @@
   "held": 15,
   "needs": [
    {"page": "/sales", "patterns": ["voided", "Maria Aparecida de Souza Albuquerque"], "what": "the list of sales has no voided sale and no sale to a customer to measure"}
+  ]
+ },
+ "corrected": {
+  "posts": [
+   ["/products", {"name": "Kibbel", "price": "2.00", "stock": "10", "low_at": "0"}],
+   ["/customers", {"name": "Ana Lmia", "phone": "555-0100"}],
+   ["/customers", {"name": "Bo Li", "phone": ""}],
+   ["/pets", {"customer_id": "1", "name": "Rx", "species": "dgo"}],
+   ["/pets", {"customer_id": "1", "name": "Mia", "species": "cat"}]
+  ],
+  "rows": [
+   {"table": "customers", "id": 1, "edit": "/customers/1/edit", "form": {"name": "Ana Lima", "phone": "555-0101"}, "stored": {"name": "Ana Lima", "phone": "555-0101"}},
+   {"table": "pets", "id": 1, "edit": "/pets/1/edit", "form": {"name": "Rex", "species": "dog"}, "stored": {"name": "Rex", "species": "dog"}},
+   {"table": "products", "id": 1, "edit": "/products/1/edit", "form": {"name": "Kibble", "price": "2.50", "low_at": "0"}, "stored": {"name": "Kibble", "price_cents": 250}}
+  ]
+ },
+ "bounds": {
+  "lesson": "L0025",
+  "typed": {"price": "price", "stock": "stock, low-stock threshold", "low_at": "stock, low-stock threshold", "delta": "stock adjustment", "qty": "quantity on a sale line", "name": "names (product, customer, pet)", "phone": "phone", "species": "species"},
+  "tried": [
+   {"row": "price", "path": "/products", "form": {"name": "Thing {#}", "stock": "5", "low_at": "0"}, "field": "price", "in": ["0.01", "99999.99"], "out": ["0", "100000.00"]},
+   {"row": "stock, low-stock threshold", "path": "/products", "form": {"name": "Thing {#}", "price": "1.00", "low_at": "0"}, "field": "stock", "in": ["0", "1000000"], "out": ["1000001", "-1"]},
+   {"row": "stock adjustment", "path": "/products/1/stock", "form": {}, "field": "delta", "in": ["1"], "out": ["0", "1000001"]},
+   {"row": "quantity on a sale line", "path": "/sales", "form": [["method", "cash"], ["product_id", "1"]], "field": "qty", "in": ["1"], "out": ["0", "1001"]},
+   {"row": "names (product, customer, pet)", "path": "/customers", "form": {"phone": ""}, "field": "name", "in": ["A", "{80*y}"], "out": ["", "{81*y}"]},
+   {"row": "phone", "path": "/customers", "form": {"name": "Bo"}, "field": "phone", "in": ["", "{30*5}"], "out": ["{31*5}"]},
+   {"row": "species", "path": "/pets", "form": {"customer_id": "1", "name": "Mia"}, "field": "species", "in": ["cat", "{40*s}"], "out": ["", "{41*s}"]}
+  ]
+ },
+ "lists": {
+  "posts": [
+   ["/products", {"name": "Kibble", "price": "1.00", "stock": "1000", "low_at": "0"}]
+  ],
+  "grows": {"each": [["/sales", {"method": "cash", "product_id": "1", "qty": "1"}]], "page": "/sales", "row": "href=\"/sales/(\\d+)/void\"", "table": "sales"},
+  "search": "none: the pet shop has no search",
+  "open": "none: nothing in the pet shop is opened and later closed on a list of its own"
+ },
+ "clicks": {
+  "posts": [
+   ["/products", {"name": "Kibble", "price": "2.50", "stock": "10", "low_at": "0"}],
+   ["/customers", {"name": "Ana Lima", "phone": ""}],
+   ["/pets", {"customer_id": "1", "name": "Rex", "species": "dog"}],
+   ["/sales", {"method": "card", "customer_id": "1", "product_id": "1", "qty": "3"}],
+   ["/appointments", {"pet_id": "1", "date": "2099-06-01", "time": "10:00"}]
+  ],
+  "one": [
+   {"list": "/appointments", "post": "/appointments/1/cancel", "table": "appointments", "id": 1, "field": "cancelled", "after": true}
+  ],
+  "asks": [
+   {"list": "/sales", "page": "/sales/1/void", "shows": ["7.50", "Kibble", "Ana Lima"], "table": "sales", "id": 1, "field": "voided", "after": true}
   ]
  }
 }

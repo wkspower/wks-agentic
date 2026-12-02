@@ -201,5 +201,52 @@
   "needs": [
    {"page": "/overdue", "patterns": ["\\d+ days overdue, renewed once", "renewed twice"], "what": "the overdue page has no loan that is both overdue and renewed to measure"}
   ]
+ },
+ "corrected": {
+  "posts": [
+   ["/titles", {"title": "Hols", "author": "L. Sachar", "isbn": "", "shelf": "", "copies": "2"}],
+   ["/titles", {"title": "Skellig", "author": "David Almond", "isbn": "", "shelf": "F ALM", "copies": "1"}],
+   ["/borrowers", {"name": "Anna Lima", "kind": "staff", "class": ""}],
+   ["/borrowers", {"name": "Bo Li", "kind": "pupil", "class": "9A"}],
+   ["/loans", {"borrower_id": "1", "copy": "1"}]
+  ],
+  "rows": [
+   {"table": "titles", "id": 1, "edit": "/titles/1/edit", "form": {"title": "Holes", "author": "Louis Sachar", "isbn": "", "shelf": "F SAC"}, "stored": {"title": "Holes", "author": "Louis Sachar", "shelf": "F SAC"}},
+   {"table": "borrowers", "id": 1, "edit": "/borrowers/1/edit", "form": {"name": "Ana Lima", "kind": "pupil", "class": "7B", "active": "1"}, "stored": {"name": "Ana Lima", "kind": "pupil", "class": "7B"}}
+  ]
+ },
+ "bounds": {
+  "lesson": "L0033",
+  "typed": {"q": "search text", "title": "title", "author": "author", "isbn": "ISBN", "shelf": "shelf mark", "copies": "copies added at once", "name": "borrower name", "class": "class", "copy": "copy number on a loan"},
+  "tried": [
+   {"row": "title", "path": "/titles", "form": {"author": "", "isbn": "", "shelf": "", "copies": "1"}, "field": "title", "in": ["T", "{200*T}"], "out": ["", "{201*T}"]},
+   {"row": "author", "path": "/titles", "form": {"title": "Book {#}", "isbn": "", "shelf": "", "copies": "1"}, "field": "author", "in": ["", "{120*a}"], "out": ["{121*a}"]},
+   {"row": "shelf mark", "path": "/titles", "form": {"title": "Book {#}", "author": "", "isbn": "", "copies": "1"}, "field": "shelf", "in": ["{20*s}"], "out": ["{21*s}"]},
+   {"row": "ISBN", "path": "/titles", "form": {"title": "Book {#}", "author": "", "shelf": "", "copies": "1"}, "field": "isbn", "in": ["0340716002"], "out": ["12345"]},
+   {"row": "copies added at once", "path": "/titles", "form": {"title": "Book {#}", "author": "", "isbn": "", "shelf": ""}, "field": "copies", "in": ["1", "50"], "out": ["0", "51"]},
+   {"row": "borrower name", "path": "/borrowers", "form": {"kind": "pupil", "class": ""}, "field": "name", "in": ["N", "{80*N}"], "out": ["", "{81*N}"]},
+   {"row": "class", "path": "/borrowers", "form": {"name": "Bo Li", "kind": "pupil"}, "field": "class", "in": ["", "{20*c}"], "out": ["{21*c}"]},
+   {"row": "copy number on a loan", "path": "/loans", "form": {"borrower_id": "1"}, "field": "copy", "in": ["2"], "out": ["1111111111", "two"]},
+   {"row": "search text", "get": "/titles?q={}", "in": ["{100*q}"], "out": ["{101*q}"]}
+  ]
+ },
+ "lists": {
+  "posts": [],
+  "search": {"each": [["/titles", {"title": "Book {nnn}", "author": "", "isbn": "", "shelf": "", "copies": "1"}], ["/borrowers", {"name": "Teacher {nnn}", "kind": "staff", "class": ""}]], "other": [["/titles", {"title": "Skellig", "author": "", "isbn": "", "shelf": "", "copies": "1"}]], "page": "/titles?q=book", "row": "href=\"/titles/(\\d+)\"", "table": "titles"},
+  "open": {"each": [["/loans", {"borrower_id": "{n/10}", "copy": "{n}"}]], "page": "/loans", "row": "id=\"loan-(\\d+)\"", "table": "loans"},
+  "grows": {"each": [["/loans/{n}/return", {}]], "page": "/returned", "row": "id=\"loan-(\\d+)\"", "table": "loans"}
+ },
+ "clicks": {
+  "posts": [
+   ["/titles", {"title": "Holes", "author": "", "isbn": "", "shelf": "", "copies": "2"}],
+   ["/borrowers", {"name": "Ana Lima", "kind": "pupil", "class": "7B"}],
+   ["/loans", {"borrower_id": "1", "copy": "1"}]
+  ],
+  "one": [
+   {"list": "/loans", "post": "/loans/1/renew", "table": "loans", "id": 1, "field": "renewals", "after": 1},
+   {"list": "/loans", "post": "/loans/1/return", "table": "loans", "id": 1, "field": "returned", "was": null},
+   {"list": "/titles/1", "post": "/copies/2/status", "form": {"status": "lost"}, "table": "copies", "id": 2, "field": "status", "after": "lost"}
+  ],
+  "asks": []
  }
 }

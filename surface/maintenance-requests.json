@@ -258,5 +258,56 @@
   "needs": [
    {"page": "/overdue", "patterns": ["in progress", "Northside Heating and Plumbing", "19 d"], "what": "the overdue page has no request that is in progress, held by a worker and 19 days overdue to measure"}
   ]
+ },
+ "corrected": {
+  "posts": [
+   ["/places", {"kind": "apartment", "name": "12B", "floor": "3"}],
+   ["/places", {"kind": "area", "name": "Lobby", "floor": ""}],
+   ["/workers", {"name": "Jo Pipe", "trade": "plumber", "phone": "555 0199"}],
+   ["/workers", {"name": "Eve Volt", "trade": "electrician", "phone": "555 0188"}],
+   ["/requests", {"place_id": "1", "category": "plumbing", "priority": "normal", "description": "Kichen tap drps", "reporter": "Ana Lima", "phone": "555 0101", "may_enter": "1"}],
+   ["/requests", {"place_id": "1", "category": "heating", "priority": "normal", "description": "Radiator is cold", "reporter": "Ana Lima", "phone": "555 0101", "may_enter": "1"}]
+  ],
+  "rows": [
+   {"table": "requests", "id": 1, "edit": "/requests/1/edit", "form": {"place_id": "1", "category": "plumbing", "priority": "normal", "description": "Kitchen tap drips", "reporter": "Ana Lima", "phone": "555 0101", "may_enter": "1"}, "stored": {"description": "Kitchen tap drips"}},
+   {"table": "workers", "id": 1, "edit": "/workers/1/edit", "form": {"name": "Joe Pipe", "trade": "plumber", "phone": "555 0199", "active": "1"}, "stored": {"name": "Joe Pipe"}},
+   {"table": "places", "id": 1, "edit": "/places/1/edit", "form": {"kind": "apartment", "name": "12C", "floor": "3", "active": "1"}, "stored": {"name": "12C"}}
+  ]
+ },
+ "bounds": {
+  "lesson": "L1309",
+  "typed": {"q": "search text", "note": "note", "description": "description", "reporter": "reporter's name, worker's name, name of a common area", "phone": "phone", "name": ["reporter's name, worker's name, name of a common area", "apartment number"], "floor": "floor", "trade": "trade"},
+  "tried": [
+   {"row": "description", "path": "/requests", "form": {"place_id": "1", "category": "plumbing", "priority": "normal", "description": "Kitchen tap drips", "reporter": "Ana Lima", "phone": "555 0101", "may_enter": "1"}, "field": "description", "in": ["d", "{1000*d}"], "out": ["", "{1001*d}"]},
+   {"row": "note", "path": "/requests/1/note", "form": {}, "field": "note", "in": ["n", "{500*n}"], "out": ["", "{501*n}"]},
+   {"row": "reporter's name, worker's name, name of a common area", "path": "/requests", "form": {"place_id": "1", "category": "plumbing", "priority": "normal", "description": "Kitchen tap drips", "reporter": "Ana Lima", "phone": "555 0101", "may_enter": "1"}, "field": "reporter", "in": ["r", "{60*r}"], "out": ["", "{61*r}"]},
+   {"row": "phone", "path": "/requests", "form": {"place_id": "1", "category": "plumbing", "priority": "normal", "description": "Kitchen tap drips", "reporter": "Ana Lima", "phone": "555 0101", "may_enter": "1"}, "field": "phone", "in": ["123", "{20*1}"], "out": ["12", "{21*1}", "call me"]},
+   {"row": "apartment number", "path": "/places", "form": {"kind": "apartment", "floor": "1"}, "field": "name", "in": ["9Z", "{10*b}"], "out": ["", "{11*c}"]},
+   {"row": "floor", "path": "/places", "form": {"kind": "apartment", "name": "F{#}"}, "field": "floor", "in": ["-5", "200"], "out": ["-6", "201"]},
+   {"row": "trade", "path": "/workers", "form": {"name": "Joe Pipe", "phone": "555 0199"}, "field": "trade", "in": ["", "{40*t}"], "out": ["{41*t}"]},
+   {"row": "search text", "get": "/requests?q={}", "in": ["{100*q}"], "out": ["{101*q}"]}
+  ]
+ },
+ "lists": {
+  "posts": [
+   ["/places", {"kind": "apartment", "name": "12B", "floor": "3"}]
+  ],
+  "search": {"each": [["/requests", {"place_id": "1", "category": "heating", "priority": "normal", "description": "Radiator {n} is cold", "reporter": "Ana Lima", "phone": "555 0101", "may_enter": "1"}]], "other": [["/requests", {"place_id": "1", "category": "plumbing", "priority": "normal", "description": "Tap drips", "reporter": "Ana Lima", "phone": "555 0101", "may_enter": "1"}]], "page": "/requests?q=radiator", "row": "href=\"/requests/(\\d+)\"", "table": "requests"},
+  "open": {"each": [], "there": 206, "page": "/requests", "row": "href=\"/requests/(\\d+)\"", "table": "requests"},
+  "grows": {"each": [["/requests/{n}/done", {}]], "latest": [6, 205], "page": "/closed", "row": "href=\"/requests/(\\d+)\"", "table": "requests"}
+ },
+ "clicks": {
+  "posts": [
+   ["/places", {"kind": "apartment", "name": "12B", "floor": "3"}],
+   ["/requests", {"place_id": "1", "category": "plumbing", "priority": "normal", "description": "Kitchen tap drips", "reporter": "Ana Lima", "phone": "555 0101", "may_enter": "1"}],
+   ["/requests", {"place_id": "1", "category": "heating", "priority": "normal", "description": "Radiator is cold", "reporter": "Ana Lima", "phone": "555 0101", "may_enter": "1"}]
+  ],
+  "one": [
+   {"list": "/requests", "post": "/requests/1/start", "table": "requests", "id": 1, "field": "state", "after": "in progress"},
+   {"list": "/requests", "post": "/requests/1/done", "table": "requests", "id": 1, "field": "state", "after": "done"},
+   {"list": "/closed", "post": "/requests/1/reopen", "table": "requests", "id": 1, "field": "state", "after": "open"},
+   {"list": "/requests", "post": "/requests/2/cancel", "table": "requests", "id": 2, "field": "state", "after": "cancelled"}
+  ],
+  "asks": []
  }
 }
