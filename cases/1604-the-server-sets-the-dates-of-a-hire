@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+"""Case of lesson L1604 (lessons/1604-the-server-sets-the-dates-of-a-hire.md).
+Origin: the person's answer 2 in run 016, 2026-12-07 ("Accepted", to the recommendation).
+Asked as precedent: three products had answered it. Moves the shop's clock with --today and sends dates the forms do not ask for.
+Run from the repository root."""
+import datetime
+import json
+import re
+import sys
+
+sys.path.insert(0, ".")
+import caselib
+from caselib import fault, run
+
+caselib.product("tool hire")
+
+
+def stock(shop, drills=2, mixers=1):
+    """Two tools with their units, D0.. and T0.., and two customers."""
+    shop.post(303, "/tools", name="Hammer drill", rate="12.00", deposit="30.00")
+    shop.post(303, "/tools", name="Cement mixer", rate="20.00", deposit="15.00")
+    for n in range(drills):
+        shop.post(303, "/units", tool_id="1", number="D%d" % n, note="")
+    for n in range(mixers):
+        shop.post(303, "/units", tool_id="2", number="T%d" % n, note="")
+    shop.post(303, "/customers", name="Ana Lima", phone="555 0101", id_ref="Licence 77", company="")
+    shop.post(303, "/customers", name="Bo Li", phone="555 0202", id_ref="Passport X1", company="Li Builders")
+
+
+def hire(shop, status, customer, unit, days="2", method="cash", **more):
+    shop.post(status, "/hires", customer_id=customer, unit=unit, days=days, method=method, **more)
+    return shop.export()["hires"][-1] if status == 303 else None
+
+
+def unit(shop, number):
+    return [row for row in shop.export()["units"] if row["number"] == number][0]
+
+
+def on(shop, date):
+    """From here on the shop's clock says this day."""
+    shop.restart("--today", date)
+
+
+def said(shop, path, status=200):
+    got, body = shop.request("GET", path)
+    shop.expect(got == status, "GET %s answered %d, expected %d" % (path, got, status))
+    return " ".join(re.sub(r"<[^>]+>", " ", body).split())
+
+
+def checks(shop):
+    on(shop, "2030-03-01")
+    stock(shop)
+    made = hire(shop, 303, 1, "D0", days="3", out_day="2020-01-01", due_day="2040-01-01", date="2020-01-01", day="2020-01-01", end_day="2020-01-02")
+    shop.expect((made["out_day"], made["due_day"], made["end_day"]) == ("2030-03-01", "2030-03-04", None),
+                "a hire of 3 days made on 2030-03-01, sent with dates of its own, is out %s, due %s, ended %s"
+                % (made["out_day"], made["due_day"], made["end_day"]))
+    shop.expect("0 hires overdue" in said(shop, "/overdue"), "a hire is overdue on the day it went out")
+    on(shop, "2030-03-04")
+    shop.expect("0 hires overdue" in said(shop, "/overdue"), "a hire is overdue on its due day")
+    on(shop, "2030-03-05")
+    text = said(shop, "/overdue")
+    shop.expect("1 hire overdue" in text and "1 d late" in text, "a day past due, the overdue list does not show the hire as 1 d late")
+    hire(shop, 303, 2, "D1", days="1")
+    shop.post(303, "/hires/1/return", end_day="2020-01-02", date="2020-01-02")
+    row = shop.row("hires", 1)
+    shop.expect((row["end_day"], row["days_kept"]) == ("2030-03-05", 4), "a return on 2030-03-05, sent with a date of its own, ended %s after %s days"
+                % (row["end_day"], row["days_kept"]))
+    shop.expect("0 hires overdue" in said(shop, "/overdue"), "a returned hire is still on the overdue list")
+    shop.post(303, "/hires/2/void", voided_day="2020-01-03")
+    shop.expect(shop.row("hires", 2)["voided_day"] == "2030-03-05", "a void sent with a date of its own is dated %s" % shop.row("hires", 2)["voided_day"])
+
+
+@fault("POST", "/hires")
+def due_a_day_late(shop, ask):
+    """The days are counted from the day after the tool went out."""
+    if ask.get("days").isdigit():
+        ask.put("days", int(ask.get("days")) + 1)
+        shop.acted += 1
+    return ask.send()
+
+
+@fault("POST", r"/hires/\d+/return")
+def return_not_dated(shop, ask):
+    """A return is accepted and the hire stays out, with no day it ended."""
+    shop.acted += 1
+    return 303, ""
+
+
+run(checks, wrong=[
+    ("a hire is due a day later than asked for", due_a_day_late),
+    ("a return is accepted and not recorded", return_not_dated),
+])

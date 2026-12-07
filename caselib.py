@@ -243,6 +243,33 @@ class Shop:
         raise Failure("no row %s in %s" % (ident, table))
 
 
+def sell(shop, sale, lines, more=()):
+    """Sell these lines, [(id of the priced row, how many)], as the product's surface says, and return the rows made.
+
+    A sale takes all its lines in one form. Where the surface says a sale holds one line ("one": the tool hire, run
+    016), each line is a sale of its own: before it the posts under "before" are made, and the line names its thing
+    by "what". There {id} is the priced row and {k} counts the lines sold so far. "posts" are made once, before the
+    first sale."""
+    one = sale.get("one")
+    if not getattr(shop, "sold", 0):
+        shop.sold = 0
+        for path, fields in sale.get("posts", []):
+            shop.post(303, path, *fields.items())
+    what, how_many = sale["line"]
+    made = []
+    for group in [[line] for line in lines] if one else [list(lines)]:
+        pairs = []
+        for ident, number in group:
+            shop.sold += 1
+            fill = lambda text: str(text).replace("{id}", str(ident)).replace("{k}", str(shop.sold))
+            for path, fields in (one or {}).get("before", []):
+                shop.post(303, path, *[(name, fill(value)) for name, value in fields.items()])
+            pairs += [(what, fill(one["what"]) if one else ident), (how_many, number)]
+        shop.post(303, sale["path"], *(pairs + list(sale["fields"].items()) + list(more)))
+        made.append(shop.export()[sale["table"]][-1])
+    return made
+
+
 def attempt(checks, wrong=None):
     """Run the checks on the shop, or on the shop behind a fault. Returns (checks passed, times the fault acted)."""
     shop = Shop()

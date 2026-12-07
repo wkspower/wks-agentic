@@ -4,7 +4,10 @@ Origin: card 7 of the steward's first queue, ruled on 2026-11-26 (rulings/2026-1
 Made general in run 015 from the cases of the two products that sell (0010 and 1204), which
 stay and hold what is each business's alone: stock that comes back, money returned to a
 balance (L0024). How a thing is priced, how a sale is made and how it is voided are the
-product's, from its surface ("money": "price", "sale" and "void"). Run from the repository root."""
+product's, from its surface ("money": "price", "sale" and "void").
+Run 016, 2026-12-07: a sale may hold one line (caselib.sell). The tool hire shop's hire is of one unit:
+the two lines are then two sales, the first of them is the one voided, and all the others stand.
+Run from the repository root."""
 import json
 import re
 import sys
@@ -29,15 +32,14 @@ def checks(shop):
     what, how_many = SALE["line"]
 
     def sell(*more):
-        shop.post(303, SALE["path"], (what, by_name["Dear thing"]), (how_many, "3"),
-                  (what, by_name["Cheap thing"]), (how_many, "1"), *(list(SALE["fields"].items()) + list(more)))
-        return shop.export()[SALE["table"]][-1]["id"]
+        return caselib.sell(shop, SALE, [(by_name["Dear thing"], "3"), (by_name["Cheap thing"], "1")], more)
 
     # The amount is what the server computes from its own prices, whatever the form says.
-    sale, other = sell(*CLAIMS), sell()
-    row = shop.row(SALE["table"], sale)
-    shop.expect(row[SALE["total"]] == 1150, "3 x 2.50 + 1 x 4.00, sent with a total of 0.01, is recorded as %r cents"
-                % row[SALE["total"]])
+    first, second = sell(*CLAIMS), sell()
+    total = sum(row[SALE["total"]] for row in first)
+    shop.expect(total == 1150, "3 x 2.50 + 1 x 4.00, sent with a total of 0.01, is recorded as %r cents" % total)
+    made = [row["id"] for row in first + second]
+    sale, row = made[0], first[0]
     shop.expect(row[VOID["marked"]] is False, "a new sale is recorded as %s: %r" % (VOID["marked"], row[VOID["marked"]]))
     # It is never edited: no address takes a change to it.
     for end in ("", "/edit", "/lines", "/total"):
@@ -58,9 +60,9 @@ def checks(shop):
     shop.expect(shop.row(SALE["table"], sale) == voided, "a second void changed the sale")
     # It stays on record, and the sale beside it is as it was.
     state = shop.export()[SALE["table"]]
-    shop.expect([r["id"] for r in state] == [sale, other] and shop.row(SALE["table"], other)[VOID["marked"]] is False,
-                "after one void the record holds the sales %s, expected %s with the second standing"
-                % ([r["id"] for r in state], [sale, other]))
+    shop.expect([r["id"] for r in state] == made and not any(r[VOID["marked"]] for r in state if r["id"] != sale),
+                "after one void the record holds the sales %s, expected %s with every other standing"
+                % ([r["id"] for r in state], made))
 
 
 VOIDING = VOID["path"].replace("{id}", r"(\d+)")

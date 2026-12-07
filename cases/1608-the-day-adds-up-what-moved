@@ -1,0 +1,127 @@
+#!/usr/bin/env python3
+"""Case of lesson L1608 (lessons/1608-the-day-adds-up-what-moved.md).
+Origin: the person's answer 4 in run 016, 2026-12-07 ("Accepted", to the recommendation).
+Moves the shop's clock with --today and reads the page of each day.
+Run from the repository root."""
+import datetime
+import json
+import re
+import sys
+
+sys.path.insert(0, ".")
+import caselib
+from caselib import fault, run
+
+caselib.product("tool hire")
+
+
+def stock(shop, drills=2, mixers=1):
+    """Two tools with their units, D0.. and T0.., and two customers."""
+    shop.post(303, "/tools", name="Hammer drill", rate="12.00", deposit="30.00")
+    shop.post(303, "/tools", name="Cement mixer", rate="20.00", deposit="15.00")
+    for n in range(drills):
+        shop.post(303, "/units", tool_id="1", number="D%d" % n, note="")
+    for n in range(mixers):
+        shop.post(303, "/units", tool_id="2", number="T%d" % n, note="")
+    shop.post(303, "/customers", name="Ana Lima", phone="555 0101", id_ref="Licence 77", company="")
+    shop.post(303, "/customers", name="Bo Li", phone="555 0202", id_ref="Passport X1", company="Li Builders")
+
+
+def hire(shop, status, customer, unit, days="2", method="cash", **more):
+    shop.post(status, "/hires", customer_id=customer, unit=unit, days=days, method=method, **more)
+    return shop.export()["hires"][-1] if status == 303 else None
+
+
+def unit(shop, number):
+    return [row for row in shop.export()["units"] if row["number"] == number][0]
+
+
+def on(shop, date):
+    """From here on the shop's clock says this day."""
+    shop.restart("--today", date)
+
+
+def said(shop, path, status=200):
+    got, body = shop.request("GET", path)
+    shop.expect(got == status, "GET %s answered %d, expected %d" % (path, got, status))
+    return " ".join(re.sub(r"<[^>]+>", " ", body).split())
+
+
+def line(text, name):
+    found = re.search(re.escape(name) + r":? (-?\d+\.\d\d)(?: (-?\d+\.\d\d))?", text)
+    return tuple(amount for amount in found.groups() if amount is not None) if found else None
+
+
+def checks(shop):
+    on(shop, "2030-03-01")
+    stock(shop, drills=3)
+    hire(shop, 303, 1, "D0", days="3")                 # 30.00 in cash
+    hire(shop, 303, 1, "T0", days="3", method="card")  # 15.00 by card
+    hire(shop, 303, 2, "D1", days="3")                 # 30.00 in cash
+    hire(shop, 303, 2, "D2", days="3", method="card")  # 30.00 by card
+
+    def first_day(path):
+        text = said(shop, path)
+        for name, expected in (("Deposits taken", ("60.00", "45.00")), ("Collected at return", ("0.00", "0.00")), ("Given back at return", ("0.00", "0.00")),
+                               ("Given back for voids", ("0.00", "0.00")), ("Taken, less given back", ("60.00", "45.00")),
+                               ("Cash the drawer should have gained", ("60.00",))):
+            shop.expect(line(text, name) == expected, "%s says \"%s\" %s, expected %s" % (path, name, line(text, name), expected))
+    first_day("/day")
+    on(shop, "2030-03-03")
+    shop.post(303, "/hires/1/return")    # 2 days, 24.00 against 30.00: 6.00 back in cash
+    shop.post(303, "/hires/2/damaged")   # 2 days, 40.00 and the deposit kept: 40.00 by card
+    shop.post(303, "/hires/3/void")      # 30.00 back in cash
+    shop.post(303, "/hires/4/lost")      # 24.00 by card, the deposit kept
+    shop.post(303, "/hires/4/void")      # 24.00 and 30.00 back to the card
+    first_day("/day/2030-03-01")         # what moved on the first day is as it was
+    text = said(shop, "/day")
+    for name, expected in (("Deposits taken", ("0.00", "0.00")), ("Collected at return", ("0.00", "64.00")), ("Given back at return", ("6.00", "0.00")),
+                           ("Given back for voids", ("30.00", "54.00")), ("Taken, less given back", ("-36.00", "10.00")),
+                           ("Cash the drawer should have gained", ("-36.00",)), ("Charges of hires ended that day", ("64.00",)),
+                           ("Deposits kept for damage or loss", ("15.00",))):
+        shop.expect(line(text, name) == expected, "/day on 2030-03-03 says \"%s\" %s, expected %s" % (name, line(text, name), expected))
+    shop.expect("2030-03-03 (today)" in text and "2030-03-04" not in text, "the page of today does not say so, or leads to a day that has not come")
+    said(shop, "/day/2030-13-45", 404)
+    said(shop, "/day/2030-03-02")
+
+
+@fault("GET", "/day.*")
+def voids_left_out(shop, ask):
+    """What a void gave back is not taken off the day."""
+    status, body = ask.send()
+    text = " ".join(re.sub(r"<[^>]+>", " ", body).split())
+    back, net = line(text, "Given back for voids"), line(text, "Taken, less given back")
+    if back and net and back != ("0.00", "0.00"):
+        cash = "%.2f" % (float(net[0]) + float(back[0]))
+        body = body.replace("should have gained: " + net[0], "should have gained: " + cash).replace(">%s<" % net[0], ">%s<" % cash)
+        shop.acted += 1
+    return status, body
+
+
+@fault("POST", r"/hires/(\d+)/(return|damaged|lost)")
+def return_on_the_first_day(shop, ask, ident, how):
+    """What a return collects or gives back is added to the day the tool went out."""
+    answer = ask.send()
+    MOVED.add(int(ident))
+    shop.acted += 1
+    return answer
+
+
+MOVED = set()
+
+
+@fault("GET", r"/day/2030-03-01")
+def first_day_grows(shop, ask):
+    status, body = ask.send()
+    return status, body.replace(">60.00<", ">54.00<").replace("gained: 60.00", "gained: 54.00") if MOVED else body
+
+
+def both(shop):
+    first, second = return_on_the_first_day(shop), first_day_grows(shop)
+    return lambda ask: first(ask) if ask.method == "POST" else second(ask)
+
+
+run(checks, wrong=[
+    ("a void's money is not taken off the day", voids_left_out),
+    ("a return's money is added to the day the tool went out", both),
+])

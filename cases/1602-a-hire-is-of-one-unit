@@ -1,0 +1,135 @@
+#!/usr/bin/env python3
+"""Case of lesson L1602 (lessons/1602-a-hire-is-of-one-unit.md).
+Origin: the person's answer 5 and 9 in run 016, 2026-12-07 ("Accepted", to the recommendation).
+Hires units out and tries every refusal the lesson names; each fault answers in the shop's place.
+Run from the repository root."""
+import datetime
+import json
+import re
+import sys
+
+sys.path.insert(0, ".")
+import caselib
+from caselib import fault, run
+
+caselib.product("tool hire")
+
+
+def stock(shop, drills=2, mixers=1):
+    """Two tools with their units, D0.. and T0.., and two customers."""
+    shop.post(303, "/tools", name="Hammer drill", rate="12.00", deposit="30.00")
+    shop.post(303, "/tools", name="Cement mixer", rate="20.00", deposit="15.00")
+    for n in range(drills):
+        shop.post(303, "/units", tool_id="1", number="D%d" % n, note="")
+    for n in range(mixers):
+        shop.post(303, "/units", tool_id="2", number="T%d" % n, note="")
+    shop.post(303, "/customers", name="Ana Lima", phone="555 0101", id_ref="Licence 77", company="")
+    shop.post(303, "/customers", name="Bo Li", phone="555 0202", id_ref="Passport X1", company="Li Builders")
+
+
+def hire(shop, status, customer, unit, days="2", method="cash", **more):
+    shop.post(status, "/hires", customer_id=customer, unit=unit, days=days, method=method, **more)
+    return shop.export()["hires"][-1] if status == 303 else None
+
+
+def unit(shop, number):
+    return [row for row in shop.export()["units"] if row["number"] == number][0]
+
+
+def on(shop, date):
+    """From here on the shop's clock says this day."""
+    shop.restart("--today", date)
+
+
+def said(shop, path, status=200):
+    got, body = shop.request("GET", path)
+    shop.expect(got == status, "GET %s answered %d, expected %d" % (path, got, status))
+    return " ".join(re.sub(r"<[^>]+>", " ", body).split())
+
+
+def checks(shop):
+    stock(shop, drills=7)
+    made = hire(shop, 303, 1, "D0")
+    shop.expect((made["unit_id"], made["customer_id"], made["state"]) == (1, 1, "out"), "the hire is recorded as %s" % made)
+    shop.expect(unit(shop, "D0")["state"] == "out", "the unit hired out is recorded as %s" % unit(shop, "D0")["state"])
+    count = len(shop.export()["hires"])
+    hire(shop, 400, 2, "D0")       # it is out
+    hire(shop, 400, 2, "d0")       # the same unit in other capitals
+    hire(shop, 400, 2, "D99")      # no such unit
+    hire(shop, 400, 2, "D1", method="")
+    hire(shop, 400, 2, "D1", method="cheque")
+    hire(shop, 400, 9, "D1")       # no such customer
+    # A unit that is withdrawn is refused, and taken once it is back in use.
+    shop.post(303, "/units/2/withdraw")
+    hire(shop, 400, 2, "D1")
+    shop.post(400, "/units/2/repaired")   # it is not in repair
+    shop.post(303, "/units/2/restore")
+    # In repair and lost are refused: a unit gets there by coming back damaged, or not at all.
+    hire(shop, 303, 2, "D1")
+    hire(shop, 303, 2, "T0")
+    shop.post(303, "/hires/2/damaged")
+    shop.post(303, "/hires/3/lost")
+    shop.expect((unit(shop, "D1")["state"], unit(shop, "T0")["state"]) == ("repair", "lost"), "after damaged and lost the units are %s and %s"
+                % (unit(shop, "D1")["state"], unit(shop, "T0")["state"]))
+    hire(shop, 400, 2, "D1")
+    hire(shop, 400, 2, "T0")
+    shop.post(303, "/units/2/repaired")
+    shop.post(303, "/units/8/found")
+    shop.post(400, "/units/1/withdraw")   # it is out
+    # A barred customer gets no new hire, until the bar is lifted.
+    shop.post(303, "/customers/2/bar")
+    count = len(shop.export()["hires"])
+    hire(shop, 400, 2, "D1")
+    shop.post(303, "/customers/2/unbar")
+    hire(shop, 303, 2, "D1")
+    # Five units out at most: the sixth is refused, and taken once one is back.
+    for number in ("D2", "D3", "D4", "D5"):
+        hire(shop, 303, 1, number)
+    count = len(shop.export()["hires"])
+    hire(shop, 400, 1, "D6")
+    shop.expect(len(shop.export()["hires"]) == count, "a refused hire was recorded")
+    shop.post(303, "/hires/1/return")
+    hire(shop, 303, 1, "D6")
+
+
+def state(shop):
+    return shop.state()
+
+
+@fault("POST", "/hires")
+def out_twice(shop, ask):
+    """A unit that is not available is hired out all the same."""
+    if any(row["number"].lower() == ask.get("unit").lower() and row["state"] != "available" for row in state(shop)["units"]):
+        shop.acted += 1
+        return 303, ""
+    return ask.send()
+
+
+@fault("POST", "/hires")
+def barred_served(shop, ask):
+    """A barred customer is hired to: the bar is lifted for the moment of the hire."""
+    who = ask.get("customer_id")
+    if any(str(row["id"]) == who and row["barred"] for row in state(shop)["customers"]):
+        shop.real("POST", "/customers/%s/unbar" % who)
+        answer = ask.send()
+        shop.real("POST", "/customers/%s/bar" % who)
+        shop.acted += 1
+        return answer
+    return ask.send()
+
+
+@fault("POST", "/hires")
+def a_sixth(shop, ask):
+    """A customer with five units out is given a sixth."""
+    out = [row for row in state(shop)["hires"] if str(row["customer_id"]) == ask.get("customer_id") and row["state"] == "out" and not row["voided"]]
+    if len(out) >= 5:
+        shop.acted += 1
+        return 303, ""
+    return ask.send()
+
+
+run(checks, wrong=[
+    ("a unit that is not available goes out", out_twice),
+    ("a barred customer is hired to", barred_served),
+    ("a sixth unit goes out to one customer", a_sixth),
+])

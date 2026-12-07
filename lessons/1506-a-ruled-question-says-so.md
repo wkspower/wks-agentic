@@ -46,6 +46,13 @@ This run's: the two clauses on a state's first line, `## Ruled` and its
 first line, that a product's own lesson goes back to local, and that a
 later answer reopens a no.
 
+Run 016, 2026-12-07, on a failing case: the case planted a fifth product
+and required the words "1 more answered since". The tool hire shop is a
+real fifth product and answered "who uses it" (its L1601), so the planted
+one became the second since the no and the case failed on a right tree. It
+now reads how many the tree already says and requires one more. The
+lesson's sentence is unchanged; the person has not seen the change.
+
 ## State
 local
 - the scaffold: the coordinating session's instruction, run 015, on the rulings of 2026-11-26

@@ -1,0 +1,141 @@
+#!/usr/bin/env python3
+"""Case of lesson L1603 (lessons/1603-the-deposit-and-the-charge.md).
+Origin: the person's answer 6, 7 and 8 in run 016, 2026-12-07 ("Accepted", to the recommendation).
+Moves the shop's clock with --today, and reads what each return recorded and what its page says to collect or give back.
+Run from the repository root."""
+import datetime
+import json
+import re
+import sys
+
+sys.path.insert(0, ".")
+import caselib
+from caselib import fault, run
+
+caselib.product("tool hire")
+
+
+def stock(shop, drills=2, mixers=1):
+    """Two tools with their units, D0.. and T0.., and two customers."""
+    shop.post(303, "/tools", name="Hammer drill", rate="12.00", deposit="30.00")
+    shop.post(303, "/tools", name="Cement mixer", rate="20.00", deposit="15.00")
+    for n in range(drills):
+        shop.post(303, "/units", tool_id="1", number="D%d" % n, note="")
+    for n in range(mixers):
+        shop.post(303, "/units", tool_id="2", number="T%d" % n, note="")
+    shop.post(303, "/customers", name="Ana Lima", phone="555 0101", id_ref="Licence 77", company="")
+    shop.post(303, "/customers", name="Bo Li", phone="555 0202", id_ref="Passport X1", company="Li Builders")
+
+
+def hire(shop, status, customer, unit, days="2", method="cash", **more):
+    shop.post(status, "/hires", customer_id=customer, unit=unit, days=days, method=method, **more)
+    return shop.export()["hires"][-1] if status == 303 else None
+
+
+def unit(shop, number):
+    return [row for row in shop.export()["units"] if row["number"] == number][0]
+
+
+def on(shop, date):
+    """From here on the shop's clock says this day."""
+    shop.restart("--today", date)
+
+
+def said(shop, path, status=200):
+    got, body = shop.request("GET", path)
+    shop.expect(got == status, "GET %s answered %d, expected %d" % (path, got, status))
+    return " ".join(re.sub(r"<[^>]+>", " ", body).split())
+
+
+def checks(shop):
+    on(shop, "2030-03-01")
+    stock(shop, drills=3, mixers=2)
+    made = hire(shop, 303, 1, "D0", days="3", charge_cents="1", deposit="0.01", rate="0.01")
+    shop.expect((made["deposit_cents"], made["rate_cents"], made["quoted_cents"], made["method"], made["charge_cents"]) == (3000, 1200, 3600, "cash", None),
+                "a hire of 3 days at 12.00 with a deposit of 30.00 is recorded as %s" % made)
+    shop.expect("Deposit of 30.00 taken in cash" in said(shop, "/hires/1"), "the new hire's page does not say the deposit to take")
+
+    def ended(ident, how, expected, words):
+        shop.post(303, "/hires/%d/%s" % (ident, how), charge_cents="1", days_kept="1", collect_cents="0")
+        row = shop.row("hires", ident)
+        got = (row["state"], row["days_kept"], row["charge_cents"], row["kept_cents"], row["collect_cents"])
+        shop.expect(got == expected, "hire %d after %s is recorded as %s, expected %s" % (ident, how, got, expected))
+        shop.expect(words in said(shop, "/hires/%d" % ident), "the page of hire %d does not say \"%s\"" % (ident, words))
+
+    # Back the same day is one day: 12.00 against 30.00.
+    ended(1, "return", ("returned", 1, 1200, 0, -1800), "Give back 18.00 in cash")
+    shop.post(400, "/hires/1/return")
+    shop.post(400, "/hires/1/lost")
+    hire(shop, 303, 1, "D0", days="2")               # hire 2
+    hire(shop, 303, 1, "T0", days="2", method="card")  # hire 3
+    hire(shop, 303, 2, "D1", days="9")               # hire 4
+    hire(shop, 303, 2, "T1", days="9", method="card")  # hire 5
+    hire(shop, 303, 2, "D2", days="1")               # hire 6
+    # The rate is corrected after the hires were made: they keep the rate they were made with.
+    shop.post(303, "/tools/2/edit", name="Cement mixer", rate="99.00", deposit="1.00")
+    on(shop, "2030-03-02")
+    ended(6, "return", ("returned", 1, 1200, 0, -1800), "Give back 18.00 in cash")   # out one day, back the next: one day
+    on(shop, "2030-03-05")
+    ended(2, "return", ("returned", 4, 4800, 0, 1800), "Collect 18.00 in cash")
+    ended(3, "return", ("returned", 4, 8000, 0, 6500), "Collect 65.00 by card")
+    ended(4, "damaged", ("damaged", 4, 4800, 3000, 4800), "Collect 48.00 in cash")
+    ended(5, "lost", ("lost", 4, 8000, 1500, 8000), "Collect 80.00 by card")
+    shop.expect((unit(shop, "D0")["state"], unit(shop, "D1")["state"], unit(shop, "T1")["state"]) == ("available", "repair", "lost"),
+                "after a return, a damaged return and a loss the units are %s, %s and %s"
+                % (unit(shop, "D0")["state"], unit(shop, "D1")["state"], unit(shop, "T1")["state"]))
+
+
+@fault("POST", r"/hires/(\d+)/damaged")
+def deposit_back_after_damage(shop, ask, ident):
+    """A tool that comes back damaged is taken back as any other, and its deposit given back."""
+    ask.path = "/hires/%s/return" % ident
+    shop.acted += 1
+    return ask.send()
+
+
+@fault("POST", r"/tools/(\d+)/edit")
+def todays_rate(shop, ask, ident):
+    """A hire is charged at the rate the tool has on the day it comes back."""
+    answer = ask.send()
+    for row in shop.state()["hires"]:
+        if row["state"] == "out" and str(shop.state()["units"][row["unit_id"] - 1]["tool_id"]) == ident:
+            RATES[row["id"]] = shop.state()["tools"][int(ident) - 1]["rate_cents"]
+            shop.acted += 1
+    return answer
+
+
+RATES = {}
+
+
+@fault("GET", r"/export\.json")
+def charged_at_todays_rate(shop, ask):
+    status, body = ask.send()
+    rows = json.loads(body)
+    for row in rows["hires"]:
+        if row["id"] in RATES and row["charge_cents"] is not None:
+            row["charge_cents"] = row["days_kept"] * RATES[row["id"]]
+    return status, json.dumps(rows)
+
+
+def both(shop):
+    first, second = todays_rate(shop), charged_at_todays_rate(shop)
+    return lambda ask: first(ask) if ask.method == "POST" else second(ask)
+
+
+@fault("GET", r"/export\.json")
+def same_day_is_free(shop, ask):
+    """A tool back on the day it went out is charged nothing."""
+    status, body = ask.send()
+    rows = json.loads(body)
+    for row in rows["hires"]:
+        if row["end_day"] == row["out_day"] and row["charge_cents"]:
+            row["charge_cents"], row["collect_cents"] = 0, -row["deposit_cents"]
+            shop.acted += 1
+    return status, json.dumps(rows)
+
+
+run(checks, wrong=[
+    ("the deposit is given back after damage", deposit_back_after_damage),
+    ("a hire is charged at the rate of the day it comes back", both),
+    ("back the same day is free", same_day_is_free),
+])

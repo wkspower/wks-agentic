@@ -5,6 +5,8 @@ is the cents half; the pet shop's bounds are the case of L0025.
 Made general in run 012, 2026-11-20, when the school canteen chose the label:
 the form that takes a price, the sale that adds prices up and where the cents
 are read are the product's, from its surface ("money").
+Run 016, 2026-12-07: a sale may hold one line. A hire of the tool hire shop is of one unit, and the
+case sent three lines in one form; the three amounts are then three sales, added up here (caselib.sell).
 Run from the repository root."""
 import sys
 
@@ -37,11 +39,8 @@ def checks(shop):
     shop.expect(len(shop.export()[table]) == count, "a refused price was stored anyway")
 
     by_name = {row[named]: row["id"] for row in shop.export()[table]}
-    what, how_many = SALE["line"]
-    shop.post(303, SALE["path"], (what, by_name["Priced 0.29"]), (how_many, "3"),
-              (what, by_name["Priced 19.99"]), (how_many, "7"), (what, by_name["Priced 1.15"]), (how_many, "1"),
-              **SALE["fields"])
-    total = shop.export()[SALE["table"]][-1][SALE["total"]]
+    made = caselib.sell(shop, SALE, [(by_name["Priced 0.29"], "3"), (by_name["Priced 19.99"], "7"), (by_name["Priced 1.15"], "1")])
+    total = sum(row[SALE["total"]] for row in made)
     shop.expect(total == 3 * 29 + 7 * 1999 + 115 and type(total) is int,
                 "3 × 0.29 + 7 × 19.99 + 1.15 is recorded as %r cents, expected 14195" % total)
 
