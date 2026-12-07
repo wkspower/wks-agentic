@@ -1,0 +1,118 @@
+#!/usr/bin/env python3
+"""Case of lesson L1607 (lessons/1607-the-lists-of-the-tool-hire-shop.md).
+Origin: the person's answer 11 in run 016, 2026-12-07 ("Accepted", to the recommendation).
+That a list shows its latest 200, a search its first 200 and what is open in full is the case of L1503. This is the order of this shop's lists and what its searches look at.
+Run from the repository root."""
+import datetime
+import json
+import re
+import sys
+
+sys.path.insert(0, ".")
+import caselib
+from caselib import fault, run
+
+caselib.product("tool hire")
+
+
+def stock(shop, drills=2, mixers=1):
+    """Two tools with their units, D0.. and T0.., and two customers."""
+    shop.post(303, "/tools", name="Hammer drill", rate="12.00", deposit="30.00")
+    shop.post(303, "/tools", name="Cement mixer", rate="20.00", deposit="15.00")
+    for n in range(drills):
+        shop.post(303, "/units", tool_id="1", number="D%d" % n, note="")
+    for n in range(mixers):
+        shop.post(303, "/units", tool_id="2", number="T%d" % n, note="")
+    shop.post(303, "/customers", name="Ana Lima", phone="555 0101", id_ref="Licence 77", company="")
+    shop.post(303, "/customers", name="Bo Li", phone="555 0202", id_ref="Passport X1", company="Li Builders")
+
+
+def hire(shop, status, customer, unit, days="2", method="cash", **more):
+    shop.post(status, "/hires", customer_id=customer, unit=unit, days=days, method=method, **more)
+    return shop.export()["hires"][-1] if status == 303 else None
+
+
+def unit(shop, number):
+    return [row for row in shop.export()["units"] if row["number"] == number][0]
+
+
+def on(shop, date):
+    """From here on the shop's clock says this day."""
+    shop.restart("--today", date)
+
+
+def said(shop, path, status=200):
+    got, body = shop.request("GET", path)
+    shop.expect(got == status, "GET %s answered %d, expected %d" % (path, got, status))
+    return " ".join(re.sub(r"<[^>]+>", " ", body).split())
+
+
+def order(shop, path, row=r'href="/hires/(\d+)"'):
+    got, body = shop.request("GET", path)
+    shop.expect(got == 200, "GET %s answered %d" % (path, got))
+    seen = []
+    for ident in re.findall(row, body):
+        if int(ident) not in seen:
+            seen.append(int(ident))
+    return seen
+
+
+def checks(shop):
+    on(shop, "2030-03-01")
+    stock(shop)
+    # Tools are found by name or unit number, customers by name, company, phone or ID, whatever the capitals.
+    for path, row, found, words in (
+            ("/tools?q=d1", r'href="/tools/(\d+)"', [1], "1 matching tool"), ("/tools?q=MIXER", r'href="/tools/(\d+)"', [2], "1 matching tool"),
+            ("/tools?q=t", r'href="/tools/(\d+)"', [2], "1 matching tool"), ("/tools?q=%25", r'href="/tools/(\d+)"', [], "0 matching tools"),
+            ("/tools", r'href="/tools/(\d+)"', [2, 1], "2 tools"),
+            ("/customers?q=0202", r'href="/customers/(\d+)"', [2], "1 matching customer"), ("/customers?q=builders", r'href="/customers/(\d+)"', [2], "1 matching customer"),
+            ("/customers?q=licence+77", r'href="/customers/(\d+)"', [1], "1 matching customer"), ("/customers?q=LI", r'href="/customers/(\d+)"', [1, 2], "2 matching customers"),
+            ("/customers?q=_", r'href="/customers/(\d+)"', [], "0 matching customers")):
+        shop.expect(order(shop, path, row) == found, "%s shows %s, expected %s" % (path, order(shop, path, row), found))
+        shop.expect(words in said(shop, path), "%s does not say \"%s\"" % (path, words))
+    # What is out: the soonest due first.
+    hire(shop, 303, 1, "D0", days="5")
+    hire(shop, 303, 2, "D1", days="2")
+    hire(shop, 303, 2, "T0", days="9")
+    shop.expect(order(shop, "/hires") == [2, 1, 3], "what is out is listed %s, expected the soonest due first: [2, 1, 3]" % order(shop, "/hires"))
+    shop.expect(order(shop, "/customers/2") == [2, 3], "a customer's page lists what they have out as %s, expected [2, 3]" % order(shop, "/customers/2"))
+    # What is overdue: the most overdue first, and nothing that is not.
+    on(shop, "2030-03-08")
+    shop.expect(order(shop, "/overdue") == [2, 1], "the overdue list is %s, expected the most overdue first: [2, 1]" % order(shop, "/overdue"))
+    text = said(shop, "/overdue")
+    shop.expect("5 d late" in text and "2 d late" in text, "the overdue list does not say 5 d late and 2 d late")
+    # Ended hires: the latest ended first, whatever their numbers.
+    shop.post(303, "/hires/3/return")
+    on(shop, "2030-03-09")
+    shop.post(303, "/hires/1/return")
+    shop.post(303, "/hires/2/void")
+    shop.expect(order(shop, "/ended") == [2, 1, 3], "ended hires are listed %s, expected the latest ended first: [2, 1, 3]" % order(shop, "/ended"))
+    shop.expect(order(shop, "/hires") == [] and order(shop, "/customers/2") == [2, 3], "after they ended the hires are listed as out %s, and on the customer's page %s"
+                % (order(shop, "/hires"), order(shop, "/customers/2")))
+
+
+@fault("GET", r"/tools\?q=d1")
+def numbers_not_searched(shop, ask):
+    """The search of tools looks at their names only."""
+    ask.path = "/tools?q=no+tool+is+named+so"
+    shop.acted += 1
+    return ask.send()
+
+
+@fault("GET", "/overdue|/hires")
+def in_order_of_hire(shop, ask):
+    """The lists are in the order the hires were made."""
+    status, body = ask.send()
+    rows = re.findall(r"<tr><td.*?</tr>", body, re.S)
+    by_number = sorted(rows, key=lambda row: int(re.search(r'href="/hires/(\d+)"', row).group(1)))
+    if rows != by_number:
+        start, end = body.index(rows[0]), body.index(rows[-1]) + len(rows[-1])
+        body = body[:start] + "".join(by_number) + body[end:]
+        shop.acted += 1
+    return status, body
+
+
+run(checks, wrong=[
+    ("a tool is not found by its unit number", numbers_not_searched),
+    ("the lists are in the order the hires were made", in_order_of_hire),
+])

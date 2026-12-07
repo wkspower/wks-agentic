@@ -139,10 +139,12 @@ WRONG = {
 try:
     more = copy(work, "fifth")
     fifth(more)
+    already = re.search(r"precedent '%s': .*ruled no on \d+: (\d+) more answered since" % re.escape(no_name), printed)
+    expected = int(already.group(1)) + 1 if already else 1  # run 016: a real product has answered since the no; the planted one is one more
     passed, printed = states(more)
-    if not passed or not re.search(r"precedent '%s': .*ruled no on \d+: 1 more answered since" % re.escape(no_name), printed):
-        fail("a fifth product answered '%s', ruled no before it, and the check does not say that one more answered since: %s"
-             % (no_name, [line for line in printed.splitlines() if no_name in line or line.startswith("FAIL")][:2]))
+    if not passed or not re.search(r"precedent '%s': .*ruled no on \d+: %d more answered since" % (re.escape(no_name), expected), printed):
+        fail("one more product answered '%s', ruled no before it, and the check does not say that %d answered since: %s"
+             % (no_name, expected, [line for line in printed.splitlines() if no_name in line or line.startswith("FAIL")][:2]))
     for count, (name, spoil) in enumerate(WRONG.items()):
         tree = copy(work, "wrong-%d" % count)
         spoil(tree)

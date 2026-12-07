@@ -1,0 +1,125 @@
+#!/usr/bin/env python3
+"""Case of lesson L1605 (lessons/1605-a-void-gives-everything-back.md).
+Origin: the person's answer 11 in run 016, 2026-12-07 ("Accepted", to the recommendation).
+That a hire is voided whole, once, on a second page, is the case of L1504 and L1505; this is what the void gives back.
+Run from the repository root."""
+import datetime
+import json
+import re
+import sys
+
+sys.path.insert(0, ".")
+import caselib
+from caselib import fault, run
+
+caselib.product("tool hire")
+
+
+def stock(shop, drills=2, mixers=1):
+    """Two tools with their units, D0.. and T0.., and two customers."""
+    shop.post(303, "/tools", name="Hammer drill", rate="12.00", deposit="30.00")
+    shop.post(303, "/tools", name="Cement mixer", rate="20.00", deposit="15.00")
+    for n in range(drills):
+        shop.post(303, "/units", tool_id="1", number="D%d" % n, note="")
+    for n in range(mixers):
+        shop.post(303, "/units", tool_id="2", number="T%d" % n, note="")
+    shop.post(303, "/customers", name="Ana Lima", phone="555 0101", id_ref="Licence 77", company="")
+    shop.post(303, "/customers", name="Bo Li", phone="555 0202", id_ref="Passport X1", company="Li Builders")
+
+
+def hire(shop, status, customer, unit, days="2", method="cash", **more):
+    shop.post(status, "/hires", customer_id=customer, unit=unit, days=days, method=method, **more)
+    return shop.export()["hires"][-1] if status == 303 else None
+
+
+def unit(shop, number):
+    return [row for row in shop.export()["units"] if row["number"] == number][0]
+
+
+def on(shop, date):
+    """From here on the shop's clock says this day."""
+    shop.restart("--today", date)
+
+
+def said(shop, path, status=200):
+    got, body = shop.request("GET", path)
+    shop.expect(got == status, "GET %s answered %d, expected %d" % (path, got, status))
+    return " ".join(re.sub(r"<[^>]+>", " ", body).split())
+
+
+def checks(shop):
+    stock(shop)
+    hire(shop, 303, 1, "D0")
+    shop.expect("30.00 will be given back in cash" in said(shop, "/hires/1/void"), "the question before voiding a hire that is out does not say 30.00 is given back")
+    shop.post(303, "/hires/1/void")
+    row = shop.row("hires", 1)
+    shop.expect(row["voided"] is True and row["state"] == "out" and row["end_day"] is None, "a hire voided while out is recorded as %s" % row)
+    shop.expect(unit(shop, "D0")["state"] == "available", "the unit of a hire voided while out is %s" % unit(shop, "D0")["state"])
+    shop.post(400, "/hires/1/return")   # a voided hire is not taken back
+    shop.post(400, "/hires/1/void")
+    for page, words in (("/hires", "0 hires out"), ("/ended", "1 ended hire")):
+        shop.expect(words in said(shop, page), "after the void %s does not say \"%s\"" % (page, words))
+    # A hire that came back and was paid: the void gives back the charge, which is all the shop still holds.
+    hire(shop, 303, 1, "D0")
+    shop.post(303, "/hires/2/return")
+    shop.expect("12.00 will be given back in cash" in said(shop, "/hires/2/void"), "the question before voiding a returned hire does not say 12.00 is given back")
+    shop.post(303, "/hires/2/void")
+    shop.expect("12.00 was given back in cash" in said(shop, "/hires/2"), "the voided hire's page does not say 12.00 was given back")
+    # A hire that came back damaged: the charge and the deposit kept; the unit stays in repair.
+    hire(shop, 303, 2, "D1", method="card")
+    shop.post(303, "/hires/3/damaged")
+    shop.expect("42.00 will be given back to the card" in said(shop, "/hires/3/void"), "the question before voiding a damaged return does not say 42.00 is given back")
+    shop.post(303, "/hires/3/void")
+    shop.expect(unit(shop, "D1")["state"] == "repair", "voiding a hire that had ended changed its unit to %s" % unit(shop, "D1")["state"])
+    row = shop.row("hires", 3)
+    shop.expect((row["state"], row["charge_cents"], row["kept_cents"]) == ("damaged", 1200, 3000), "voiding changed what the hire recorded: %s" % row)
+
+
+VOIDED_OUT = set()
+
+
+@fault(None, r"/export\.json|/hires/(\d+)/void")
+def unit_stays_out(shop, ask, ident):
+    """The unit of a hire voided while it was out stays out."""
+    if ident and ask.method == "POST":
+        before = [row for row in shop.state()["hires"] if str(row["id"]) == ident]
+        answer = ask.send()
+        if answer[0] == 303 and before and before[0]["state"] == "out":
+            VOIDED_OUT.add(before[0]["unit_id"])
+        return answer
+    status, body = ask.send()
+    if ask.path == "/export.json" and VOIDED_OUT:
+        rows = json.loads(body)
+        for row in rows["units"]:
+            if row["id"] in VOIDED_OUT and row["state"] == "available":
+                row["state"] = "out"
+                shop.acted += 1
+        body = json.dumps(rows)
+    return status, body
+
+
+@fault("POST", r"/hires/(\d+)/return")
+def voided_taken_back(shop, ask, ident):
+    """A voided hire is taken back as if it were out."""
+    if any(str(row["id"]) == ident and row["voided"] for row in shop.state()["hires"]):
+        shop.acted += 1
+        return 303, ""
+    return ask.send()
+
+
+@fault("GET", r"/hires/(\d+)/void")
+def deposit_only(shop, ask, ident):
+    """The question says the deposit is given back, whatever the hire took since."""
+    status, body = ask.send()
+    row = [row for row in shop.state()["hires"] if str(row["id"]) == ident]
+    if row and row[0]["collect_cents"] is not None:
+        body = re.sub(r"[\d.]+ will be given back", "%d.%02d will be given back" % divmod(row[0]["deposit_cents"], 100), body)
+        shop.acted += 1
+    return status, body
+
+
+run(checks, wrong=[
+    ("the unit of a hire voided while out stays out", unit_stays_out),
+    ("a voided hire is taken back", voided_taken_back),
+    ("a void gives back the deposit and no more", deposit_only),
+])

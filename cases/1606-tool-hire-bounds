@@ -1,0 +1,108 @@
+#!/usr/bin/env python3
+"""Case of lesson L1606 (lessons/1606-tool-hire-bounds.md).
+Origin: the person's answer 10 in run 016, 2026-12-07 ("Accepted", to the recommendation).
+That there is one table, that every typed input has its row and that a value outside is refused is the case of L1502. This is what is this shop's alone: how a number is written, and that a unit number is one whatever its capitals.
+Run from the repository root."""
+import datetime
+import json
+import re
+import sys
+
+sys.path.insert(0, ".")
+import caselib
+from caselib import fault, run
+
+caselib.product("tool hire")
+
+
+def stock(shop, drills=2, mixers=1):
+    """Two tools with their units, D0.. and T0.., and two customers."""
+    shop.post(303, "/tools", name="Hammer drill", rate="12.00", deposit="30.00")
+    shop.post(303, "/tools", name="Cement mixer", rate="20.00", deposit="15.00")
+    for n in range(drills):
+        shop.post(303, "/units", tool_id="1", number="D%d" % n, note="")
+    for n in range(mixers):
+        shop.post(303, "/units", tool_id="2", number="T%d" % n, note="")
+    shop.post(303, "/customers", name="Ana Lima", phone="555 0101", id_ref="Licence 77", company="")
+    shop.post(303, "/customers", name="Bo Li", phone="555 0202", id_ref="Passport X1", company="Li Builders")
+
+
+def hire(shop, status, customer, unit, days="2", method="cash", **more):
+    shop.post(status, "/hires", customer_id=customer, unit=unit, days=days, method=method, **more)
+    return shop.export()["hires"][-1] if status == 303 else None
+
+
+def unit(shop, number):
+    return [row for row in shop.export()["units"] if row["number"] == number][0]
+
+
+def on(shop, date):
+    """From here on the shop's clock says this day."""
+    shop.restart("--today", date)
+
+
+def said(shop, path, status=200):
+    got, body = shop.request("GET", path)
+    shop.expect(got == status, "GET %s answered %d, expected %d" % (path, got, status))
+    return " ".join(re.sub(r"<[^>]+>", " ", body).split())
+
+
+def checks(shop):
+    stock(shop, drills=3)
+    before = shop.export()
+    for days in ("1.5", "0", "91", "-1", "1e1", "", "three", "007x"):
+        hire(shop, 400, 1, "D0", days=days)
+    shop.expect(shop.export() == before, "a refused number of days changed the record")
+    shop.expect(hire(shop, 303, 1, "D0", days="1")["days"] == 1 and hire(shop, 303, 1, "D1", days="90")["days"] == 90, "1 day and 90 days are not both taken")
+    # A unit number: letters and digits, and one number whatever its capitals.
+    for number in ("AB-1", "A B", "", "1234567890123", "Nº1"):
+        shop.post(400, "/units", tool_id="1", number=number, note="")
+    shop.post(303, "/units", tool_id="1", number="ab12", note="")
+    shop.post(400, "/units", tool_id="2", number="AB12", note="")
+    made = unit(shop, "ab12")["id"]
+    shop.post(400, "/units/%d/edit" % made, number="d0", note="")
+    shop.post(303, "/units/%d/edit" % made, number="AB12", note="")   # its own number, in other capitals
+    shop.post(400, "/units", tool_id="99", number="Z1", note="")
+    # Money: a deposit may be nothing; a rate may not.
+    for rate, deposit, status in (("12.50", "0", 303), ("12.50", "0.00", 303), ("0", "5.00", 400), ("0.00", "5.00", 400), ("1000.01", "5.00", 400),
+                                  ("12.50", "5000.01", 400), ("12.50", "", 400), ("12.50", "5.005", 400)):
+        shop.post(status, "/tools", name="Sander", rate=rate, deposit=deposit)
+    # A customer: the company may be empty, the ID may not; a phone is digits, spaces and + - ( ).
+    for phone, id_ref, status in (("+55 (11) 91234-5678", "Licence 1", 303), ("555-0101", "L", 303), ("call me", "Licence 1", 400), ("555 0101", "", 400)):
+        shop.post(status, "/customers", name="Cy Rao", phone=phone, id_ref=id_ref, company="")
+
+
+@fault("POST", "/hires")
+def days_cut(shop, ask):
+    """A number of days with a decimal is cut to a whole number and taken."""
+    whole, point, rest = ask.get("days").partition(".")
+    if point and whole.isdigit() and int(whole):
+        ask.put("days", whole)
+        shop.acted += 1
+    return ask.send()
+
+
+@fault("POST", "/units")
+def capitals_make_two(shop, ask):
+    """Two units have one number, written in other capitals."""
+    number = ask.get("number")
+    if any(row["number"].lower() == number.lower() and row["number"] != number for row in shop.state()["units"]):
+        ask.put("number", number + "x")
+        shop.acted += 1
+    return ask.send()
+
+
+@fault("POST", "/tools")
+def free_rate(shop, ask):
+    """A tool may be hired for nothing a day."""
+    if ask.get("rate") in ("0", "0.00"):
+        ask.put("rate", "0.01")
+        shop.acted += 1
+    return ask.send()
+
+
+run(checks, wrong=[
+    ("1.5 days is cut to 1 and taken", days_cut),
+    ("one unit number in other capitals is a second unit", capitals_make_two),
+    ("a rate of nothing is taken", free_rate),
+])

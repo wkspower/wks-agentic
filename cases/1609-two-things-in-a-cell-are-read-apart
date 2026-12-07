@@ -1,0 +1,65 @@
+#!/usr/bin/env node
+// Case of lesson L1609 (lessons/1609-two-things-in-a-cell-are-read-apart.md).
+// Origin: run 016, 2026-12-07. Read in a screenshot at 390 px with all 41 cases passing, the cards of the
+// tool hire shop said "Hammer drill SDSunit 0101", "Bo LiLi & Sons Builders" and "out 2026-12-01due
+// 2026-12-03"; and at 1100 px the list of ended hires said "#3returned".
+// Born general, as L1209's was: it fills the product from its surface ("cards", which every product has)
+// and reads every cell of every list as the browser shows it, on a card and in a table. Where a cell
+// holds two things, a name and a note under it, the text shown must not run the end of one into the
+// start of the other: as drawn, the last letters of one and the first of the next are on different
+// lines or 3 px apart at least. The first form of this case compared words and called "OpenSell" a
+// defect on two products whose buttons stand side by side in their own boxes; it now measures.
+// Run from the repository root.
+const { run, surface } = require('../caselib.js');
+
+if (!surface.cards) { console.log('the surface of ' + surface.label + ' does not say which lists this case reads ("cards")'); process.exit(1); }
+
+const look = () => {
+  const out = { cells: 0, pairs: 0, joined: [] };
+  const word = /[\p{L}\p{N}]/u;
+  const letters = (node) => { const range = document.createRange(); range.selectNodeContents(node); return [...range.getClientRects()].filter((at) => at.width > 0); };
+  for (const td of document.querySelectorAll('tbody td')) {
+    if (!td.getClientRects().length || !td.textContent.trim()) continue;
+    out.cells += 1;
+    const pieces = [...td.childNodes].filter((node) => node.textContent.trim() && letters(node).length);
+    for (let spot = 1; spot < pieces.length; spot += 1) {
+      const end = pieces[spot - 1].textContent.trim().slice(-8); const start = pieces[spot].textContent.trim().slice(0, 8);
+      if (!word.test(end.slice(-1)) || !word.test(start[0])) continue;
+      out.pairs += 1;
+      // The last letters of one and the first of the next, as drawn: on one line with less than 3 px between them.
+      const last = letters(pieces[spot - 1]).pop(); const first = letters(pieces[spot])[0];
+      const oneLine = Math.min(last.bottom, first.bottom) - Math.max(last.top, first.top) > 2;
+      if (oneLine && first.left - last.right < 3 && first.left - last.right > -3) out.joined.push('"' + end + start + '"');
+    }
+  }
+  return out;
+};
+
+run(async (page, base, expect, fill) => {
+  await fill(surface.cards.posts);
+  let cells = 0; let pairs = 0;
+  for (const width of [390, 1100]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const path of surface.cards.pages) {
+      await page.goto(base + path);
+      const seen = await page.evaluate(look);
+      expect(seen.cells > 0, path + ' has no cell of a list to read');
+      expect(seen.joined.length === 0, path + ' at ' + width + ' px runs two things of one cell together: ' + seen.joined.slice(0, 3).join('; '));
+      cells += seen.cells; pairs += seen.pairs;
+    }
+  }
+  expect(cells >= 20, 'only ' + cells + ' cells were read');
+  console.log(cells + ' cells read, ' + pairs + ' places where one cell holds two things');
+}, [
+  ['a second thing is written into a cell straight after the first', () => {
+    let done = false;
+    for (const td of document.querySelectorAll('tbody td')) {
+      if (!td.textContent.trim() || td.querySelector('button')) continue;
+      [...td.childNodes].forEach((node) => { if (node.nodeType === 3 && !node.textContent.trim()) node.remove(); });
+      const more = document.createElement('span'); more.textContent = 'also'; more.style.cssText = 'display:inline !important';
+      if (td.lastChild && td.lastChild.nodeType === 3) td.lastChild.textContent = td.lastChild.textContent.trimEnd();
+      td.appendChild(more); done = true;
+    }
+    return done;
+  }],
+]);

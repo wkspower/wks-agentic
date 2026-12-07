@@ -28,11 +28,21 @@ no longer asked (L1506).
 The label is `money`, as the card and the instruction say: it holds for a
 product that sells, beside L0008.
 
+Run 016, 2026-12-07, on a failing case: the case made each sale of two
+lines, and the tool hire shop's hire is of one unit (L1602). Where a
+product's surface says a sale holds one line, the two lines are two sales,
+the first is the one voided and every other must stand
+(`caselib.sell`). For that shop the sale is the hire and its amount the
+expected charge recorded when it is made; what its void gives back is its
+own L1605. The lesson's sentence is unchanged; the person has not seen
+the change.
+
 ## State
 common · was asked: a sale is voided whole
 Accepted as common: the person, 2026-11-26, as card 7 of the steward's first queue (`rulings/2026-11-26-first-queue.md`). In the coordinating session they saw one table with a row per card, not the card as written and not this file: a row that read "A sale is recorded with the computed amount, never edited, voided whole once", "2 products", and the view "Not yet. Two is the least evidence of the seven". They said "7. ok", and then, asked whether that accepted the card or agreed to wait, chose "Accept it as common".
 - pet shop: the person's answers, run 001 (8 and 9)
 - school canteen: the person's answers, run 012 (8 and 10), asked again with the pet shop's answer recommended
+- tool hire: the person's "Accepted" to the label `money`, run 016; its case then failed there, sending two lines in one sale to a shop whose hire is of one unit, and was widened
 
 ## What would be a regression
 A sale whose recorded amount came from the form; an address that takes a
