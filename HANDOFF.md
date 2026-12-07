@@ -1,5 +1,36 @@
 # Handoff
 
+**Run 016 (2026-12-07) built the fifth product on its own branch: the desk of a tool hire shop.**
+`./check` passes with it; the summary line, what was decided unasked and what was not verified are in
+`runs/016-tool-hire.md`. Bringing it to the base is the coordinating session's to do, with `./bring`.
+
+- The session had the start text from the hook, asked one round of 11 questions, two of them as
+  precedent, and was answered with one typed word, "Accepted". Nothing was asked that L1501 to L1505
+  answer. `runs/016-tool-hire.md` says how that compares with what the list below predicted.
+- **It printed `LESSONS.md` whole before it asked**, and so saw the other products' own lessons. It said
+  so to the person. This run is therefore no proof of L1401; the record says what can still be said.
+- Nine lessons, L1601 to L1609. L1601 to L1608 are the shop's own; L1601 and L1604 answer the two
+  questions still in `precedent/`, which now count five and four products.
+- **L1609 is practice, under `web pages`**: where a cell of a list holds two things, they are read apart
+  at every width. A defect read in a screenshot with all 41 cases passing; its case reads the "cards" of
+  any product's surface. TRIED
+- **Three cases of practice changed, each on a failing case**: those of L0008 and L1505 take a sale that
+  holds one line (`caselib.sell`; a surface says so under "money", "sale", "one"), and that of L1506
+  counts the products that answered since a no from what the tree holds.
+- The case-first rule was kept in the commits and not in the writing: the product's first draft existed,
+  unrun and outside the tree, when its cases were written. The record says exactly what happened.
+
+To use the shop: `python3 product/toolhire.py --sample`, then open http://127.0.0.1:8000/.
+`--today 2026-12-20` shows it on another day. It keeps everything in `toolhire.db` beside where it is
+started.
+
+The person has not used the shop and has not read L1601 to L1609. Owed to them from this run, in its
+record: sixteen things decided by the builder, and what was not verified.
+
+The products and their branches: the pet shop on `run/005-labels`, the school library on
+`run/010-library-rebuild`, the school canteen on `run/012-canteen-pos`, the maintenance tracker on
+`run/013-maintenance-requests`, the tool hire shop on `run/016-tool-hire`.
+
 **Run 015 (2026-11-26) carried out the steward's first rulings on the
 base.** It built no product. `./check` passes on this tree; the summary
 line, the tries and what was decided unasked are in `runs/015-rulings.md`.
@@ -564,7 +595,13 @@ For a rebuild test of the pet shop, delete everything in `product/` except
 - Whether cards should be files a program reads, with the answer written
   in by the session that hears it. L1507 gives a card its form and no
   machine checks it.
-- "The server sets every date" (three products) and the six `always`
+- Whether L1609's case should read a button too, and whether the four other
+  surfaces should say how many cells hold two things. Today it reads every
+  cell of "cards" and prints how many places it compared.
+- Whether a hire shop's sale should be read by the cases of `money` as its
+  expected charge, as run 016 did, or as the charge at return, which needs
+  the clock moved.
+- "The server sets every date" (four products) and the six `always`
   lessons that two products met: no card yet.
 - What a ruling does beyond this. Versions of practice, a product pinned to
   one, a product that overrides and proposes, are the second half of what
@@ -643,3 +680,4 @@ Each run adds a file under `runs/` and a line here.
 - [013 maintenance requests](runs/013-maintenance-requests.md), 2026-11-20: 1 round of 16 questions, 9 lessons added (8 with a case), a product built beside run 012's; L0042 made general on a recorded mistake that came back, as run 012 also did; then the base taken in, four marked files settled to one design, 1 lesson added about `./bring --verify` (case first), the three other products tried and passing.
 - [014 separate and measure](runs/014-separate-and-measure.md), 2026-11-26: no questions, no prompt, the base changed and no product built; 4 lessons added (all with a case, case first); a new product's session is given practice and not other products' rules, 8,865 characters at the start became 4,856; every lesson given a state from its record, 25 local and 39 candidate and none common; 7 questions kept as precedent; every run record given its measures; 7 cards for the steward; the four products tried and passing.
 - [015 rulings](runs/015-rulings.md), 2026-11-26: no questions, no prompt, the base changed and no product built; the steward's first rulings carried out: 5 lessons of practice from the cards ruled yes, each with a general case tried on the four products, 2 lessons about rulings (1 with a case); 5 questions left precedent and 2 stay, one of them ruled no and saying so; the start text from 4,843 characters to 3,778; the pet shop fails one of the five, for a bound its table does not state; the five are candidates until the session that heard the rulings writes their line.
+- [016 tool hire](runs/016-tool-hire.md), 2026-12-07: 1 round of 11 questions, 2 of them as precedent; 9 lessons added (8 with a case), the fifth product; every case in force passed on the first build but two of the browser cases, on the layout at 800 px; 2 money cases widened for a sale of one line and L1506's case corrected, each on a failing case; 1 defect found by reading a screenshot, given its lesson of practice and its case before its fix.
