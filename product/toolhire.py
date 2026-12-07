@@ -200,8 +200,6 @@ p.count{color:#566173;margin:.4rem 0}
  td::before{content:attr(data-label) ": ";font-weight:600;color:#566173}
  td.act{position:static;border:0;padding-top:.4rem}
  td.act::before{content:attr(data-label) " ";display:block}
- td span,td small,td span.tag{display:inline}
- td span.tag{margin-left:.3rem}
  dl{grid-template-columns:1fr}
 }
 """
@@ -261,10 +259,10 @@ def out_rows(hires, now):
     for h in hires:
         over = late(h, now)
         rows.append(['<a href="/hires/%d">#%d</a>' % (h["id"], h["id"]),
-                     "%s<small>unit %s</small>" % (esc(h["tool"]), esc(h["number"])),
-                     esc(h["customer"]) + ("<small>%s</small>" % esc(h["company"]) if h["company"] else ""),
-                     "<span>out %s</span><span>due %s</span>%s" % (h["out_day"], h["due_day"],
-                                                                 '<span class="late">%d d late</span>' % over if over else ""),
+                     "%s <small>unit %s</small>" % (esc(h["tool"]), esc(h["number"])),
+                     esc(h["customer"]) + (" <small>%s</small>" % esc(h["company"]) if h["company"] else ""),
+                     "<span>out %s</span> <span>due %s</span>%s" % (h["out_day"], h["due_day"],
+                                                                  ' <span class="late">%d d late</span>' % over if over else ""),
                      money(h["deposit_cents"]),
                      button("/hires/%d/return" % h["id"], "Returned")])
     return heads, rows
@@ -275,13 +273,13 @@ def ended_rows(hires):
     rows = []
     for h in hires:
         if h["state"] == "out":
-            days = "<span>out %s</span><span>voided %s</span>" % (h["out_day"], h["voided_day"])
+            days = "<span>out %s</span> <span>voided %s</span>" % (h["out_day"], h["voided_day"])
         else:
-            days = "<span>out %s</span><span>back %s</span><span>%s kept</span>" % (h["out_day"], h["end_day"], plural(h["days_kept"], "day"))
-        rows.append(['<a href="/hires/%d">#%d</a><span class="tag%s">%s</span>' % (
+            days = "<span>out %s</span> <span>back %s</span> <span>%s kept</span>" % (h["out_day"], h["end_day"], plural(h["days_kept"], "day"))
+        rows.append(['<a href="/hires/%d">#%d</a> <span class="tag%s">%s</span>' % (
                          h["id"], h["id"], " bad" if h["voided"] or h["state"] in ("damaged", "lost") else "", state_of(h)),
-                     "%s<small>unit %s</small>" % (esc(h["tool"]), esc(h["number"])),
-                     esc(h["customer"]) + ("<small>%s</small>" % esc(h["company"]) if h["company"] else ""),
+                     "%s <small>unit %s</small>" % (esc(h["tool"]), esc(h["number"])),
+                     esc(h["customer"]) + (" <small>%s</small>" % esc(h["company"]) if h["company"] else ""),
                      days, money(h["charge_cents"]) if h["charge_cents"] is not None else "–",
                      '<a class="btn" href="/hires/%d">Open</a>' % h["id"]])
     return heads, rows
@@ -414,7 +412,7 @@ def customers(db, query):
     found = db.execute("select c.*, (select count(*) from hires h where h.customer_id = c.id and %s) as out from customers c %s "
                        "order by c.name collate nocase, c.id limit %d" % (OUT, where, SHOWN), args).fetchall()
     heads = [("Customer", "words"), ("Company", "words"), ("Phone", ""), ("ID", "words"), ("Out", ""), ("Action", "act")]
-    rows = [[esc(c["name"]) + ('<span class="tag bad">barred</span>' if c["barred"] else ""), esc(c["company"]) or "–",
+    rows = [[esc(c["name"]) + (' <span class="tag bad">barred</span>' if c["barred"] else ""), esc(c["company"]) or "–",
              esc(c["phone"]), esc(c["id_ref"]), "%d out" % c["out"], '<a class="btn" href="/customers/%d">Open</a>' % c["id"]] for c in found]
     said = "%s%s." % (plural(count, "matching customer" if q else "customer"), ", the first %d shown" % SHOWN if count > SHOWN else "")
     body = ("<h1>Customers</h1>"
