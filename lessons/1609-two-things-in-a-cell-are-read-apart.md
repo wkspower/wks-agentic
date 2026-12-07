@@ -25,7 +25,9 @@ state, touching. The case was written and seen to fail before the fix.
 
 The label is `web pages` because nothing in it is the tool hire shop's:
 any list with two things in a cell can do this. What the case says of the
-other four products' builds is in `runs/016-tool-hire.md`. The person has
+other four products' builds is in `runs/016-tool-hire.md`: its first form
+compared words, failed on two of them for buttons that stand side by side
+in their own boxes, and was changed to measure what is drawn. The person has
 not seen this lesson.
 
 ## State
@@ -37,7 +39,8 @@ A card, or a table, that shows the end of one thing in a cell run into the
 start of the next.
 
 The case reads every cell of the lists the product's surface names
-("cards") at 390 px and 1100 px, and compares what the browser shows with
-the parts the cell is made of. It does not read a button, which has its
-own box, and it does not judge whether a space is enough to tell two
-things apart.
+("cards") at 390 px and 1100 px and measures, where a cell is made of two
+things, the letters as drawn: the last of one and the first of the next
+are on different lines, or 3 px apart at least. So two buttons side by
+side, each in its own box, are apart. It does not judge whether 3 px is
+enough to tell two things apart.

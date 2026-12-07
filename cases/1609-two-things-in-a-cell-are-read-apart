@@ -6,7 +6,10 @@
 // Born general, as L1209's was: it fills the product from its surface ("cards", which every product has)
 // and reads every cell of every list as the browser shows it, on a card and in a table. Where a cell
 // holds two things, a name and a note under it, the text shown must not run the end of one into the
-// start of the other. A button has its own box and is not read. Run from the repository root.
+// start of the other: as drawn, the last letters of one and the first of the next are on different
+// lines or 3 px apart at least. The first form of this case compared words and called "OpenSell" a
+// defect on two products whose buttons stand side by side in their own boxes; it now measures.
+// Run from the repository root.
 const { run, surface } = require('../caselib.js');
 
 if (!surface.cards) { console.log('the surface of ' + surface.label + ' does not say which lists this case reads ("cards")'); process.exit(1); }
@@ -14,17 +17,19 @@ if (!surface.cards) { console.log('the surface of ' + surface.label + ' does not
 const look = () => {
   const out = { cells: 0, pairs: 0, joined: [] };
   const word = /[\p{L}\p{N}]/u;
+  const letters = (node) => { const range = document.createRange(); range.selectNodeContents(node); return [...range.getClientRects()].filter((at) => at.width > 0); };
   for (const td of document.querySelectorAll('tbody td')) {
     if (!td.getClientRects().length || !td.textContent.trim()) continue;
     out.cells += 1;
-    const pieces = [...td.childNodes].filter((node) => node.nodeType === 3 || (node.nodeType === 1 && !node.matches('form, button') && !node.querySelector('button')))
-      .map((node) => node.textContent.trim()).filter(Boolean);
-    const shown = td.innerText;
+    const pieces = [...td.childNodes].filter((node) => node.textContent.trim() && letters(node).length);
     for (let spot = 1; spot < pieces.length; spot += 1) {
-      const end = pieces[spot - 1].slice(-8); const start = pieces[spot].slice(0, 8);
+      const end = pieces[spot - 1].textContent.trim().slice(-8); const start = pieces[spot].textContent.trim().slice(0, 8);
       if (!word.test(end.slice(-1)) || !word.test(start[0])) continue;
       out.pairs += 1;
-      if (shown.includes(end + start)) out.joined.push('"' + end + start + '"');
+      // The last letters of one and the first of the next, as drawn: on one line with less than 3 px between them.
+      const last = letters(pieces[spot - 1]).pop(); const first = letters(pieces[spot])[0];
+      const oneLine = Math.min(last.bottom, first.bottom) - Math.max(last.top, first.top) > 2;
+      if (oneLine && first.left - last.right < 3 && first.left - last.right > -3) out.joined.push('"' + end + start + '"');
     }
   }
   return out;
