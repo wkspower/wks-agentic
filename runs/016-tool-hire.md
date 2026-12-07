@@ -20,11 +20,13 @@
 - questions asked: 11
 - of them as precedent to confirm: 2
 - defects found by looking, every case passing: 1 · L1609, read in a screenshot at 390 px
-- minutes, first command to last commit:
-- tokens in, not from cache:
-- tokens written to cache:
-- tokens read from cache:
-- tokens out:
+- minutes, first command to last commit: 7151 · as the transcript dates its first and latest answers; about five days of them are the wait for the answer to the questions, and the working time was not measured apart
+- tokens in, not from cache: 104
+- tokens written to cache: 321701
+- tokens read from cache: 13340455
+- tokens out: 131172
+
+From `./check --tokens`, run before the last commit: 52 answers of the model in the session's transcript. What the last commit and the last message used is not in them.
 
 ## Questions
 
@@ -66,8 +68,7 @@ after. But the product's first draft was written before the cases, set aside out
 put back after that commit. So the cases were not written blind to the build, and the build was not
 written to failing cases one at a time. All seven passed on their first run against it. Each has two or
 three wrong variants, and each was refused. For L1609 it is plain: the case was written from the
-screenshot, failed on the build (" chiselsunit 010"), was committed failing (the commit after bde0c1b's
-parent), and then the build was fixed.
+screenshot, failed on the build (" chiselsunit 010"), was committed failing (f811bbc, the commit before bde0c1b), and then the build was fixed.
 
 The own lessons hold what is this shop's alone and restate none of L1501 to L1505: L1605 is what a void
 gives back, L1606 the numbers and how they are written, L1607 which lists and in what order. Their cases
@@ -97,13 +98,26 @@ the surface gives L1502's case one value inside and outside each row.
 
 ## The other products and what changed here
 
-`./bring --try`, from this branch at bde0c1b, on 2026-12-07:
+`./bring --try`, from this branch at cf4af6f, on 2026-12-07:
 
-TRIES
+- **The school library, the school canteen and the maintenance tracker meet this tree**, with the two
+  widened money cases (the canteen sells; its sale still goes in one form) and with L1609's case.
+- **The pet shop fails the case of L1502 and no other**, as run 015 found and for the same reason: its
+  table of bounds has no row for the day of an appointment. That is still the person's to decide. It
+  passes the widened cases of L0008 and L1505 and the case of L1609.
+- **L1609's case was wrong once, and the tries showed it.** Its first form compared words: it called
+  "OpenSell" on the canteen's accounts and "requestEdit" on the tracker's places two things run
+  together. Those are buttons side by side, each in its own box; the session did not look at those
+  pages and took the case, not the two products, to be wrong. The case now measures the letters as
+  drawn (on one line and less than 3 px apart), still fails on this run's first build with the same
+  three cells, and passes on all five products. Whether the canteen's and the tracker's buttons do
+  touch was not looked at.
 
 ## The check at the end
 
-SUMMARY
+`./check` passes:
+
+> lessons 80 · in force 46 · not in force 34 · with a case 69 · prose only 11 · cases run 42 · cases not run 30 · product: tool hire, web pages, local web server, python stdlib and sqlite on localhost, money · product 861 lines · cases in force 4213 lines (4.9 to 1) · at the start of a session CLAUDE.md 10417 bytes and 4684 characters from the hook (3954 with no product) · 92 s
 
 Labels declared: `tool hire`, `web pages`, `local web server`, `python stdlib and sqlite on localhost`,
 `money`.

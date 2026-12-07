@@ -13,7 +13,9 @@
   questions still in `precedent/`, which now count five and four products.
 - **L1609 is practice, under `web pages`**: where a cell of a list holds two things, they are read apart
   at every width. A defect read in a screenshot with all 41 cases passing; its case reads the "cards" of
-  any product's surface. TRIED
+  any product's surface. Tried on the other four: all pass it, after its first form
+  was found to mistake two buttons side by side for a defect and was changed to measure what is drawn.
+  The pet shop still fails L1502's case and no other; the other three meet this tree.
 - **Three cases of practice changed, each on a failing case**: those of L0008 and L1505 take a sale that
   holds one line (`caselib.sell`; a surface says so under "money", "sale", "one"), and that of L1506
   counts the products that answered since a no from what the tree holds.
