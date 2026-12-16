@@ -3,10 +3,13 @@
 Origin: run 014, 2026-11-26. Runs 006, 012 and 013 each asked four questions earlier
 products had answered and offered the earlier answer, because every product's rules were
 in front of them; L1401 takes those rules away from a new product's session.
-Works out from precedent/, the states in the lesson files and the surfaces, without the
-check's code, which products answered each question, and looks for that in what the
-SessionStart hook's command prints with no product. Then a fifth product answers one,
-and a product is put in the tree to see that precedent puts no case in force.
+Works out from precedent/ and the products' cards, without the check's code, which
+products answered each question, and looks for that in what the SessionStart hook's
+command prints with no product. Then one more product answers one, and a product is put
+in the tree to see that precedent puts no case in force.
+Since run 017 (L1701, L1702) the lessons that answered are not in a tree with no product:
+each product's card under products/ names the questions it answered, and how they were
+answered is the sentence in precedent/.
 Every tree is a copy of this one with a small change (L0002). Run from the repository root."""
 import glob
 import json
@@ -36,20 +39,12 @@ def read(path):
 
 
 def answered(tree):
-    """name of each question in precedent/ -> (question, answer, the products whose own lessons name it)."""
-    products = {label(json.loads(read(path))["label"]) for path in glob.glob(os.path.join(tree, "surface", "*.json"))}
-    of = {}
-    for line in read(os.path.join(tree, "LESSONS.md")).splitlines():
-        found = LINE.match(line)
-        if found:
-            of[found.group(1)] = [label(word) for word in found.group(2).split(",")]
+    """name of each question in precedent/ -> (question, answer, the products whose cards name it)."""
     named = {}
-    for path in glob.glob(os.path.join(tree, "lessons", "*.md")):
-        first = section(read(path), "State").split(" - ")[0]
-        lesson = "L" + os.path.basename(path)[:4]
-        if "asked before:" in first and all(word in products for word in of.get(lesson, ["?"])):
-            for name in first.split("asked before:")[1].split(";"):
-                named.setdefault(label(name), set()).update(of[lesson])
+    for path in glob.glob(os.path.join(tree, "products", "*.json")):
+        card = json.loads(read(path))
+        for name in card["answered"]:
+            named.setdefault(label(name), set()).add(label(card["label"]))
     found = {}
     for path in sorted(glob.glob(os.path.join(tree, "precedent", "*.md"))):
         text = read(path)
@@ -92,7 +87,7 @@ def fail(what):
 
 def copy(work, name):
     tree = os.path.join(work, name)
-    shutil.copytree(".", tree, ignore=shutil.ignore_patterns(".git", "__pycache__", "node_modules", "*.db*", "product"))
+    shutil.copytree(".", tree, ignore=shutil.ignore_patterns(".git", "__pycache__", "node_modules", "*.db*", "product", "own"))
     return tree
 
 
@@ -111,37 +106,36 @@ try:
     first = sorted(questions)[0]
     count = len(questions[first][2])
 
-    # A fifth product answers the first question the same way: one more product is counted, and named.
+    # One more product answers the first question the same way: one more product is counted, and named.
     more = copy(work, "fifth")
-    with open(os.path.join(more, "surface", "fifth.json"), "w", encoding="utf-8") as handle:
-        json.dump({"label": "fifth product", "main": "product/fifth.py"}, handle)
-    with open(os.path.join(more, "LESSONS.md"), "a", encoding="utf-8") as handle:
-        handle.write("- **L1490** [fifth product] The fifth product answers as the others did. · prose: planted\n")
-    with open(os.path.join(more, "lessons", "1490-x.md"), "w", encoding="utf-8") as handle:
-        handle.write("# L1490\n\n## Reason\nBecause.\n\n## Source\nPlanted.\n\n## State\ncandidate · asked before: %s\n"
-                     "- fifth product: the person's answer\n" % first)
+    with open(os.path.join(more, "products", "one-more.json"), "w", encoding="utf-8") as handle:
+        json.dump({"label": "one more product", "branch": "run/014-one-more", "lessons": ["L1490"], "answered": [first], "carried": []}, handle)
     why = refusal(more)
     if why:
-        fail("after a fifth product answered '%s': %s" % (first, why))
+        fail("after one more product answered '%s': %s" % (first, why))
     if len(answered(more)[first][2]) != count + 1:
-        fail("a fifth product answered '%s' and is not counted" % first)
+        fail("one more product answered '%s' and is not counted" % first)
 
-    # Not in force: a product that declares only labels of practice runs no case of a lesson that answers a question.
+    # Not in force: a product that declares every label of practice runs the same cases whether or not anything was asked before.
     with_product = copy(work, "product")
     practice = sorted({word for line in read("LESSONS.md").splitlines() if LINE.match(line)
-                       for word in [label(w) for w in LINE.match(line).group(2).split(",")]}
-                      - {label(json.loads(read(path))["label"]) for path in glob.glob("surface/*.json")})
+                       for word in [label(w) for w in LINE.match(line).group(2).split(",")]})
     os.makedirs(os.path.join(with_product, "product"))
     with open(os.path.join(with_product, "product", "LABELS"), "w", encoding="utf-8") as handle:
         handle.write("\n".join(practice) + "\n")
-    answering = {"L" + os.path.basename(path)[:4] for path in glob.glob("lessons/*.md")
-                 if "asked before:" in section(read(path), "State")}
-    running = set()
-    for case in cases(with_product):
-        running.update(re.findall(r"\blesson (L\d{4})\b", "".join(read(os.path.join(with_product, case)).splitlines(True)[:6])))
-    if not answering or answering & running:
-        fail("%d lessons answer a question asked before, and a product that chose only practice runs the cases of %s"
-             % (len(answering), sorted(answering & running)))
+    never = copy(work, "never-asked")
+    shutil.copytree(os.path.join(with_product, "product"), os.path.join(never, "product"))
+    for path in glob.glob(os.path.join(never, "precedent", "*.md")):
+        os.remove(path)
+    for path in glob.glob(os.path.join(never, "products", "*.json")):
+        card = json.loads(read(path))
+        card["answered"] = []
+        with open(path, "w", encoding="utf-8") as handle:
+            json.dump(card, handle)
+    running = cases(with_product)
+    if not running or running != cases(never):
+        fail("a product that chose every label of practice runs %d cases, and %d in the same tree with nothing asked before: "
+             "precedent puts a case in force, or nothing was measured" % (len(running), len(cases(never))))
 
     WRONG = {
         "a hook that prints the labels and no precedent": '"${CLAUDE_PROJECT_DIR}"/check --lessons',
@@ -165,7 +159,7 @@ try:
         spoiled += 1
 finally:
     shutil.rmtree(work, ignore_errors=True)
-print("%d questions asked before are put to a new product's session, each with its answer and its products (%s); a "
-      "fifth product that answers one is counted; a product of practice alone runs none of the cases of the %d lessons "
-      "that answer them; %d wrong hooks and %d wrong trees refused"
-      % (len(questions), ", ".join("%d" % len(v[2]) for v in questions.values()), len(answering), len(WRONG), spoiled))
+print("%d questions asked before are put to a new product's session, each with its answer and its products, counted from "
+      "their cards (%s); one more product that answers one is counted; a product of practice alone runs the same %d cases "
+      "with the questions and without them; %d wrong hooks and %d wrong trees refused"
+      % (len(questions), ", ".join("%d" % len(v[2]) for v in questions.values()), len(running), len(WRONG), spoiled))

@@ -1,0 +1,144 @@
+#!/usr/bin/env python3
+"""Case of lesson L1702 (lessons/1702-what-a-tree-keeps-of-a-product-is-its-card.md).
+Origin: run 017, 2026-12-16. With the products' own lessons out of the base (L1701), three things
+the base worked out from them had nothing to be worked out from: how many lessons a product holds,
+which questions asked before it answered, and which numbers are given.
+Plants the small right tree of the selftest and builds a product in it with one lesson of its own
+that answers a question asked before, beside the card of another product built elsewhere. The card
+is written by `./check --card` and never by this case. Then the same tree with one small change
+each (L0002), and the tree with its product taken away. Run from the repository root."""
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+OTHER = {"label": "other shop", "branch": "run/001-other", "lessons": ["L0004"], "answered": ["kept"], "carried": []}
+OWN_LINE = "- **L%s** [planted shop] The planted shop keeps every record.\n"
+LESSON = "# L0003\n\n## Reason\nBecause.\n\n## Source\nThe person.\n\n## State\n%s\n- planted shop: the person's answer\n"
+CASE = "#!/bin/sh\n# Case of lesson L%s\necho '1 thing measured'\n"
+
+
+def fail(what):
+    print(what)
+    sys.exit(1)
+
+
+def read(tree, name):
+    with open(os.path.join(tree, name), encoding="utf-8") as handle:
+        return handle.read()
+
+
+def write(tree, name, text, executable=False):
+    path = os.path.join(tree, name)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write(text)
+    if executable:
+        os.chmod(path, 0o755)
+
+
+def check(tree, *args):
+    done = subprocess.run(["./check"] + list(args) + [tree], capture_output=True, text=True, timeout=600)
+    return done.returncode == 0, done.stdout
+
+
+def card(tree, change):
+    held = json.loads(read(tree, "products/planted-shop.json"))
+    change(held)
+    write(tree, "products/planted-shop.json", json.dumps(held))
+
+
+def built(tree, with_card=True):
+    """The planted tree with a product built in it: what is its own beside it, and the card of another product."""
+    if subprocess.run(["./check", "--plant", tree], capture_output=True).returncode != 0:
+        fail("./check --plant did not plant a tree")
+    shutil.copy("check", os.path.join(tree, "check"))
+    write(tree, "precedent/kept.md", "# kept\n\n## Question\nMay a record be removed?\n\n## Answer\nNo.\n")
+    write(tree, "products/other-shop.json", json.dumps(OTHER))
+    write(tree, "product/LABELS", "web pages\nplanted shop\n")
+    write(tree, "own/surface.json", json.dumps({"label": "planted shop", "main": "product/app.py"}))
+    write(tree, "own/LESSONS.md", OWN_LINE % "0003")
+    write(tree, "own/lessons/0003-x.md", LESSON % "candidate · asked before: kept")
+    write(tree, "own/cases/0003-x", CASE % "0003", True)
+    if with_card:
+        done = subprocess.run([os.path.join(tree, "check"), "--card", "run/001-planted"], capture_output=True, text=True)
+        if done.returncode != 0:
+            fail("`./check --card` wrote no card where a product is built: " + (done.stdout + done.stderr).strip()[-200:])
+
+
+def more(tree):
+    write(tree, "own/LESSONS.md", read(tree, "own/LESSONS.md") + OWN_LINE % "0005")
+    write(tree, "own/lessons/0005-x.md", LESSON.replace("L0003", "L0005") % "local")
+    write(tree, "own/cases/0005-x", CASE % "0005", True)
+
+
+def practice(tree, number):
+    write(tree, "LESSONS.md", read(tree, "LESSONS.md") + "- **L%s** [web pages] One more true thing.\n" % number)
+    write(tree, "lessons/%s-x.md" % number, LESSON.replace("L0003", "L" + number) % "local")
+    write(tree, "cases/%s-x" % number, CASE % number, True)
+
+
+WRONG = {
+    "a product with what is its own and no card": lambda t: os.remove(os.path.join(t, "products/planted-shop.json")),
+    "a card that leaves out a lesson the product has": lambda t: card(t, lambda held: held.update(lessons=[])),
+    "a card with a lesson the product does not have": lambda t: card(t, lambda held: held["lessons"].append("L0006")),
+    "a card that does not say the question its product answered": lambda t: card(t, lambda held: held.update(answered=[])),
+    "a card that says its product answered a question it did not": lambda t: write(
+        t, "own/lessons/0003-x.md", LESSON % "local"),
+    "a lesson of its own added after the card was written": more,
+    "a card with a part that is not a card's": lambda t: card(t, lambda held: held.update(rule="The shop keeps every record.")),
+    "a lesson of its own under a number that is on another product's card": lambda t: [
+        write(t, "own/LESSONS.md", OWN_LINE % "0004"), os.rename(os.path.join(t, "own/lessons/0003-x.md"), os.path.join(t, "own/lessons/0004-x.md")),
+        write(t, "own/cases/0003-x", CASE % "0004", True), card(t, lambda held: held.update(lessons=["L0004"]))],
+    "a lesson of practice under a number that is on a product's card": lambda t: practice(t, "0004"),
+    "the case of a lesson of its own kept with the cases of practice": lambda t: os.rename(
+        os.path.join(t, "own/cases/0003-x"), os.path.join(t, "cases/0003-x")),
+    "a lesson of practice listed with the product's own": lambda t: write(
+        t, "own/LESSONS.md", read(t, "own/LESSONS.md") + "- **L0005** [web pages] One more true thing.\n") or write(
+        t, "own/lessons/0005-x.md", LESSON.replace("L0003", "L0005") % "local") or write(t, "own/cases/0005-x", CASE % "0005", True),
+    "a card of another product that names a question nobody asked": lambda t: write(
+        t, "products/other-shop.json", json.dumps(dict(OTHER, answered=["kept", "never asked"]))),
+    "two cards of one name": lambda t: write(t, "products/again.json", json.dumps(dict(OTHER, lessons=["L0007"]))),
+}
+work = tempfile.mkdtemp()
+try:
+    tree = os.path.join(work, "right")
+    built(tree)
+    held = json.loads(read(tree, "products/planted-shop.json"))
+    want = {"label": "planted shop", "branch": "run/001-planted", "lessons": ["L0003"], "answered": ["kept"], "carried": []}
+    if held != want:
+        fail("`./check --card` wrote %s where the product's own gives %s" % (held, want))
+    passed, out = check(tree)
+    if not passed or "lessons 3 ·" not in out or "cases run 3 ·" not in out or "precedent 'kept': 2 products (planted shop, other shop)" not in out:
+        fail("with the product, its own and its card the check does not pass with 3 lessons, 3 cases run and the question "
+             "answered by 2 products: %s" % ([line for line in out.splitlines() if line.startswith("FAIL")][:1] or out.strip()[-200:]))
+    more(tree)
+    subprocess.run([os.path.join(tree, "check"), "--card"], capture_output=True)
+    again = json.loads(read(tree, "products/planted-shop.json"))
+    if again != dict(want, lessons=["L0003", "L0005"]) or not check(tree)[0]:
+        fail("a second lesson of its own, and `./check --card` again: the card is %s, or the check refuses the tree" % again)
+    for folder in ("product", "own"):
+        shutil.rmtree(os.path.join(tree, folder))
+    passed, out = check(tree)
+    start = subprocess.run([os.path.join(tree, "check"), "--start"], capture_output=True, text=True).stdout
+    if not passed or "lessons 2 ·" not in out or "precedent 'kept': 2 products (planted shop, other shop)" not in out \
+            or "  'planted shop': 2 lessons" not in start or "keeps every record" in start + out:
+        fail("with the product and its own taken away, the cards alone do not give 2 lessons, the question answered by 2 "
+             "products and the product named by its count of 2 with none of its lessons: %s"
+             % ([line for line in out.splitlines() if line.startswith("FAIL")][:1] or start.strip()[-200:]))
+    for count, (name, spoil) in enumerate(WRONG.items()):
+        tree = os.path.join(work, "wrong-%d" % count)
+        built(tree)
+        if not check(tree, "--cases")[0]:
+            fail("the planted tree does not pass before it is changed: nothing would be measured")
+        spoil(tree)
+        if check(tree, "--cases")[0]:
+            fail("wrong variant ACCEPTED: %s" % name)
+finally:
+    shutil.rmtree(work, ignore_errors=True)
+print("a product built in a planted tree: `./check --card` wrote its card from what is its own (1 lesson, 1 question "
+      "answered), and again after a second lesson; the check passed with it, and with the product taken away the cards "
+      "alone gave its count and the 2 products that answered; %d of %d wrong cards and wrong places refused"
+      % (len(WRONG), len(WRONG)))

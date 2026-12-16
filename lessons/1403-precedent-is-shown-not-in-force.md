@@ -41,6 +41,15 @@ in the run record. That the products are counted from the lessons, and that
 precedent is printed only while there is no product, are this run's. The
 person has not seen this lesson.
 
+Changed by run 017, 2026-12-16, on a case that failed: the products that
+answered a question are counted from their cards under `products/`, each
+of which names the questions its product answered and is held to that
+product's lessons where they are (L1702). The lessons themselves are no
+longer in a tree with no product (L1701). The case failed with "answered
+by 0 products". Its last part looked for cases of lessons that answer a
+question; with those lessons gone it compares the cases in force with the
+questions and with none.
+
 ## State
 local
 - the scaffold: the coordinating session's instruction, run 014

@@ -7,8 +7,9 @@ its SessionStart hook the way a session start would: through sh, from another
 directory, with CLAUDE_PROJECT_DIR naming the tree. Works out from the lesson
 lines and product/LABELS, without the check's own code, what that must print.
 Every tree but the first is a copy of this one with a small change (L0002).
-Since run 014 (L1401) a label that is a product's name, the `label` of a file under
-surface/, is named with no product by its count alone: its lessons are that product's own.
+Since run 014 (L1401) a product is named with no product by its count alone: its lessons are
+that product's own. Since run 017 (L1701, L1702) they are in own/ beside its build, read here
+when this tree has a product, and the count is the one on the product's card under products/.
 Run from the repository root."""
 import glob
 import json
@@ -40,10 +41,12 @@ def lines(tree, home):
 
 
 def products(tree):
-    found = set()
-    for path in glob.glob(os.path.join(tree, "surface", "*.json")):
+    """Each product the tree has a card of, and how many lessons of its own the card counts."""
+    found = {}
+    for path in glob.glob(os.path.join(tree, "products", "*.json")):
         with open(path, encoding="utf-8") as handle:
-            found.add(label(json.load(handle)["label"]))
+            card = json.load(handle)
+        found[label(card["label"])] = len(card["lessons"])
     return found
 
 
@@ -75,7 +78,7 @@ def refusal(tree):
         return "the hook ended with %d, and then its output is not shown to the session" % done.returncode, None
     if len(out) > CAP:
         return "the hook prints %d characters, and past %d Claude Code gives a session only a preview" % (len(out), CAP), None
-    rest = lines(tree, "LESSONS.md")
+    rest = lines(tree, "LESSONS.md") + lines(tree, os.path.join("own", "LESSONS.md"))
     carried, declared = {}, []
     for labels, line in rest:
         for word in labels:
@@ -109,8 +112,11 @@ def refusal(tree):
         return None, "%d lessons in force and %d labels that are off in %d characters" % (len(want), len(off), len(out))
     made = products(tree)
     shown = 0
+    for word, number in made.items():
+        if under.get(word) != [number]:
+            return "with no product the hook does not name the product '%s' by its %d lessons and none of them" % (word, number), None
     for word in off:
-        want = [] if word in made else sorted(line for labels, line in rest if word in labels and not labels <= made)
+        want = [] if word in made else sorted(line for labels, line in rest if word in labels and not labels <= set(made))
         if sorted(under[word][1:]) != want:
             return "with no product the hook does not print what '%s' brings: %d lessons where %d are %s" % (
                 word, len(under[word]) - 1, len(want), "a product's own and none is shown" if word in made else "practice"), None
@@ -118,7 +124,7 @@ def refusal(tree):
     if under[None]:
         return "with no product the hook prints %d lessons under no label" % len(under[None]), None
     return None, "%d labels of practice with the %d lessons they bring and %d products by their count, in %d characters" % (
-        len(set(off) - made), shown, len(set(off) & made), len(out))
+        len(set(off) - set(made)), shown, len(made), len(out))
 
 
 def fail(what):
@@ -182,7 +188,7 @@ accepted, refused = [], 0
 try:
     for count, (name, change) in enumerate(list(RIGHT.items()) + list(WRONG.items())):
         tree = os.path.join(work, str(count))
-        shutil.copytree(".", tree, ignore=shutil.ignore_patterns(".git", "__pycache__", "node_modules", "*.db*", "product"))
+        shutil.copytree(".", tree, ignore=shutil.ignore_patterns(".git", "__pycache__", "node_modules", "*.db*", "product", "own"))
         if name in WRONG:
             write(tree, "product/LABELS", one + "\n")
         change(tree)

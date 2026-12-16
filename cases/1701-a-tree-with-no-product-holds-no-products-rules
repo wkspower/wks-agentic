@@ -1,0 +1,190 @@
+#!/usr/bin/env python3
+"""Case of lesson L1701 (lessons/1701-a-products-own-is-where-its-build-is.md).
+Origin: run 017, 2026-12-16. Run 014 stopped printing other products' lessons at the start of a
+new product's session and left them in the tree; run 016's session printed LESSONS.md whole and
+read the rules of four other businesses.
+Plants the tree a new product's session starts in, a copy of this one without `product/` and
+`own/`, and reads every file of it without the check's code: what it knows of the products is
+their cards under products/, and it looks for anything of theirs besides. Then the same tree with
+one small change each (L0002): a base that still carries something of a product, which this
+case's own reading and `./check` must both refuse.
+What it cannot see is in the lesson's file: the history and the other branches of the
+repository, and a rule retold in prose. Run from the repository root."""
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+LINE = re.compile(r"^- \*\*(L\d{4})\*\* \[([^\]]*)\] ")
+NAMES = re.compile(r"\blesson (L\d{4})\b")
+KEYS = {"label": str, "branch": str, "lessons": list, "answered": list, "carried": list}  # a card holds these and no more
+SKIP = (".git", "__pycache__", "node_modules")
+
+
+def label(text):
+    return " ".join(text.split()).lower()
+
+
+def read(path):
+    try:
+        with open(path, encoding="utf-8", errors="replace") as handle:
+            return handle.read()
+    except OSError:
+        return ""
+
+
+def write(tree, name, text):
+    os.makedirs(os.path.dirname(os.path.join(tree, name)), exist_ok=True)
+    with open(os.path.join(tree, name), "w", encoding="utf-8") as handle:
+        handle.write(text)
+
+
+def files(tree):
+    for base, folders, names in os.walk(tree):
+        folders[:] = sorted(name for name in folders if name not in SKIP)
+        for name in sorted(names):
+            yield os.path.relpath(os.path.join(base, name), tree)
+
+
+def cards(tree):
+    """What the tree knows of the products there are: label -> the numbers of its own lessons. Or why a card is none."""
+    found, questions = {}, {label(read(os.path.join(tree, "precedent", name)).splitlines()[0].lstrip("# "))
+                            for name in os.listdir(os.path.join(tree, "precedent"))}
+    folder = os.path.join(tree, "products")
+    for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+        try:
+            card = json.loads(read(os.path.join(folder, name)))
+        except ValueError:
+            return None, "products/%s is not JSON" % name
+        if not isinstance(card, dict) or set(card) != set(KEYS) or any(not isinstance(card[key], kind) for key, kind in KEYS.items()):
+            return None, "products/%s holds something besides a card's five parts (%s)" % (name, ", ".join(KEYS))
+        if not all(isinstance(number, str) and re.fullmatch(r"L\d{4}", number) for number in card["lessons"] + card["carried"]):
+            return None, "products/%s: a lesson on a card is its number and nothing else" % name
+        if not all(isinstance(question, str) and label(question) in questions for question in card["answered"]):
+            return None, "products/%s names as answered something that is no question in precedent/" % name
+        if not re.fullmatch(r"[A-Za-z0-9._/-]+", card["branch"]) or not re.fullmatch(r"[a-z0-9 ]+", card["label"]):
+            return None, "products/%s: a name or a branch that is more than a name" % name
+        found[label(card["label"])] = card["lessons"]
+    return found, None
+
+
+def holds(tree):
+    """What this tree holds of a product besides its card, in words; or None. And what was read."""
+    made, why = cards(tree)
+    if why:
+        return why, 0
+    numbers = {number: name for name, mine in made.items() for number in mine}
+    read_files = 0
+    for path in files(tree):
+        read_files += 1
+        top = path.split(os.sep)[0]
+        if top in ("own", "surface", "product"):
+            return "%s is in a tree with no product: %s/ is where a build is" % (path, top), read_files
+        text = read(os.path.join(tree, path))
+        if path in ("CLAUDE.md", "LESSONS.md"):
+            for line in text.splitlines():
+                found = LINE.match(line)
+                if found and found.group(1) in numbers:
+                    return "%s lists %s, a lesson of the product '%s'" % (path, found.group(1), numbers[found.group(1)]), read_files
+                if found and all(label(word) in made for word in found.group(2).split(",")):
+                    return "%s lists %s under [%s]: every label is a product's name" % (path, found.group(1), found.group(2)), read_files
+        if top == "lessons" and "L" + os.path.basename(path)[:4] in numbers:
+            return "%s is the file of a lesson of the product '%s'" % (path, numbers["L" + os.path.basename(path)[:4]]), read_files
+        if top == "cases":
+            named = [found for found in (NAMES.findall(line) for line in text.splitlines()[:6]) if found]
+            if named and named[0][0] in numbers:
+                return "%s is a case of %s, a lesson of the product '%s'" % (path, named[0][0], numbers[named[0][0]]), read_files
+        if path.endswith(".json") and top != "products":
+            try:
+                one = json.loads(text)
+            except ValueError:
+                one = None
+            if isinstance(one, dict) and label(str(one.get("label", ""))) in made:
+                return "%s is labelled '%s': a product's surface" % (path, one["label"]), read_files
+    return None, read_files
+
+
+def check(tree):
+    """Whether `./check` takes the record of this tree, with no case run."""
+    return subprocess.run([os.path.join(tree, "check"), "--cases", tree], capture_output=True, text=True, timeout=120).returncode == 0
+
+
+def fail(what):
+    print(what)
+    shutil.rmtree(work, ignore_errors=True)
+    sys.exit(1)
+
+
+def plant(name):
+    tree = os.path.join(work, name)
+    shutil.copytree(".", tree, ignore=shutil.ignore_patterns(".git", "__pycache__", "node_modules", "*.db*", "product", "own"))
+    return tree
+
+
+work = tempfile.mkdtemp()
+base = plant("base")
+made, why = cards(base)
+if why:
+    fail(why)
+if len(made) < 2 or not all(made.values()):
+    fail("%d products have a card under products/, with %d lessons of their own: nothing of another product to look "
+         "for, so nothing was measured" % (len(made), sum(len(mine) for mine in made.values())))
+why, read_files = holds(base)
+if why:
+    fail("the tree a new product's session starts in: " + why)
+if not check(base):
+    fail("`./check` refuses the record of the tree a new product's session starts in")
+
+name = sorted(made)[0]
+number = made[name][0]
+rule = "A rule of that business, as its own lesson had it."
+LESSON = "# %s\n\n## Reason\nBecause.\n\n## Source\nThe person.\n\n## State\nlocal\n- %s: the person's answer\n" % (number, name)
+
+
+def to_card(tree, change):
+    folder = os.path.join(tree, "products")
+    path = [os.path.join(folder, file) for file in sorted(os.listdir(folder))
+            if label(json.loads(read(os.path.join(folder, file)))["label"]) == name][0]
+    card = json.loads(read(path))
+    change(card)
+    write(tree, os.path.relpath(path, tree), json.dumps(card))
+
+
+def line(labels, numbered=number):
+    return lambda t: write(t, "LESSONS.md", read(os.path.join(t, "LESSONS.md")) + "- **%s** [%s] %s\n" % (numbered, labels, rule))
+
+
+WRONG = {
+    "the line of a product's own lesson, with its file": lambda t: line(name)(t) or write(t, "lessons/%s-x.md" % number[1:], LESSON),
+    "the same line under a label of practice": lambda t: line("web pages")(t) or write(t, "lessons/%s-x.md" % number[1:], LESSON),
+    "a line under a product's name with a number no card has": lambda t: line(name, "L0190")(t) or write(t, "lessons/0190-x.md", LESSON),
+    "the file of a product's own lesson, with no line": lambda t: write(t, "lessons/%s-x.md" % number[1:], LESSON),
+    "a case of a product's own lesson": lambda t: write(t, "cases/%s-x" % number[1:], "#!/bin/sh\n# Case of lesson %s\necho 1\n" % number),
+    "a product's surface": lambda t: write(t, "surface/x.json", json.dumps({"label": name, "main": "product/x.py"})),
+    "a product's surface under another folder": lambda t: write(t, "runs/x.json", json.dumps({"label": name, "main": "product/x.py"})),
+    "the folder of a product's own, left with no product": lambda t: write(t, "own/LESSONS.md", "- **%s** [%s] %s\n" % (number, name, rule)),
+    "a card that holds a rule beside the numbers": lambda t: to_card(t, lambda card: card.update(rule=rule)),
+    "a card whose lesson is its number and its sentence": lambda t: to_card(t, lambda card: card["lessons"].append(number + " " + rule)),
+    "a card that says how a question was answered": lambda t: to_card(t, lambda card: card["answered"].append(rule)),
+}
+only_here = []
+try:
+    for count, (what, spoil) in enumerate(WRONG.items()):
+        tree = plant("wrong-%d" % count)
+        spoil(tree)
+        if not holds(tree)[0]:
+            fail("wrong variant ACCEPTED by this case's reading: " + what)
+        if check(tree):
+            only_here.append(what)
+finally:
+    shutil.rmtree(work, ignore_errors=True)
+if only_here:
+    print("wrong variant ACCEPTED by ./check: " + "; ".join(only_here))
+    sys.exit(1)
+print("the tree a new product's session starts in: %d files read, %d products known by their cards and %d lessons of "
+      "their own by number; no line, lesson file, case or surface of any of them is in it, and no card holds more than "
+      "names and numbers; %d of %d bases that still carry something of a product refused, by this reading and by ./check"
+      % (read_files, len(made), sum(len(mine) for mine in made.values()), len(WRONG), len(WRONG)))

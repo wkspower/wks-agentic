@@ -1,0 +1,25 @@
+{
+ "label": "school canteen",
+ "branch": "run/012-canteen-pos",
+ "lessons": [
+  "L1201",
+  "L1202",
+  "L1203",
+  "L1204",
+  "L1205",
+  "L1206",
+  "L1207",
+  "L1208"
+ ],
+ "answered": [
+  "the server sets every date",
+  "who uses it"
+ ],
+ "carried": [
+  "L1501",
+  "L1502",
+  "L1503",
+  "L1504",
+  "L1505"
+ ]
+}
