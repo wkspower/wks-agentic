@@ -8,7 +8,7 @@ source, and nothing here does either (L0019).
 
 A case that belongs to one product names its pages itself and asks for that
 product by its label. A case under a general label names none: what it needs
-to know about the product in front of it is in surface/NAME.json, one file
+to know about the product in front of it is in own/surface.json, the one file
 per product, read by product() (L0024, L0034).
 
 A wrong variant (L0002, L0019) is the same shop with one fault in front of
@@ -35,6 +35,9 @@ import urllib.parse
 MAIN = os.environ.get("SHOP")
 
 
+SURFACE = os.path.join("own", "surface.json")  # what the cases may know about the product built in this tree
+
+
 def label(text):
     return " ".join(text.split("#")[0].split()).lower()
 
@@ -43,14 +46,14 @@ def product(name=None):
     """The surface of one product, and from here on the product the cases start.
 
     Which one: the name given, or SURFACE, or the one label in product/LABELS
-    that has a file in surface/. No product to find is a failure, not a skip."""
+    that is the label of own/surface.json, the surface of the product built in
+    this tree (L1701). No product to find is a failure, not a skip."""
     global MAIN
     found = {}
-    for file in sorted(os.listdir("surface")) if os.path.isdir("surface") else []:
-        if file.endswith(".json"):
-            with open(os.path.join("surface", file), encoding="utf-8") as handle:
-                one = json.load(handle)
-            found[label(one["label"])] = one
+    if os.path.isfile(SURFACE):
+        with open(SURFACE, encoding="utf-8") as handle:
+            one = json.load(handle)
+        found[label(one["label"])] = one
     name = name or os.environ.get("SURFACE")
     if name is None:
         try:
@@ -60,12 +63,13 @@ def product(name=None):
             declared = []
         named = [word for word in declared if word in found]
         if len(named) != 1:
-            print("product/LABELS declares %d labels that have a surface in surface/ (%s): "
+            print("product/LABELS declares %d labels that have a surface in own/surface.json (%s): "
                   "there is no one product to put this case to" % (len(named), ", ".join(sorted(found)) or "none there"))
             sys.exit(1)
         name = named[0]
     if label(name) not in found:
-        print("no surface/*.json is labelled '%s'" % name)
+        print("own/surface.json is not labelled '%s': a product's surface is beside its build, and this tree's is %s"
+              % (name, ", ".join(sorted(found)) or "not there"))
         sys.exit(1)
     main = found[label(name)]["main"]
     if not os.path.exists(main) and os.path.exists(main + "c"):

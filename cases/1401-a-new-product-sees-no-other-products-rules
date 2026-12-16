@@ -3,9 +3,14 @@
 Origin: run 014, 2026-11-26. A session that started a new product was given every
 product's rules: 34 of the 43 lessons that were not `always`, in 8,861 of 10,000 characters.
 Runs the SessionStart hook's command as a session start does, in copies of this tree
-with no product, and works out without the check's code which lessons are one
-product's own: every label is the `label` of a file in surface/. Then gives the tree a
+with no product, and works out without the check's code what it must print: every lesson
+of practice, and each product by its name and its count. Then gives the tree a
 fifth product with nine lessons and measures what that adds.
+Since run 017 (L1701, L1702) the products' own lessons are not in such a tree at all: a
+product is known there by its card under products/, which holds its name and the numbers
+of its lessons, and a lesson line that is a product's own is told by such a number or by
+labels that are all products' names. The case of L1701 reads the tree; this one reads
+what the hook prints.
 Every tree is a copy of this one with a small change (L0002). Run from the repository root."""
 import glob
 import json
@@ -26,22 +31,15 @@ def label(text):
 
 
 def kinds(tree):
-    """The products, by their surfaces; the lines that are one product's own; the lines of practice."""
-    products = {}
-    for path in sorted(glob.glob(os.path.join(tree, "surface", "*.json"))):
+    """The products, by their cards, each with its count; the numbers of their own lessons; the lines of practice."""
+    products, own, practice = {}, set(), []
+    for path in sorted(glob.glob(os.path.join(tree, "products", "*.json"))):
         with open(path, encoding="utf-8") as handle:
-            products[label(json.load(handle)["label"])] = 0
-    own, practice = [], []
+            card = json.load(handle)
+        products[label(card["label"])] = len(card["lessons"])
+        own.update(card["lessons"])
     for line in open(os.path.join(tree, "LESSONS.md"), encoding="utf-8").read().splitlines():
-        found = LINE.match(line)
-        if not found:
-            continue
-        labels = [label(word) for word in found.group(2).split(",")]
-        if all(word in products for word in labels):
-            own.append(line)
-            for word in labels:
-                products[word] += 1
-        else:
+        if LINE.match(line):
             practice.append(line)
     return products, own, practice
 
@@ -59,7 +57,8 @@ def refusal(tree, command=HOOK):
     said = out.splitlines()
     if not out:
         return "the hook printed nothing", 0
-    shown = [line for line in own if line in said]
+    shown = [line for line in said for found in [LINE.match(line.strip())] if found and (
+        found.group(1) in own or all(label(word) in products for word in found.group(2).split(",")))]
     if shown:
         return "%d lessons that are one product's own are shown, the first %s" % (len(shown), shown[0][:40]), len(out)
     missing = [line for line in practice if line not in said]
@@ -80,24 +79,28 @@ def fail(what):
 
 def copy(work, name):
     tree = os.path.join(work, name)
-    shutil.copytree(".", tree, ignore=shutil.ignore_patterns(".git", "__pycache__", "node_modules", "*.db*", "product"))
+    shutil.copytree(".", tree, ignore=shutil.ignore_patterns(".git", "__pycache__", "node_modules", "*.db*", "product", "own"))
     return tree
 
 
 def fifth(tree):
-    """A fifth product: its surface, and nine lessons of its own with their files."""
-    with open(os.path.join(tree, "surface", "fifth.json"), "w", encoding="utf-8") as handle:
-        json.dump({"label": "fifth product", "main": "product/fifth.py"}, handle)
-    with open(os.path.join(tree, "LESSONS.md"), "a", encoding="utf-8") as handle:
-        for place in range(90, 99):
-            handle.write("- **L14%02d** [fifth product] The fifth product's rule %d, a sentence of ordinary length "
-                         "that says what its business decided about one of its records and why.\n" % (place, place))
+    """One more product, built elsewhere: what a tree has of it is its card, with the numbers of nine lessons of its own."""
+    with open(os.path.join(tree, "products", "one-more.json"), "w", encoding="utf-8") as handle:
+        json.dump({"label": "one more product", "branch": "run/014-one-more", "lessons": ["L14%02d" % place for place in range(90, 99)],
+                   "answered": [], "carried": []}, handle)
+
+
+def left(tree, name, number):
+    """What run 014 left and run 017 took away: a product's own lessons in a tree where that product is not built."""
+    os.makedirs(os.path.join(tree, "own"))
+    with open(os.path.join(tree, "own", "LESSONS.md"), "w", encoding="utf-8") as handle:
+        handle.write("- **%s** [%s] A rule of that business.\n- **L0190** [%s] Another, with a number no card has.\n" % (number, name, name))
 
 
 work = tempfile.mkdtemp()
 try:
     products, own, practice = kinds(".")
-    if len(products) < 2 or not own or not practice:
+    if len(products) < 2 or not own or not practice or not all(products.values()):
         fail("%d products, %d lessons of their own and %d of practice: nothing to tell apart, so nothing was measured"
              % (len(products), len(own), len(practice)))
     base = copy(work, "base")
@@ -112,16 +115,20 @@ try:
     if after - before > 80:
         fail("a fifth product with nine lessons adds %d characters to the text at the start: more than its one line"
              % (after - before))
+    behind = copy(work, "left")
+    left(behind, sorted(products)[0], sorted(own)[0])
     WRONG = {
-        "a hook that prints every lesson line as well": HOOK + '; cat "${CLAUDE_PROJECT_DIR}"/LESSONS.md',
-        "a hook that prints what one product's label brings": '"${CLAUDE_PROJECT_DIR}"/check --lessons \'%s\'' % sorted(products)[0],
-        "a hook that prints only the first lines of the text": HOOK + " | head -3",
+        "a hook that prints the lessons a product left behind in the tree": (behind, HOOK + '; cat "${CLAUDE_PROJECT_DIR}"/own/LESSONS.md'),
+        "a hook that prints only the lessons a product left behind": (behind, 'grep L0190 "${CLAUDE_PROJECT_DIR}"/own/LESSONS.md'),
+        "a hook that prints what one label of practice brings": (base, '"${CLAUDE_PROJECT_DIR}"/check --lessons \'web pages\''),
+        "a hook that prints only the first lines of the text": (base, HOOK + " | head -3"),
+        "a hook that leaves the products out": (base, HOOK + " | grep -v \"^  '%s'\"" % sorted(products)[0]),
     }
-    for name, command in WRONG.items():
-        if not refusal(base, command)[0]:
+    for name, (tree, command) in WRONG.items():
+        if not refusal(tree, command)[0]:
             fail("wrong variant ACCEPTED: %s" % name)
 finally:
     shutil.rmtree(work, ignore_errors=True)
-print("with no product the hook prints %d lessons of practice, none of the %d that are one product's own, and %d "
-      "products each with its count, in %d characters; a fifth product with nine lessons adds %d; %d of %d wrong "
-      "variants refused" % (len(practice), len(own), len(products), before, after - before, len(WRONG), len(WRONG)))
+print("with no product the hook prints %d lessons of practice, no line of the %d lessons that are one product's own, "
+      "and %d products each with its count, in %d characters; one more product with nine lessons adds %d; %d of %d "
+      "wrong variants refused" % (len(practice), len(own), len(products), before, after - before, len(WRONG), len(WRONG)))

@@ -1,0 +1,24 @@
+{
+ "label": "school library",
+ "branch": "run/010-library-rebuild",
+ "lessons": [
+  "L0027",
+  "L0028",
+  "L0029",
+  "L0030",
+  "L0031",
+  "L0032",
+  "L0033",
+  "L0036"
+ ],
+ "answered": [
+  "the server sets every date",
+  "who uses it"
+ ],
+ "carried": [
+  "L1501",
+  "L1502",
+  "L1503",
+  "L1504"
+ ]
+}

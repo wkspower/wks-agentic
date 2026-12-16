@@ -73,7 +73,7 @@ def learn(repo, number, labels, slug):
 
 
 def branch(repo, name, lessons, spoil=None, history=True):
-    """A run on its own branch from the base: its lessons, a surface, a record, the handoff, a product.
+    """A run on its own branch from the base: its lessons, a record, the handoff, a product with what is its own, its card.
 
     With no history, the branch begins at a first commit of its own that holds the base's tree, as runs 004 and 010 did."""
     if history:
@@ -85,12 +85,17 @@ def branch(repo, name, lessons, spoil=None, history=True):
         commit(repo, "the base, with no history")
     run_number, slug = name[4:7], name[8:]
     lines = [learn(repo, number, labels, slug) for number, labels in lessons]
-    write(repo, "surface/%s.json" % slug, '{"label": "%s"}\n' % slug)
+    # Since run 017 (L1701, L1702): what is the product's own is in own/ beside it, and the run writes its card.
+    write(repo, "own/surface.json", '{"label": "%s", "main": "product/%s.py"}\n' % (slug, slug))
+    write(repo, "own/LESSONS.md", "- **L%s90** [%s] The %s has a rule of its own. · prose: planted\n" % (run_number[1:], slug, slug))
+    write(repo, "own/lessons/%s90-own.md" % run_number[1:], LESSON % (run_number[1:] + "90", slug, run_number[1:]))
     write(repo, "runs/%s-%s.md" % (run_number, slug), "# Run %s: the %s\n" % (run_number, slug) + MEASURES)
     top, rest = read(repo, "HANDOFF.md").split("\n", 1)
     write(repo, "HANDOFF.md", "%s\n\n**Run %s built the %s.**\n%s- %s: the %s.\n" % (top, run_number, slug, rest, run_number, slug))
-    write(repo, "product/LABELS", "web pages\n")
+    write(repo, "product/LABELS", "web pages\n%s\n" % slug)
     write(repo, "product/%s.py" % slug, "print('the %s')\n" % slug)
+    if run(repo, "./check", "--card").returncode != 0:
+        fail("the plant itself went wrong: ./check --card wrote no card for the %s" % slug)
     if spoil:
         spoil(repo)
     commit(repo, "run " + run_number)
@@ -136,7 +141,7 @@ def bring(repo, other, expect=True, *more):
 def held(repo, side, lines):
     """Everything a branch added outside product/ is in the tree, byte for byte, and each of its lines once."""
     for name in git(repo, "diff", "--name-only", "--diff-filter=A", "base~0", side).split():
-        if name.startswith("product/"):
+        if name.startswith(("product/", "own/")):
             continue
         there = os.path.join(repo, name)
         if not os.path.exists(there) or read(repo, name) != git(repo, "show", "%s:%s" % (side, name)) + "\n":
@@ -187,9 +192,16 @@ def both_orders(work):
                 fail("the handoff holds '%s' %d times after both branches were brought" % (text, handoff.count(text)))
         if os.path.exists(os.path.join(repo, "product")):
             fail("a product arrived on the base")
+        # Since run 017 (L1701, L1702): a product's own lessons stay with it, and the base has its card.
+        arrived = [name for name in git(repo, "ls-files").split() if name.startswith("own/") or "90-own" in name]
+        if arrived or "L1290" in read(repo, "LESSONS.md") + read(repo, "CLAUDE.md") or "L1390" in read(repo, "LESSONS.md"):
+            fail("a product's own lesson arrived on the base: %s" % (arrived or "its line"))
+        for slug, number in (("shop", "L1290"), ("library", "L1390")):
+            if '"%s"' % number not in read(repo, "products/%s.json" % slug):
+                fail("the base has no card of the %s that holds the number of its own lesson, %s" % (slug, number))
         checked(repo, 6)
         tried = run(repo, "./bring", "--try", A)
-        if tried.returncode != 0 or "product: web pages" not in tried.stdout or state(repo)[1] or len(git(repo, "worktree", "list").splitlines()) != 1:
+        if tried.returncode != 0 or "lessons 7 ·" not in tried.stdout or "product: web pages, shop" not in tried.stdout or state(repo)[1] or len(git(repo, "worktree", "list").splitlines()) != 1:
             fail("./bring --try %s does not run the base's check with that branch's product and leave nothing: %s"
                  % (A, (tried.stdout + tried.stderr).strip()[-300:]))
         if not results and ("L1202 and L1301" not in said.stdout or "L1201 and L1302" not in said.stdout):
@@ -253,7 +265,7 @@ def copied_over(work):
     for name in git(repo, "ls-files").split():
         os.remove(os.path.join(repo, name))
     for name in git(repo, "ls-tree", "-r", "--name-only", B).split():
-        if not name.startswith("product/"):
+        if not name.startswith(("product/", "own/")):
             write(repo, name, git(repo, "show", "%s:%s" % (B, name)) + "\n", name.startswith("cases/") or name in ("check", "bring"))
     lost = run(repo, "./bring", "--verify", "HEAD", B)
     if lost.returncode == 0:

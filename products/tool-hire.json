@@ -1,0 +1,19 @@
+{
+ "label": "tool hire",
+ "branch": "run/016-tool-hire",
+ "lessons": [
+  "L1601",
+  "L1602",
+  "L1603",
+  "L1604",
+  "L1605",
+  "L1606",
+  "L1607",
+  "L1608"
+ ],
+ "answered": [
+  "the server sets every date",
+  "who uses it"
+ ],
+ "carried": []
+}

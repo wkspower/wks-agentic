@@ -6,7 +6,7 @@
 // have written it, and returns true when it did. Nothing here reads the product's source.
 // A missing browser fails the case; it never skips (L0001, L0012).
 // The browser cases are all under general labels, so they name no page of any product: what
-// they need to know about the one in front of them is in surface/NAME.json (L0024).
+// they need to know about the one in front of them is in own/surface.json (L0024, L1701).
 const { spawn } = require('child_process');
 const fs = require('fs');
 const net = require('net');
@@ -16,24 +16,22 @@ const path = require('path');
 const label = (text) => text.split('#')[0].split(/\s+/).filter(Boolean).join(' ').toLowerCase();
 
 // The surface of the product in front of the cases: the one SURFACE names, or the one label in
-// product/LABELS that has a file in surface/. No product to find is a failure, not a skip.
+// product/LABELS that is the label of own/surface.json. No product to find is a failure, not a skip.
 function product() {
   const found = {};
-  for (const file of fs.existsSync('surface') ? fs.readdirSync('surface').sort() : []) {
-    if (file.endsWith('.json')) { const one = JSON.parse(fs.readFileSync(path.join('surface', file), 'utf8')); found[label(one.label)] = one; }
-  }
+  if (fs.existsSync(path.join('own', 'surface.json'))) { const one = JSON.parse(fs.readFileSync(path.join('own', 'surface.json'), 'utf8')); found[label(one.label)] = one; }
   let name = process.env.SURFACE;
   if (name === undefined) {
     const declared = fs.existsSync(path.join('product', 'LABELS')) ? fs.readFileSync(path.join('product', 'LABELS'), 'utf8').split('\n').map(label) : [];
     const named = declared.filter((word) => word in found);
     if (named.length !== 1) {
-      console.log('product/LABELS declares ' + named.length + ' labels that have a surface in surface/ (' + (Object.keys(found).join(', ') || 'none there')
+      console.log('product/LABELS declares ' + named.length + ' labels that have a surface in own/surface.json (' + (Object.keys(found).join(', ') || 'none there')
         + '): there is no one product to put this case to');
       process.exit(1);
     }
     [name] = named;
   }
-  if (!(label(name) in found)) { console.log("no surface/*.json is labelled '" + name + "'"); process.exit(1); }
+  if (!(label(name) in found)) { console.log("own/surface.json is not labelled '" + name + "'"); process.exit(1); }
   return found[label(name)];
 }
 const surface = product();

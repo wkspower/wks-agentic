@@ -8,6 +8,8 @@ trees (this checkout, OTHER, and the commit where they parted) and works by
 what each file is:
 
   product/                  never brought: a product stays on its branch
+  own/                      never brought: a product's own lessons, their cases and its surface stay beside
+                            its build, and the base holds none of them (L1701)
   lesson lines              by number, from CLAUDE.md and LESSONS.md; written in order of number
   HANDOFF.md                every line either side added is kept
   every other file          whole: a file only one side changed is taken as that side has it
@@ -24,9 +26,12 @@ the end of either of the first two commands says where they parted.
 
 Usage: ./bring OTHER                 bring OTHER into this checkout, run ./check, leave the commit to you
        ./bring --verify OURS THEIRS  is this tree what the rules give for those two? Changes nothing
-       ./bring --try BRANCH          run this commit's check with the product of BRANCH in a scratch copy, keep nothing
+       ./bring --try BRANCH          run this commit's check with the product of BRANCH and its own/ in a scratch copy, keep nothing
+       ./bring --own OLD BRANCH      give BRANCH, in a commit on top of it, the own/ of its product as the commit OLD held
+                                     it in the layout before run 017; pushes nothing
        ./bring --begin SLUG ...      make run/NNN-SLUG branches here, with the next run numbers nobody has
 """
+import json
 import os
 import re
 import shutil
@@ -40,6 +45,7 @@ LINED = ("CLAUDE.md", "LESSONS.md")  # the first holds the lines that are `alway
 KEPT = ("HANDOFF.md",)  # both sides write here about themselves: every added line is kept
 LAST_PLAIN = 42  # the plain sequence of lesson numbers ended at L0042
 RUN = re.compile(r"run/(\d{3})-")
+APART = ("product/", "own/")  # a product and what is its own: on its branch and in no other tree (L1701)
 
 
 class Stop(Exception):
@@ -57,13 +63,13 @@ def git(*args, cwd=None, ok=(0,), data=None, raw=False):
 
 
 def tree(ref):
-    """What a commit holds outside product/: path -> (mode, blob)."""
+    """What a commit holds outside product/ and own/: path -> (mode, blob)."""
     found = {}
     for entry in git("ls-tree", "-r", "-z", ref, raw=True).decode().split("\0"):
         if entry:
             meta, path = entry.split("\t", 1)
             mode, kind, blob = meta.split()
-            if kind == "blob" and not path.startswith("product/"):
+            if kind == "blob" and not path.startswith(APART):
                 found[path] = (mode, blob)
     return found
 
@@ -258,7 +264,7 @@ class Plan:
                     self.files[path] = ("blob", entry)
                 else:
                     self.files.pop(path, None)
-                if o != t and t != f and not lesson and not re.match(r"(runs|surface|lessons|cases)/", path):
+                if o != t and t != f and not lesson and not re.match(r"(runs|products|lessons|cases)/", path):
                     self.reach.append(path)
                 elif o != t and t != f and f and path.startswith("cases/"):
                     self.reach.append(path)
@@ -457,11 +463,16 @@ def attempt(branch):
     try:
         tried = git("rev-parse", "--short", "HEAD", cwd=root)  # named now: the checkout may move while the check runs
         git("worktree", "add", "--detach", copy, tried, cwd=root)
-        shutil.rmtree(os.path.join(copy, "product"), ignore_errors=True)
+        for folder in ("product", "own"):
+            shutil.rmtree(os.path.join(copy, folder), ignore_errors=True)
         git("checkout", branch, "--", "product", cwd=copy)
+        if git("ls-tree", branch, "own", cwd=root):
+            git("checkout", branch, "--", "own", cwd=copy)
+        else:
+            print("note: %s holds no own/. Its product's own lessons, cases and surface are not where it is built (L1701)" % branch)
         done = subprocess.run(["./check"], cwd=copy, capture_output=True, text=True)
         said = [line for line in done.stdout.strip().splitlines() if line.startswith(("FAIL", "lessons "))]
-        print("This tree as of %s with the product of %s, in a scratch copy:" % (tried, branch))
+        print("This tree as of %s with the product of %s and its own/, in a scratch copy:" % (tried, branch))
         print("\n".join("  " + line for line in said) or "  the check said nothing: " + done.stderr.strip()[-200:])
         print("Nothing was kept, and %s is as it was. %s" % (branch, "Its product meets what is here." if done.returncode == 0
               else "Its product does NOT meet what is here; what to do about that is a decision, not part of bringing."))
@@ -469,6 +480,73 @@ def attempt(branch):
     finally:
         subprocess.run(["git", "worktree", "remove", "--force", copy], cwd=root, capture_output=True)
         shutil.rmtree(work, ignore_errors=True)
+
+
+def own_of(old, name):
+    """What the commit OLD, in the layout before run 017, held that was the own of the product NAME: own path -> (mode, bytes).
+
+    There a product's own lessons were lines of LESSONS.md under its name alone, with their files in lessons/ and their
+    cases in cases/, and its surface was the file in surface/ with its label. Nothing is changed but where each is,
+    and the word `lessons/` where a case or the surface names the file of one of these lessons."""
+    held = {}
+    for entry in git("ls-tree", "-r", "-z", old, raw=True).decode().split("\0"):
+        if entry:
+            meta, path = entry.split("\t", 1)
+            held[path] = (meta.split()[0], meta.split()[2])
+    data = lambda path: git("cat-file", "blob", held[path][1], raw=True)
+    word = lambda text: " ".join(text.split()).lower()
+    surface = [path for path in held if path.startswith("surface/") and word(json.loads(data(path))["label"]) == word(name)]
+    lines = [line for line in data("LESSONS.md").decode("utf-8").splitlines()
+             if LINE.match(line) and labels(line) == {word(name)}]
+    if len(surface) != 1 or not lines:
+        raise Stop("%s holds %d surfaces labelled '%s' and %d lessons under that name alone" % (old, len(surface), name, len(lines)))
+    numbers = [LINE.match(line).group(1) for line in lines]
+    moved = lambda raw: re.sub(rb"\blessons/(?=(%s)-)" % "|".join(number[1:] for number in numbers).encode(), b"own/lessons/", raw)
+    found = {"own/surface.json": (held[surface[0]][0], moved(data(surface[0]))),
+             "own/LESSONS.md": ("100644", ("# The lessons that are this product's own: %s\n\nIts specification, kept beside its build "
+                                           "and in no other tree (L1701). One line per lesson, in the form `CLAUDE.md` describes.\n\n"
+                                           "%s\n" % (word(name), "\n".join(lines))).encode("utf-8"))}
+    for path in sorted(held):
+        if lesson_of(path, held[path]) in numbers and path.startswith(("lessons/", "cases/")):
+            found["own/" + path] = (held[path][0], moved(data(path)))
+    return found
+
+
+def give_own(old, branch):
+    """A commit on top of BRANCH that adds own/ and changes nothing else; the local branch of that name is put there."""
+    root = git("rev-parse", "--show-toplevel")
+    tip = git("rev-parse", "--verify", branch + "^{commit}", cwd=root)
+    local = re.sub(r"^(refs/remotes/)?origin/", "", branch)
+    declared = [" ".join(line.split("#")[0].split()).lower() for line in git("show", tip + ":product/LABELS", cwd=root).splitlines()]
+    named = []
+    for path in git("ls-tree", "--name-only", old, "surface/", cwd=root).split():
+        one = " ".join(json.loads(git("show", "%s:%s" % (old, path), cwd=root))["label"].split()).lower()
+        named += [one] if one in declared else []
+    if len(named) != 1:
+        raise Stop("%s declares %d labels that have a surface in %s: there is no one product to give its own to" % (branch, len(named), old))
+    if git("ls-tree", tip, "own", cwd=root):
+        raise Stop("%s already holds own/: nothing was changed" % branch)
+    found = own_of(old, named[0])
+    index = tempfile.mktemp()
+    env = dict(os.environ, GIT_INDEX_FILE=index)
+    try:
+        run = lambda *args, data=None: subprocess.run(["git"] + list(args), cwd=root, env=env, input=data, capture_output=True, check=True).stdout.decode().strip()
+        run("read-tree", tip)
+        for path, (mode, raw) in found.items():
+            run("update-index", "--add", "--cacheinfo", "%s,%s,%s" % (mode, run("hash-object", "-w", "--stdin", data=raw), path))
+        commit = run("commit-tree", run("write-tree"), "-p", tip, "-m",
+                     "The own of '%s' is beside its build, in own/ (L1701)\n\nBy ./bring --own, from %s: its surface, the %d lines of "
+                     "its own lessons, their files and their cases, %d files. Nothing else of this branch is changed.\n"
+                     % (named[0], git("rev-parse", "--short", old, cwd=root), len([path for path in found if path.startswith("own/lessons/")]), len(found)))
+    finally:
+        if os.path.exists(index):
+            os.remove(index)
+    git("update-ref", "refs/heads/" + local, commit, cwd=root)
+    print("%s: own/ of '%s' as %s held it, %d files (%d lessons, %d cases, its lines, its surface), in %s on top of %s. "
+          "The local branch %s is there; nothing was pushed."
+          % (local, named[0], git("rev-parse", "--short", old, cwd=root), len(found), len([p for p in found if p.startswith("own/lessons/")]),
+             len([p for p in found if p.startswith("own/cases/")]), commit[:7], tip[:7], local))
+    return 0
 
 
 def begin(slugs):
@@ -502,6 +580,8 @@ if __name__ == "__main__":
             sys.exit(verify(args[1], args[2], named))
         if len(args) == 2 and args[0] == "--try":
             sys.exit(attempt(args[1]))
+        if len(args) == 3 and args[0] == "--own":
+            sys.exit(give_own(args[1], args[2]))
         if len(args) >= 2 and args[0] == "--begin":
             sys.exit(begin(args[1:]))
         if len(args) == 1 and not args[0].startswith("-"):

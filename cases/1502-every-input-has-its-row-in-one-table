@@ -28,9 +28,9 @@ NOT_TYPED = ("hidden", "radio", "checkbox", "submit", "button", "reset", "image"
 
 def table_rows():
     """The first cells of the one table of bounds in the product's own lesson, or why there is none."""
-    found = glob.glob("lessons/%s-*.md" % PART["lesson"][1:])
+    found = glob.glob("own/lessons/%s-*.md" % PART["lesson"][1:])  # since run 017 a product's own lesson is beside it (L1701)
     if len(found) != 1:
-        return None, "%s has %d files in lessons/" % (PART["lesson"], len(found))
+        return None, "%s has %d files in own/lessons/" % (PART["lesson"], len(found))
     with open(found[0], encoding="utf-8") as handle:
         lines = [line.strip() for line in handle]
     heads = [spot for spot, line in enumerate(lines) if re.match(r"\|\s*Input\s*\|\s*Bound\s*\|$", line)]

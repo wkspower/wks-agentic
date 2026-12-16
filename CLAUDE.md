@@ -15,18 +15,19 @@ the lessons and the cases are what lasts.
 | Path | Holds |
 |---|---|
 | `CLAUDE.md` | This file. Read at the start of every session. One line for each lesson that is `always` in force. |
-| `LESSONS.md` | One line for every other lesson, with its labels: practice under a general label, and each product's own, which are its specification (L1401). Not read whole: the ones in force are given to a session at its start. |
+| `LESSONS.md` | One line for every other lesson of practice, with its labels. The ones in force are given to a session at its start. |
+| `own/` | Only where a product is built: what is that product's own, its specification (L1401, L1701). `own/LESSONS.md` its lines, `own/lessons/` their files, `own/cases/` their cases, `own/surface.json` what a case under a general label may know about it. Never brought to the base. |
+| `products/` | One card per product there is: its name, its branch, the numbers of its own lessons, the questions it answered. Written by `./check --card`, never by hand (L1702). |
 | `.claude/settings.json` | The hook that gives a session the lessons in force at its start, by running `./check --start`. |
-| `lessons/` | One file per lesson, `lessons/NNNN-*.md` for LNNNN: the reason, the source, its state and the events behind it (L1402), what would be a regression. |
+| `lessons/` | One file per lesson of practice, `lessons/NNNN-*.md` for LNNNN: the reason, the source, its state and the events behind it (L1402), what would be a regression. |
 | `precedent/` | One file per question that products of two or more answered: the question and how it was answered. Evidence for the person, never in force (L1403). One ruled yes has left for a lesson of practice; one ruled no says so (L1506). |
 | `rulings/` | The person's rulings, each file written by the session that heard them: what they saw, their words. No other session writes here (L0037). |
-| `cases/` | The cases. Each says in its first lines which lesson it is a case of; most are `cases/NNNN-*`. |
+| `cases/` | The cases of those lessons. Each says in its first lines which lesson it is a case of; most are `cases/NNNN-*`. |
 | `caselib.py`, `caselib.js` | What the cases share: start the product, put a fault in front of it. |
-| `surface/` | One file per product: what a case under a general label may know about it. |
 | `check` | Proves the lessons, their files and their cases stay linked, and runs the cases in force. |
 | `bring` | Takes into this branch what another branch learned, by rule; the only way a run's lessons reach the base (L1102). |
 | `HANDOFF.md` | State of the work and how to resume. Read it second. |
-| `product/` | Whatever a run builds. May be deleted and rebuilt at any time. |
+| `product/` | Whatever a run builds. May be deleted and rebuilt at any time; `own/` stays. |
 | `product/LABELS` | What the product is: the labels it chose, one per line. No product, no labels. |
 | `prompts/`, `runs/` | The prompts under test and what each run showed; each record states its measures under `## Measures` (L1404). |
 
@@ -42,7 +43,9 @@ the lessons and the cases are what lasts.
 - **When something is learned, it becomes a lesson before the work goes on.**
   Learned means: the person decides or corrects something, a defect is found,
   or an approach is tried and rejected. Write `lessons/NNNN-slug.md` and add
-  its line: below if it is `always`, in `LESSONS.md` if not. Its number is
+  its line: below if it is `always`, in `LESSONS.md` if not. A lesson that
+  is the product's own, every label its name, goes in `own/` with its file
+  and its case, and `./check --card` is run after it (L1701, L1702). Its number is
   the run's and its place in it (L1101): the text at your start says the
   next one, and so does `./check --next`. The run's record,
   `runs/NNN-slug.md`, is begun with its first lesson.
@@ -87,7 +90,7 @@ the lessons and the cases are what lasts.
 - **L0019** [always] A wrong variant is a fault put at the product's interface when the case runs; no case names, reads or edits the product's source.
 - **L0023** [always] A lesson says when it applies in plain labels, a product declares the labels it chose, and only `always` and those are in force.
 - **L0024** [always] A case is born in the product that needed it, and is made general only when a second product needs it. · prose: whether a second product needs a case is a judgement
-- **L0034** [always] What the cases know about a product is in its file under `surface/`, found through `product/LABELS`; nothing the cases share remembers a product of its own.
+- **L0034** [always] What the cases know about a product is in its surface, `own/surface.json` beside its build, found through `product/LABELS`; nothing the cases share remembers a product of its own.
 - **L0037** [always] A record of the person's approval says what they saw and how they said it. · prose: no program can tell what a person read
 - **L0038** [always] The check runs every case once, on a copy of the tree with the product's source taken away, and prints the seconds each took.
 - **L0039** [always] A lesson line holds only what its number does not give; this file lists the `always` lessons and `LESSONS.md` the others.
@@ -103,3 +106,4 @@ the lessons and the cases are what lasts.
 - **L1506** [always] A question the steward has ruled on says so where it is kept: ruled yes, it leaves `precedent/` and is given as its lesson of practice, named by the products' own lessons it carries; ruled no, its file says so, on how many products and where the person's words are, and it is still asked.
 - **L1507** [always] A card put to the steward is one claim in the words that would be written, shown as it is and not as a summary, with any part that fewer products met on a card of its own; it is answered `accept` or `keep asking`, any other word is asked again before anything is written, and a view shown beside it is given in those same two words. · prose: whether a sentence holds one claim is a judgement, and what a person was shown happens outside this tree
 - **L1701** [always] A product's own lessons, their cases and its surface are in `own/` beside its build and in no other tree: a tree with no product holds none of them, and `./bring` takes none.
+- **L1702** [always] What a tree keeps of each product is its card under `products/`: its name, its branch, the numbers of its own lessons, the questions asked before that it answered and the lessons of practice that carry its rules; `./check --card` writes it from `own/`, the check holds it to that wherever `own/` is, and a number on a card is never given again.
