@@ -309,5 +309,17 @@
    {"list": "/requests", "post": "/requests/2/cancel", "table": "requests", "id": 2, "field": "state", "after": "cancelled"}
   ],
   "asks": []
+ },
+ "recorded": {
+  "clock": ["--today", "{day}"],
+  "says": "today",
+  "posts": [
+   ["/places", {"kind": "apartment", "name": "12B", "floor": "3"}]
+  ],
+  "records": [
+   {"what": "a request", "page": "/places/1", "post": "/requests", "form": {"place_id": "1", "category": "plumbing", "priority": "normal", "description": "Kitchen tap drips", "reporter": "Ana Lima", "phone": "555 0101", "may_enter": "1"}, "rows": [{"table": "requests", "fields": ["reported"]}, {"table": "events", "fields": ["day"]}]},
+   {"what": "a request done", "page": "/requests", "post": "/requests/1/done", "rows": [{"table": "requests", "id": 1, "fields": ["closed"]}, {"table": "events", "fields": ["day"]}]}
+  ],
+  "pages": ["/", "/requests", "/requests/1", "/requests/1/edit", "/places", "/places/1", "/places/1/edit", "/workers"]
  }
 }
