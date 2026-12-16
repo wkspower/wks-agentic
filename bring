@@ -468,8 +468,15 @@ def attempt(branch):
         git("checkout", branch, "--", "product", cwd=copy)
         if git("ls-tree", branch, "own", cwd=root):
             git("checkout", branch, "--", "own", cwd=copy)
-        else:
-            print("note: %s holds no own/. Its product's own lessons, cases and surface are not where it is built (L1701)" % branch)
+        else:  # a branch from before run 017 that still keeps its product's own in the layout of its time
+            os.chdir(root)
+            for path, (mode, raw) in own_of(branch, built_on(branch, branch)).items():
+                os.makedirs(os.path.dirname(os.path.join(copy, path)), exist_ok=True)
+                with open(os.path.join(copy, path), "wb") as handle:
+                    handle.write(raw)
+                os.chmod(os.path.join(copy, path), 0o755 if mode == "100755" else 0o644)
+            print("note: %s holds no own/. What is its product's own was read from where that branch keeps it, in the layout "
+                  "before run 017, as `./bring --own %s %s` would write it" % (branch, branch, branch))
         done = subprocess.run(["./check"], cwd=copy, capture_output=True, text=True)
         said = [line for line in done.stdout.strip().splitlines() if line.startswith(("FAIL", "lessons "))]
         print("This tree as of %s with the product of %s and its own/, in a scratch copy:" % (tried, branch))
@@ -512,18 +519,25 @@ def own_of(old, name):
     return found
 
 
-def give_own(old, branch):
-    """A commit on top of BRANCH that adds own/ and changes nothing else; the local branch of that name is put there."""
+def built_on(old, branch):
+    """The product built on BRANCH: the one label its product/LABELS declares that has a surface in the commit OLD."""
     root = git("rev-parse", "--show-toplevel")
-    tip = git("rev-parse", "--verify", branch + "^{commit}", cwd=root)
-    local = re.sub(r"^(refs/remotes/)?origin/", "", branch)
-    declared = [" ".join(line.split("#")[0].split()).lower() for line in git("show", tip + ":product/LABELS", cwd=root).splitlines()]
+    declared = [" ".join(line.split("#")[0].split()).lower() for line in git("show", branch + ":product/LABELS", cwd=root).splitlines()]
     named = []
     for path in git("ls-tree", "--name-only", old, "surface/", cwd=root).split():
         one = " ".join(json.loads(git("show", "%s:%s" % (old, path), cwd=root))["label"].split()).lower()
         named += [one] if one in declared else []
     if len(named) != 1:
-        raise Stop("%s declares %d labels that have a surface in %s: there is no one product to give its own to" % (branch, len(named), old))
+        raise Stop("%s declares %d labels that have a surface in %s: there is no one product to find what is its own" % (branch, len(named), old))
+    return named[0]
+
+
+def give_own(old, branch):
+    """A commit on top of BRANCH that adds own/ and changes nothing else; the local branch of that name is put there."""
+    root = git("rev-parse", "--show-toplevel")
+    tip = git("rev-parse", "--verify", branch + "^{commit}", cwd=root)
+    local = re.sub(r"^(refs/remotes/)?origin/", "", branch)
+    named = [built_on(old, tip)]
     if git("ls-tree", tip, "own", cwd=root):
         raise Stop("%s already holds own/: nothing was changed" % branch)
     found = own_of(old, named[0])

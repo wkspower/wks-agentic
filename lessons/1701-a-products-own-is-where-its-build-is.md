@@ -35,14 +35,20 @@ product's name, or whose number a product's card holds (L1702); a line in
 lesson is.
 
 **The five products.** On 2026-12-16 `./bring --own 47addf2 BRANCH` gave
-each product's branch one commit that adds `own/` as the base held that
-product's own at 47addf2, the last commit before this run, and changes
-nothing else there. Where a case or the surface named the file of one of
-those lessons, `lessons/` became `own/lessons/`; no other byte differs.
-The run record says which commit is on which branch and what each said to
-`./check` and to `./bring --try`. Those branches keep, besides, the old
-tree they were built in, which holds the other products' rules as they
-stood when the branch parted. No new product starts there.
+the branches of four products one commit each that adds `own/` as the base
+held that product's own at 47addf2, the last commit before this run, and
+changes nothing else there. Where a case names the file of its lesson,
+`lessons/` became `own/lessons/`; no other byte differs. They needed it:
+runs 014 to 016 had changed those lessons and surfaces on the base and
+never on the branches. The fifth, the tool hire shop on
+`run/016-tool-hire`, got no commit. Its branch already holds its own
+exactly as the base did, in the layout of its time, and a second copy
+beside it failed that branch's check on the case of L0002: nine files
+twice. `./bring --try` reads such a branch where it keeps its own. The run
+record says which commit is on which branch and what each said to `./check`
+and to `./bring --try`. All five branches keep the old tree they were
+built in, which holds the other products' rules as they stood when the
+branch parted. No new product starts there.
 
 **What the case cannot see**, and so what this lesson does not promise:
 
