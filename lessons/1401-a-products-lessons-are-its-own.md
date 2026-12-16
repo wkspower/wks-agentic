@@ -41,6 +41,16 @@ given for it above, is this run's. The handoff of run 011 had proposed
 the same under "Not yet decided" and not done it. The person has not seen
 this lesson.
 
+Changed by run 017, 2026-12-16, on what run 016 showed and a case that
+failed. "Nothing is moved and nothing is hidden from a reader: the lines
+are still in `LESSONS.md`, which no session reads whole" is where this
+lesson fell short: run 016's session read it whole. The products' own
+lessons are now in no tree but their product's (L1701), a product is known
+elsewhere by its card and not by a file under `surface/` (L1702), and the
+count in the start text is the card's. The sentence of this lesson stands.
+Its case failed with "0 products" and now reads the cards and what the
+hook prints; the case of L1701 reads the tree.
+
 ## State
 local
 - the scaffold: the coordinating session's instruction and its measure, run 014

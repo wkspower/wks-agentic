@@ -12,7 +12,7 @@ form and every check passed. The person, run 001, 2026-11-19 (answer 14).
 Accepted by the person on 2026-11-19 (run 005), from a one-line summary of this lesson given in another session; the person has not read this file.
 
 The case was made general in run 006, 2026-11-20, when the school library
-chose this label; what it needs to know of a product is in `surface/` (L0024).
+chose this label; what it needs to know of a product is in its surface, `own/surface.json` (L0024, L1701).
 
 ## State
 common

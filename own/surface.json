@@ -2203,5 +2203,21 @@
     "voided_day"
    ]
   }
+ },
+ "recorded": {
+  "clock": ["--today", "{day}"],
+  "posts": [
+   ["/tools", {"name": "Cement mixer", "rate": "18.50", "deposit": "50.00"}],
+   ["/units", {"tool_id": "1", "number": "0041", "note": ""}],
+   ["/units", {"tool_id": "1", "number": "0042", "note": ""}],
+   ["/customers", {"name": "Ana Lima", "phone": "555 0101", "id_ref": "Driving licence 12345678", "company": ""}]
+  ],
+  "records": [
+   {"what": "a hire", "page": "/customers/1", "post": "/hires", "form": {"customer_id": "1", "unit": "0041", "days": "3", "method": "cash"}, "rows": [{"table": "hires", "fields": ["out_day"]}]},
+   {"what": "a return", "page": "/customers/1", "post": "/hires/1/return", "rows": [{"table": "hires", "id": 1, "fields": ["end_day"]}]},
+   {"what": "a second hire", "page": "/customers/1", "post": "/hires", "form": {"customer_id": "1", "unit": "0042", "days": "3", "method": "cash"}, "rows": [{"table": "hires", "fields": ["out_day"]}]},
+   {"what": "the void of a hire", "page": "/hires/2/void", "post": "/hires/2/void", "rows": [{"table": "hires", "id": 2, "fields": ["voided_day"]}]}
+  ],
+  "pages": ["/", "/tools", "/tools/1", "/tools/1/edit", "/units/1/edit", "/customers", "/customers/1", "/customers/1/edit", "/hires", "/hires/1", "/day"]
  }
 }

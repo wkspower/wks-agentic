@@ -1,4 +1,4 @@
-# L0034 — What the cases know about a product is in its file under `surface/`, found through `product/LABELS`; nothing the cases share remembers a product of its own
+# L0034 — What the cases know about a product is in its surface, `own/surface.json` beside its build, found through `product/LABELS`; nothing the cases share remembers a product of its own
 
 ## Reason
 The shared case library was written for the first product and kept its
@@ -22,6 +22,12 @@ source (... no product in this tree, one planted)". It had looked for
 source still in the tree. The case measured nothing about the library, and
 its summary line was the only sign.
 Accepted by the person on 2026-11-20 with one "ok", from a one-line summary of this lesson given in another session; the person has not read this file.
+
+Changed by run 017, 2026-12-16, on a case that failed: a tree now holds one
+surface at most, `own/surface.json`, that of the product built in it, and
+no folder of every product's (L1701). With the surfaces out of the base
+this lesson's case failed, "0 surfaces were read"; it now plants two
+products made up for it. The sentence said "in its file under `surface/`".
 
 ## State
 local

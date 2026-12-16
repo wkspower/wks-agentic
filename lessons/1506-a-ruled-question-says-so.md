@@ -53,6 +53,22 @@ one became the second since the no and the case failed on a right tree. It
 now reads how many the tree already says and requires one more. The
 lesson's sentence is unchanged; the person has not seen the change.
 
+Changed by run 017, 2026-12-16, on a case that failed: "named by the
+products' own lessons it carries" is read, in a tree with no product, from
+the products' cards, each of which lists the lessons of practice that
+carry its rules and is held to its product's lessons where they are
+(L1702). The case failed with "no product's own lesson says it is carried
+by it".
+
+Run 018, 2026-12-16, on a failing case: the steward's second queue ruled
+"who uses it" a second time, on five products, and the file now names two
+records in `rulings/`. The check looked for the first record named and no
+further; the case planted a file whose later record is not there, and the
+check accepted it. Every record named must now be there. The first line
+stays `no · on N products`, N the products it was last ruled on; the lines
+under it say each ruling and its record. The sentence is unchanged; the
+person has not seen the change.
+
 ## State
 local
 - the scaffold: the coordinating session's instruction, run 015, on the rulings of 2026-11-26

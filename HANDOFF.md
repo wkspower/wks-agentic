@@ -1,5 +1,42 @@
 # Handoff
 
+**Run 017 (2026-12-16) took every product's own lessons, cases and surface out of the base.** It built
+no product. `./check` passes on this tree; the summary line, the tries of the five products, what was
+pushed where and what was decided unasked are in `runs/017-separate-for-real.md`.
+
+- **The base holds no product's rules as lessons, cases or surface** (L1701). `LESSONS.md` is practice
+  only: 15 lines. There is no `surface/`. The 42 lessons that were one product's own, their 37 cases
+  and the 5 surfaces are on each product's branch: in `own/`, in one commit that adds that folder, for
+  four of them; for the tool hire shop where its branch always had them, in the layout before this run.
+- **Owed for `run/016-tool-hire`, and not to be skipped:** before the base is ever taken into that
+  branch, `./bring --own 47addf2 origin/run/016-tool-hire` there. Taking the base in removes the old
+  layout, the shop's own lessons with it, and without `own/` first the branch would hold none; the
+  check would then fail and say so. Run 017 did neither step: the first alone fails that branch's
+  check (L0002, nine files twice), and the second waits for this run to be on the base.
+- **What the base keeps of a product is its card**, `products/NAME.json` (L1702): name, branch, the
+  numbers of its own lessons, the questions asked before that it answered, the lessons of practice
+  that carry its rules. `./check --card` writes it where the product is built; nobody writes one by
+  hand. The start text, precedent and the next lesson number are worked out from the cards.
+- **A product's own is written in `own/` from its first lesson**: its lines in `own/LESSONS.md`, files
+  in `own/lessons/`, cases in `own/cases/`, its surface `own/surface.json`. `./bring` never takes
+  `own/` or `product/`; the card comes to the base as any file a run added.
+- **The proof is the case of L1701**: it plants the tree a new product's session starts in, reads every
+  file, and refuses 11 bases that still carry something of a product. What it cannot see is said in
+  `lessons/1701-*.md`: the history and the other branches, and a rule retold in prose (run records,
+  this file below, `rulings/`). Run 016's slip, printing `LESSONS.md`, now shows practice alone.
+- **A new product's session can no longer look at another product's surface** to see what parts the
+  general cases read. It learns them from the cases, which fail in words until each part is there,
+  and from `caselib.py`. Watch what that costs the sixth product.
+
+The products and their branches are on the cards, and `./bring --try BRANCH` takes `product/` and
+`own/` from the branch, or what is the product's own from the old layout where the branch has no `own/`: pet shop `run/005-labels`, school library `run/010-library-rebuild`, school
+canteen `run/012-canteen-pos`, maintenance requests `run/013-maintenance-requests`, tool hire
+`run/016-tool-hire`. Each of those branches still holds, besides `own/`, the old tree it was built in,
+with the other products' rules as they stood when it parted. No new product starts there.
+
+The person has not seen run 017, L1701 or L1702. The instruction was the coordinating session's; the
+person's words in it were "you pick", between this step and two new cards.
+
 **Run 016 (2026-12-07) built the fifth product on its own branch: the desk of a tool hire shop.**
 `./check` passes with it; the summary line, what was decided unasked and what was not verified are in
 `runs/016-tool-hire.md`. Bringing it to the base is the coordinating session's to do, with `./bring`.
@@ -522,16 +559,16 @@ to its ground (L1310).
 
 ## How a new product starts from the base
 
-The base is this branch without `product/`. Nothing else is removed: the
-pet shop's lessons and cases stay in it, not in force.
+The base is this branch: no `product/` and no `own/`. It holds practice,
+the cards of the products there are, precedent, and no product's lessons,
+cases or surface (L1701).
 
 1. Work on the run's branch, `run/NNN-slug`, made from the base as the
    section above says, and run `./check`. It passes with only
    `always` in force. Every label of practice and the lessons it brings,
    each product by its count, and the questions asked before were put in
    front of the session at its start (L0041, L1401, L1403). The other
-   products' own lessons are not for this product: do not read them out of
-   `LESSONS.md` or `lessons/`.
+   products' own lessons are not in this tree (L1701).
 2. Ask the person everything foreseeable in one round (L0004). What the
    product is and what it is built on are among the questions; offer the
    existing labels that seem to fit, and say which lessons each brings. All
@@ -543,7 +580,7 @@ pet shop's lessons and cases stay in it, not in force.
 3. Write `product/LABELS` from the answers, one label per line. A label no
    lesson carries fails the check, so a new kind of thing gets its label
    when its first lesson is written, not before.
-4. Write `surface/NAME.json` for the product, with its label and program,
+4. Write `own/surface.json` for the product, with its label and program,
    and run `./check` again. The cases now in force fail: some because there
    is no product yet, and some because the surface does not yet say what
    they need. A case under a general label that turns out to know one
@@ -551,12 +588,17 @@ pet shop's lessons and cases stay in it, not in force.
    products' builds, and named in the run record. Do not switch the label
    off to get past it. Run 006 did this for eight cases. Since run 015 the
    cases of L1501 to L1505 each read a part of the surface (`corrected`,
-   `bounds`, `lists`, `clicks`, and `void` under `money`); the other
-   products' surfaces show what each holds.
+   `bounds`, `lists`, `clicks`, and `void` under `money`); each case says in
+   words what its part must hold, and no other product's surface is here
+   to copy from.
 5. Lessons learned while building get the labels they deserve: the
    product's own name for its business rules, an existing label when the
-   lesson would hold for the pet shop too, `always` only for how the work
-   is done. An `always` line goes in `CLAUDE.md`, every other in `LESSONS.md`.
+   lesson would hold for another product too, `always` only for how the work
+   is done. An `always` line goes in `CLAUDE.md`, a line of practice in
+   `LESSONS.md`, and a line under the product's own name in `own/LESSONS.md`,
+   with its file in `own/lessons/` and its case in `own/cases/` (L1701).
+   After each lesson of the product's own, `./check --card` writes the
+   product's card under `products/`; the check fails until it is right.
    Each takes the next number of the run (`./check --next`), and
    `runs/NNN-slug.md` is begun with the first, with its `## Measures`.
 6. Each lesson's file says its state (L1402). One of the product's own that
@@ -568,8 +610,11 @@ pet shop's lessons and cases stay in it, not in force.
 7. Before the last commit, `./check --tokens` and the minutes go into the
    record's measures.
 
-For a rebuild test of the pet shop, delete everything in `product/` except
-`LABELS`.
+For a rebuild test of a product, take `product/LABELS` and `own/` from its
+branch into a run's branch made from the base and build from those: the
+lessons and cases of the product are in `own/`, and nothing of its source
+comes with them. No command does this yet; `./bring --try` does the same
+with the whole of `product/`, in a scratch copy.
 
 ## What the thesis predicts, and what would count against it
 
@@ -613,8 +658,18 @@ For a rebuild test of the pet shop, delete everything in `product/` except
 - Whether a state should gate anything. Today a lesson of practice is in
   force for every product that chose its label, whatever its state: L1209
   is local, met by one product, and in force for four.
-- Where a product's own lessons live. They are still lines in `LESSONS.md`
-  on the base, hidden from the text at the start and from nothing else.
+- Whether a new product's run should begin with no history, and whether
+  the records of product runs should live beside their products with only
+  their measures left here. Both narrow what L1701's case cannot see;
+  neither was done in run 017.
+- Whether the base should say what parts a surface has, now that no other
+  product's surface is there to read.
+- Whether a product's branch should become the base plus `product/` and
+  `own/`. Today each holds `own/` beside the old tree it was built in.
+- How work on an existing product starts (a review, a change): the base
+  with that product's `product/` and `own/`. No command makes that tree.
+- Whether "the case is written first" can be shown by a machine at all;
+  `runs/017-separate-for-real.md` says what the smallest evidence would be.
 - A product that answers a question asked before in another way. Its lesson
   is local and the precedent's sentence does not mention it; nothing counts
   dissent yet.
@@ -629,8 +684,8 @@ For a rebuild test of the pet shop, delete everything in `product/` except
 - Who runs `./bring --try` for the products on other branches, and what
   happens when one fails. Today: whoever brings a run, for every product
   named at the top of this file, and a failure goes to the person.
-- Where the list of products and their branches should live so that a
-  machine reads it. Today it is prose at the top of this file.
+- Whether `./bring --try` should read the branches from the cards and try
+  every product in one command. The cards hold them since run 017.
 - Run 100: a lesson number holds runs 01 to 99.
 - Whether the base should take a file both sides changed when git merges
   it without conflict. Today it never does (L1102).
@@ -683,3 +738,4 @@ Each run adds a file under `runs/` and a line here.
 - [014 separate and measure](runs/014-separate-and-measure.md), 2026-11-26: no questions, no prompt, the base changed and no product built; 4 lessons added (all with a case, case first); a new product's session is given practice and not other products' rules, 8,865 characters at the start became 4,856; every lesson given a state from its record, 25 local and 39 candidate and none common; 7 questions kept as precedent; every run record given its measures; 7 cards for the steward; the four products tried and passing.
 - [015 rulings](runs/015-rulings.md), 2026-11-26: no questions, no prompt, the base changed and no product built; the steward's first rulings carried out: 5 lessons of practice from the cards ruled yes, each with a general case tried on the four products, 2 lessons about rulings (1 with a case); 5 questions left precedent and 2 stay, one of them ruled no and saying so; the start text from 4,843 characters to 3,778; the pet shop fails one of the five, for a bound its table does not state; the five are candidates until the session that heard the rulings writes their line.
 - [016 tool hire](runs/016-tool-hire.md), 2026-12-07: 1 round of 11 questions, 2 of them as precedent; 9 lessons added (8 with a case), the fifth product; every case in force passed on the first build but two of the browser cases, on the layout at 800 px; 2 money cases widened for a sale of one line and L1506's case corrected, each on a failing case; 1 defect found by reading a screenshot, given its lesson of practice and its case before its fix.
+- [017 separate for real](runs/017-separate-for-real.md), 2026-12-16: no questions, no prompt, the base changed and no product built; 2 lessons added (both with a case, case first): every product's own lessons, cases and surface left the base for `own/` on its product's branch, 42 lessons, 37 cases and 5 surfaces, and a card of each product stays; six cases that had read the products' rules out of the base failed and were changed; the five products tried, the pet shop failing L1502 as before and no other.

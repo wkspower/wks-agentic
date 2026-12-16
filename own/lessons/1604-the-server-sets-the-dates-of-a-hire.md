@@ -23,7 +23,8 @@ server sets every date and that what is due is counted in days from the
 day it was entered, with an overdue list. The same was offered and taken.
 
 ## State
-candidate · asked before: the server sets every date
+local · carried by: L1801
+Until run 018 a candidate, as this product's answer to the question "the server sets every date", asked before of other products. The question was ruled on: the ruling and the person's words are in `rulings/2026-12-16-second-queue.md`. What the products share, that the day something is recorded comes from the server's clock and no form asks for it, is carried as practice by L1801, whose case is general. This lesson stays in force for this product and keeps what is its alone: that a hire is due as many days after the day out as were asked for, a number staff type, and that it is overdue from the day after that while it is out. None of that is in L1801.
 - tool hire: the person's answer, run 016 (answer 2), asked as precedent with three products' answer offered
 
 ## What would be a regression

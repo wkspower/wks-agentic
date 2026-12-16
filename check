@@ -22,10 +22,15 @@ in .claude/settings.json runs `check --start`, and what that prints is put in
 front of the session by Claude Code: the lessons in force besides those in
 CLAUDE.md, or, with no product, every label of practice and what it brings (L0041).
 
-A product is named by the label of its file under surface/. A lesson whose every
-label is such a name is that product's own, its specification: with no product,
-the start text gives of each product its name and a count, and none of its
-lessons (L1401). Each lesson's file says its state under `## State` (L1402); a
+A product is named by the label of its surface. A lesson whose every label is
+such a name is that product's own, its specification, and it is in no tree but
+the one its product is built in: there its lines are in own/LESSONS.md, its
+files in own/lessons/, its cases in own/cases/ and its surface is
+own/surface.json (L1701). What every tree keeps of a product is a card under
+products/: its name, its branch, the numbers of its own lessons, the questions
+asked before that it answered and the lessons of practice that carry its rules,
+written by `check --card` from own/ and checked wherever own/ is (L1702). With
+no product, the start text gives of each product its name and a count (L1401). Each lesson's file says its state under `## State` (L1402); a
 question products of two or more answered is a file in precedent/ and is put in
 the start text as evidence, never in force (L1403); every run record states
 eight measures under `## Measures` (L1404). A question ruled yes leaves precedent/
@@ -37,6 +42,7 @@ Usage: ./check [TREE]       check a tree (default: the one this file is in)
        ./check --lessons LABEL ...   print the lessons a label brings
        ./check --next       print the number the next lesson of this run takes; the start text says it too
        ./check --cases      print the cases in force, one per line, and run nothing
+       ./check --card [BRANCH]   write under products/ the card of the product built here, from what own/ holds
        ./check --states     print how many lessons are in each state and what is wrong with any, and run nothing
        ./check --measures   print the measures every run record states
        ./check --tokens [TRANSCRIPT]   add up what this session's transcript says it used
@@ -59,6 +65,10 @@ NAMES = re.compile(r"\blesson (L\d{4})\b")
 ALWAYS = "always"
 ENTRY, REST = "CLAUDE.md", "LESSONS.md"  # the lessons that are always in force, and all the others
 DECLARED = os.path.join("product", "LABELS")
+OWN = "own"  # a product's own lessons, their cases and its surface, beside its build and in no tree without it (L1701)
+OWN_LINES, OWN_SURFACE = os.path.join(OWN, "LESSONS.md"), os.path.join(OWN, "surface.json")
+CARDS = "products"  # what a tree keeps of each product there is: a card of names and numbers (L1702)
+CARD = (("label", str), ("branch", str), ("lessons", list), ("answered", list), ("carried", list))
 SETTINGS = os.path.join(".claude", "settings.json")
 HOOK = '"${CLAUDE_PROJECT_DIR}"/check --start'  # run by Claude Code at every start of a session
 HEAD = "Lessons at the start of this session"  # CLAUDE.md says a session without this text was not given its lessons
@@ -101,7 +111,7 @@ def names(tree, folder):
 def lessons(tree, problems):
     """The lesson lines of CLAUDE.md and LESSONS.md: (lesson, labels, why it is prose or None, the line)."""
     lines, seen = [], set()
-    for home in (ENTRY, REST):
+    for home in (ENTRY, REST, OWN_LINES):
         for line in read(os.path.join(tree, home)).splitlines():
             if not line.startswith("- **L"):
                 continue
@@ -122,7 +132,7 @@ def lessons(tree, problems):
             if "](" in line:
                 problems.append("%s: its line carries a link. The lesson's file and its cases follow from its "
                                 "number, and the line is read by every session" % lesson)
-            if (ALWAYS in labels) != (home == ENTRY):
+            if (ALWAYS in labels) != (home == ENTRY) and home != OWN_LINES:
                 problems.append("%s [%s] is listed in %s: %s holds the lessons that are `always` in force and "
                                 "%s every other one" % (lesson, ", ".join(labels), home, ENTRY, REST))
             lines.append((lesson, labels, why_prose, line))
@@ -167,7 +177,8 @@ def next_number(tree):
                       "`run/NNN-slug` (`./bring --begin SLUG` makes one)." % branch)
     if not 1 <= run <= 99:
         return None, "Run %03d has no block of lesson numbers: L and four digits hold runs 01 to 99 (L1101)." % run
-    places = [int(lesson[3:]) for lesson, _, _, _ in lessons(tree, []) if lesson[1:3] == "%02d" % run]
+    given = [lesson for lesson, _, _, _ in lessons(tree, [])] + [number for card in cards(tree).values() for number in card["lessons"]]
+    places = [int(lesson[3:]) for lesson in given if lesson[1:3] == "%02d" % run]  # a number on a card is given too (L1702)
     if max(places or [0]) >= 99:
         return None, "Run %03d has used its 99 numbers (L1101)." % run
     number = "L%02d%02d" % (run, max(places or [0]) + 1)
@@ -177,32 +188,39 @@ def next_number(tree):
 
 def lesson_files(tree, lines, problems):
     """The file of lesson L0012 is the one lessons/0012-*.md."""
-    found, left = {}, set(names(tree, "lessons"))
+    found, kept = {}, own_numbers(tree)
+    left = {home: set(names(tree, home)) for home in ("lessons", OWN + "/lessons")}
     for lesson, _, _, _ in lines:
-        mine = [name for name in sorted(left) if name.startswith(lesson[1:] + "-") and name.endswith(".md")]
-        left -= set(mine)
+        home = OWN + "/lessons" if lesson in kept else "lessons"
+        mine = [name for name in sorted(left[home]) if name.startswith(lesson[1:] + "-") and name.endswith(".md")]
+        left[home] -= set(mine)
         if len(mine) == 1:
-            found[lesson] = "lessons/" + mine[0]
+            found[lesson] = home + "/" + mine[0]
         else:
-            problems.append("%s: %s" % (lesson, "no file lessons/%s-*.md" % lesson[1:] if not mine
+            problems.append("%s: %s" % (lesson, "no file %s/%s-*.md" % (home, lesson[1:]) if not mine
                                         else "two files, " + " and ".join(mine)))
-    for name in sorted(left):
-        problems.append("lessons/%s belongs to no lesson that has a line" % name)
+    for home in sorted(left):
+        for name in sorted(left[home]):
+            problems.append("%s/%s belongs to no lesson that has a line%s" % (home, name, where_own(tree, name[:4])))
     return found
 
 
 def case_files(tree, lines, problems):
     """A case is a case of the lesson its first lines name ("Case of lesson L0012")."""
-    found = {lesson: [] for lesson, _, _, _ in lines}
-    for name in names(tree, "cases"):
-        case_file, path = "cases/" + name, os.path.join(tree, "cases", name)
+    found, kept = {lesson: [] for lesson, _, _, _ in lines}, own_numbers(tree)
+    for home, name in [(home, name) for home in ("cases", OWN + "/cases") for name in names(tree, home)]:
+        case_file, path = home + "/" + name, os.path.join(tree, home, name)
         head = [NAMES.findall(line) for line in read(path).splitlines()[:6]]
         named = sorted(set(([found for found in head if found] or [[]])[0]))
         if len(named) != 1:
             problems.append("%s names %s in its first lines: a case is a case of one lesson"
                             % (case_file, " and ".join(named) or "no lesson"))
         elif named[0] not in found:
-            problems.append("%s belongs to no lesson that has a line: it names %s" % (case_file, named[0]))
+            problems.append("%s belongs to no lesson that has a line: it names %s%s"
+                            % (case_file, named[0], where_own(tree, named[0][1:])))
+        elif (named[0] in kept) != (home != "cases"):
+            problems.append("%s is a case of %s and is not where that lesson is: the cases of a product's own lessons are "
+                            "in %s/cases, and no other case is (L1701)" % (case_file, named[0], OWN))
         else:
             found[named[0]].append(case_file)
             if not (os.path.isfile(path) and os.access(path, os.X_OK)):
@@ -283,15 +301,156 @@ def lines_of(path):
     return len(read(path).splitlines())
 
 
-def products(tree):
-    """The products there are: the label of each file under surface/ (L0034, L1401)."""
-    found = []
-    for name in names(tree, "surface"):
+def built(tree):
+    """The product whose own lessons this tree holds: the label of own/surface.json, or None (L0034, L1701)."""
+    try:
+        return label(json.loads(read(os.path.join(tree, OWN_SURFACE)))["label"]) or None
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return None  # a surface that cannot be read names no product; the cases that need it say so
+
+
+def own_numbers(tree):
+    """The numbers of the lessons listed in own/LESSONS.md."""
+    return {found.group(1) for found in map(LINE.match, read(os.path.join(tree, OWN_LINES)).splitlines()) if found}
+
+
+def cards(tree, problems=None):
+    """What the tree keeps of each product: label -> its card, the product of the lowest lesson number first (L1702)."""
+    found, said = {}, [] if problems is None else problems
+    for name in names(tree, CARDS):
         try:
-            found.append(label(json.loads(read(os.path.join(tree, "surface", name)))["label"]))
+            card = json.loads(read(os.path.join(tree, CARDS, name)))
+            fine = list(card) == [key for key, _ in CARD] and all(isinstance(card[key], kind) for key, kind in CARD) \
+                and all(isinstance(word, str) for key in ("lessons", "answered", "carried") for word in card[key]) \
+                and all(re.fullmatch(r"L\d{4}", word) for word in card["lessons"] + card["carried"]) \
+                and card["lessons"] == sorted(set(card["lessons"])) and re.fullmatch(r"[a-z0-9 ]+", card["label"]) \
+                and re.fullmatch(r"[A-Za-z0-9._/-]+", card["branch"]) and label(card["label"]) not in found
         except (ValueError, KeyError, TypeError, AttributeError):
-            pass  # a surface that cannot be read names no product; the cases that need it say so
-    return found
+            fine = False
+        if not fine:
+            said.append("%s/%s is no card: a card is JSON with %s, in that order and nothing else; the name is like no other "
+                        "card's, the branch is a name, and a lesson is its number, L and four digits, each once and in order. "
+                        "`./check --card` writes it where the product is (L1702)" % (CARDS, name, ", ".join(key for key, _ in CARD)))
+        else:
+            found[label(card["label"])] = card
+    return dict(sorted(found.items(), key=lambda item: (item[1]["lessons"][:1], item[0])))
+
+
+def products(tree):
+    """The products there are: the one built here and those the tree has a card of (L1401, L1701, L1702)."""
+    return list(cards(tree)) + [name for name in [built(tree)] if name and name not in cards(tree)]
+
+
+def where_own(tree, digits):
+    """A word more for a file that belongs to a lesson another product's card has."""
+    for name, card in cards(tree).items():
+        if "L" + digits in card["lessons"]:
+            return (": that is a lesson of the product '%s', whose own lessons, cases and surface are in %s/ where it is "
+                    "built and in no other tree (L1701)" % (name, OWN))
+    return ""
+
+
+def card_of(tree, lines):
+    """What the card of the product built here must hold, worked out from own/ (L1702)."""
+    name, kept = built(tree), own_numbers(tree)
+    answered, carried = [], []
+    for lesson in sorted(kept):
+        mine = glob.glob(os.path.join(tree, OWN, "lessons", lesson[1:] + "-*.md"))
+        first = section(read(mine[0]), "State").partition("\n")[0] if len(mine) == 1 else ""
+        for clause in [clause.strip() for clause in first.split("·")[1:]]:
+            answered += [label(word) for word in clause[len(ASKED):].split(";")] if clause.startswith(ASKED) else []
+            carried += [label(word).upper() for word in clause[len(CARRIED):].split(";")] if clause.startswith(CARRIED) else []
+    had = cards(tree).get(name, {})
+    return {"label": name, "branch": had.get("branch") or run_of(tree)[1] or "", "lessons": sorted(kept),
+            "answered": sorted(set(answered)), "carried": sorted(set(carried))}
+
+
+def card_path(tree, name):
+    for file in names(tree, CARDS):
+        try:
+            if label(json.loads(read(os.path.join(tree, CARDS, file)))["label"]) == name:
+                return os.path.join(CARDS, file)
+        except (ValueError, KeyError, TypeError, AttributeError):
+            pass
+    return os.path.join(CARDS, name.replace(" ", "-") + ".json")
+
+
+def write_card(tree, branch=None):
+    """`./check --card`: write the card of the product built here, from what own/ holds."""
+    if not built(tree):
+        print("no product is built here: %s names none. A card is written where the product is (L1702)." % OWN_SURFACE)
+        return False
+    card = card_of(tree, lessons(tree, []))
+    card["branch"] = branch or card["branch"]
+    if not card["branch"]:
+        print("this checkout is on no branch, and the card says where the product is built: nothing was written")
+        return False
+    path = card_path(tree, card["label"])
+    os.makedirs(os.path.join(tree, CARDS), exist_ok=True)
+    with open(os.path.join(tree, path), "w", encoding="utf-8") as handle:
+        handle.write(json.dumps(card, indent=1) + "\n")
+    print("%s: %s, built on %s, %s of its own (%s), %d questions asked before answered, carried by %d lessons of practice"
+          % (path, card["label"], card["branch"], count(len(card["lessons"])), ", ".join(card["lessons"]),
+             len(card["answered"]), len(card["carried"])))
+    return True
+
+
+def separate(tree, lines, problems):
+    """A product's own is in own/ beside its build and nowhere else, and the tree keeps a card of each product (L1701, L1702)."""
+    kept, name, known = own_numbers(tree), built(tree), cards(tree, problems)
+    made = set(known) | ({name} if name else set())
+    if os.path.isdir(os.path.join(tree, "surface")):
+        problems.append("surface/ is in this tree: a product's surface is %s, beside its build, and a tree with no product "
+                        "holds none (L1701)" % OWN_SURFACE)
+    if os.path.isdir(os.path.join(tree, OWN)):
+        if not name:
+            problems.append("%s/ is here and %s names no product: it gives a label and a program under product/" % (OWN, OWN_SURFACE))
+        elif name not in [label(line.split("#")[0]) for line in read(os.path.join(tree, DECLARED)).splitlines()]:
+            problems.append("%s/ holds what is the own of '%s', and no product here declares that label in %s: a tree with "
+                            "no product holds no product's own lessons, cases or surface (L1701)" % (OWN, name, DECLARED))
+    for base, folders, found in os.walk(tree):  # a surface by any other name: JSON labelled with a product's name
+        folders[:] = [folder for folder in folders if folder not in (".git", "node_modules", "__pycache__")
+                      and os.path.join(base, folder) not in [os.path.join(tree, kept) for kept in ("product", OWN, CARDS)]]
+        for file in found:
+            if file.endswith(".json"):
+                try:
+                    one = json.loads(read(os.path.join(base, file)))
+                except ValueError:
+                    continue
+                if isinstance(one, dict) and label(str(one.get("label", ""))) in made:
+                    problems.append("%s is labelled '%s', a product's name: a product's surface is %s beside its build, "
+                                    "and is in no other place (L1701)" % (os.path.relpath(os.path.join(base, file), tree), one["label"], OWN_SURFACE))
+    taken = {}
+    for product, card in known.items():
+        for number in card["lessons"]:
+            if number in taken:
+                problems.append("%s is on the cards of '%s' and of '%s': a number is given once (L1101)" % (number, taken[number], product))
+            taken[number] = product
+    for lesson, labels, _, _ in lines:
+        if lesson in kept:
+            if labels != [name]:
+                problems.append("%s [%s] is listed in %s, which holds the lessons under the name of the product built here%s, "
+                                "and no other" % (lesson, ", ".join(labels), OWN_LINES, " ('%s')" % name if name else ""))
+        elif taken.get(lesson):
+            problems.append("%s is the number of a lesson of the product '%s', by its card: that lesson is in %s/ where the "
+                            "product is built, in no other tree, and its number is not given again (L1701, L1702)"
+                            % (lesson, taken[lesson], OWN))
+        elif own(labels, made):
+            problems.append("%s [%s] is a product's own lesson, every label a product's name, and is listed outside %s: a "
+                            "product's own lessons are in %s/ beside its build and nowhere else (L1701)"
+                            % (lesson, ", ".join(labels), OWN_LINES, OWN))
+    for product, card in known.items():
+        for number in card["carried"]:
+            if not any(lesson == number and ALWAYS not in labels and not own(labels, made) for lesson, labels, _, _ in lines):
+                problems.append("the card of '%s' says %s carries a rule of its own, and that is no lesson of practice under "
+                                "a label here (L1506)" % (product, number))
+    if name:
+        want = card_of(tree, lines)
+        have = known.get(name)
+        if not have or any(have[key] != want[key] for key, _ in CARD if key != "branch"):
+            problems.append("the card of '%s' is not what %s/ gives (%s, answered: %s, carried by: %s): `./check --card` "
+                            "writes it (L1702)" % (name, OWN, count(len(want["lessons"])), "; ".join(want["answered"]) or "none",
+                                                   ", ".join(want["carried"]) or "none"))
 
 
 def own(labels, made):
@@ -312,13 +471,14 @@ def precedents(tree, problems):
         else:
             ruled = section(text, "Ruled")
             on = RULED_NO.match(ruled.splitlines()[0].strip()) if ruled else None
-            record = re.search(r"`(rulings/[^`]+\.md)`", ruled)
+            record = re.findall(r"`(rulings/[^`]+\.md)`", ruled)  # ruled more than once, it names the record of each ruling
             if ruled and ruled.split()[0].strip(".,:;").lower() == "yes":
                 problems.append("precedent/%s is ruled yes and is still a question: a question ruled yes is no longer asked. Its "
                                 "lesson of practice carries it and says `%s` its name; the file goes (L1506)" % (name, WAS_ASKED))
-            elif ruled and not (on and record and os.path.isfile(os.path.join(tree, record.group(1)))):
+            elif ruled and not (on and record and all(os.path.isfile(os.path.join(tree, path)) for path in record)):
                 problems.append("precedent/%s: under `## Ruled` the first line is `no · on N products`, and the lines after it "
-                                "name between backticks the file in rulings/ that holds the person's words (L1506, L0037)" % name)
+                                "name between backticks the file in rulings/ that holds the person's words, one for each "
+                                "ruling, each of them there (L1506, L0037)" % name)
             found[title] = (question, answer, int(on.group(1)) if on else None)
     return found
 
@@ -331,8 +491,15 @@ def states(tree, lines, made, problems):
     asked = precedents(tree, problems)
     found, answered = {}, {name: [] for name in asked}
     practice = {lesson for lesson, labels, _, _ in lines if ALWAYS not in labels and not own(labels, made)}
+    kept, here = own_numbers(tree), built(tree)
+    for product, card in cards(tree).items():  # the products built elsewhere: what each answered is on its card (L1702)
+        for name in card["answered"] if product != here else []:
+            if label(name) not in asked:
+                problems.append("the card of '%s' says it answered '%s', and no file in precedent/ is of that name" % (product, name))
+            elif product not in answered[label(name)]:
+                answered[label(name)].append(product)
     for lesson, labels, _, _ in lines:
-        mine = glob.glob(os.path.join(tree, "lessons", lesson[1:] + "-*.md"))
+        mine = glob.glob(os.path.join(tree, OWN if lesson in kept else "", "lessons", lesson[1:] + "-*.md"))
         if len(mine) != 1 or not read(mine[0]):
             continue  # said elsewhere: no file, two files, or an empty one
         text = section(read(mine[0]), "State")
@@ -384,7 +551,9 @@ def states(tree, lines, made, problems):
         elif (state == "candidate") != (len(who) > 1):
             problems.append("%s is %s and its state holds the events of %d (%s): a candidate is a lesson a second "
                             "product met, and a local one a lesson only one did" % (lesson, state, len(who), ", ".join(who)))
+    order = list(cards(tree))  # the product of the lowest lesson number first, with this tree's product or without it
     for name, by in answered.items():
+        by.sort(key=lambda product: order.index(product) if product in order else len(order))
         if (asked[name][2] or 0) > len(by):
             problems.append("precedent '%s' says it was ruled no on %d products, and the lessons of %d name it"
                             % (name, asked[name][2], len(by)))
@@ -486,6 +655,7 @@ def print_states(tree):
     """How many lessons are in each state, who answered each question asked before, and what is wrong with any."""
     problems = []
     lines = lessons(tree, [])
+    separate(tree, lines, problems)
     found, answered = states(tree, lines, products(tree), problems)
     for name, (question, by) in answered.items():
         print("  precedent '%s': %s" % (name, counted(by, question[2])))
@@ -524,7 +694,7 @@ def print_lessons(tree, asked):
     return True
 
 
-def start_text(lines, carried, chosen, problems=(), run="", made=(), answered=None):
+def start_text(lines, carried, chosen, problems=(), run="", made=(), answered=None, counts=None):
     """What the hook puts in front of a session: the lessons in force besides `always`; or, with no product, every
     label of practice with its lessons, each product with a count, and the questions asked before (L1401, L1403)."""
     out = ["%s, printed by `./check --start` from the SessionStart hook in `%s`." % (HEAD, SETTINGS)]
@@ -547,12 +717,10 @@ def start_text(lines, carried, chosen, problems=(), run="", made=(), answered=No
             if word not in made:
                 out.append("  '%s': %s" % (word, count(len(carried[word]))))
                 out += [line for _, labels, _, line in lines if word in labels and not own(labels, made)]
-        mine = [word for word in off if word in made]
-        if mine:
-            out.append("The products there are. The lessons of each are its own specification: not shown here, and not "
-                       "for another product to follow.")
-            out += ["  '%s': %s" % (word, count(sum(1 for _, labels, _, _ in lines if word in labels and own(labels, made))))
-                    for word in mine]
+        if counts:
+            out.append("The products there are. The lessons of each are its own specification: kept where it is built, "
+                       "not in this tree, and not for another product to follow.")
+            out += ["  '%s': %s" % (word, count(counts[word])) for word in sorted(counts)]
         if answered:
             out.append("Asked before, of those products. This is precedent: evidence to put to the person (\"%d products "
                        "answered this way; the same here?\"), not a rule in force."
@@ -567,11 +735,17 @@ def print_start(tree):
     try:
         problems, lines, carried, chosen, _ = record(tree)
         made = products(tree)
+        separate(tree, lines, problems)
         answered = states(tree, lines, made, [])[1]  # what is wrong with a state is the check's to say, not the start's
-        sys.stdout.write(start_text(lines, carried, chosen, problems, next_number(tree)[1], made, answered))
+        sys.stdout.write(start_text(lines, carried, chosen, problems, next_number(tree)[1], made, answered, counts(tree)))
     except Exception as error:  # whatever is wrong, the session is told and goes on
         print("%s could not be printed (%s). Run `./check` and put that right first." % (HEAD, error))
     return 0
+
+
+def counts(tree):
+    """Each product there is and how many lessons of its own it holds, by its card."""
+    return {name: len(card["lessons"]) for name, card in cards(tree).items()}
 
 
 def hook_problems(tree, lines, carried, chosen, made, answered):
@@ -590,7 +764,8 @@ def hook_problems(tree, lines, carried, chosen, made, answered):
         problems.append("%s: the SessionStart hook has a matcher, so it does not fire at every start (a new session, "
                         "a resume, a clear, a compaction)" % SETTINGS)
     run = next_number(tree)[1]  # on a run's branch the text also says the next lesson number, about 200 characters
-    sizes = [len(start_text(lines, carried, picked, run=run, made=made, answered=answered)) for picked in (chosen, [])]
+    sizes = [len(start_text(lines, carried, picked, run=run, made=made, answered=answered, counts=counts(tree)))
+             for picked in (chosen, [])]
     for size, where in zip(sizes, ("this tree", "this tree without its product")):
         if size > CAP:
             problems.append("`./check --start` prints %d characters for %s, and past %d Claude Code gives a session "
@@ -600,6 +775,7 @@ def hook_problems(tree, lines, carried, chosen, made, answered):
 
 def check(tree, only_list=False):
     problems, lines, carried, chosen, on = record(tree)
+    separate(tree, lines, problems)
     files = lesson_files(tree, lines, problems)
     cases = case_files(tree, lines, problems)
     made = products(tree)
@@ -716,6 +892,19 @@ def no_product(tree):
     shutil.rmtree(os.path.join(tree, "product"))
 
 
+def card(tree, *numbers):
+    """The card of a product called shop, built elsewhere unless `beside` puts what is its own in this tree."""
+    write(tree, CARDS + "/shop.json", json.dumps(dict(zip([key for key, _ in CARD], ("shop", "run/001-shop", list(numbers), [], [])))))
+
+
+def beside(tree):
+    """The shop built in this tree: its surface, one lesson of its own with its file, and its label declared."""
+    write(tree, OWN_SURFACE, json.dumps({"label": "shop", "main": "product/app.py"}))
+    write(tree, OWN_LINES, line("0003", "shop", case=False))
+    write(tree, OWN + "/lessons/0003-x.md", GOOD_LESSON)
+    write(tree, DECLARED, "web pages\nshop\n")
+
+
 def remove(tree, name):
     os.remove(os.path.join(tree, name))
 
@@ -737,6 +926,9 @@ RIGHT = {
     # Since run 011 (L1101): a number is a run and a place in it.
     "the first lesson of run 12, in a tree with the record of run 12": (
         lambda t: third(t, "1201") or write(t, "runs/012-x.md", GOOD_RECORD % "012"), "in force 3 · not in force 0"),
+    # Since run 017 (L1701, L1702): a product's own is beside its build, and every tree keeps a card of each product.
+    "the card of a product built elsewhere, and none of its lessons": (lambda t: card(t, "L0009"), "lessons 2 · in force 2"),
+    "a product with what is its own beside it, and its card": (lambda t: beside(t) or card(t, "L0003"), "lessons 3 · in force 3"),
 }
 
 WRONG = {
@@ -790,6 +982,15 @@ WRONG = {
     "a lesson with no state": lambda t: write(t, "lessons/0002-x.md", GOOD_LESSON.split("## State")[0]),
     "a run record that does not state its measures": lambda t: third(t, "1201") or write(t, "runs/012-x.md", "# Run 012\n"),
     "a lesson of run 12 when the tree has the record of another run": lambda t: third(t, "1201") or write(t, "runs/013-x.md", GOOD_RECORD % "013"),
+    # Since run 017 (L1701, L1702). More wrong trees are in the cases of those two lessons.
+    "a product's own lesson listed where the product is not built": lambda t: card(t, "L0009") or write(
+        t, REST, line("0002", "web pages") + line("0003", "shop")) or write(t, "lessons/0003-x.md", GOOD_LESSON) or write(
+        t, "cases/0003-x", GOOD_CASE % "0003", True),
+    "a lesson under a number that is on a product's card": lambda t: card(t, "L0002"),
+    "what is a product's own, left in a tree with no product": lambda t: beside(t) or card(t, "L0003") or no_product(t),
+    "a product with what is its own beside it and no card": beside,
+    "a surface kept in the tree, outside the folder of the product's own": lambda t: card(t, "L0009") or write(
+        t, "surface/shop.json", json.dumps({"label": "shop", "main": "product/app.py"})),
 }
 
 NOT_CAUGHT = (
@@ -800,6 +1001,8 @@ NOT_CAUGHT = (
     "a case under a general label that only works on the product it was born in; "
     "a lesson numbered in the block of a run that is in the tree and is not the run that learned it, which only "
     "`./bring` can tell, from the branch that brings it; a lesson lost when two branches were put together by hand; "
+    "a rule of a product retold in prose where that product is not built, and anything in the history or on another "
+    "branch of the repository; a card that was right where its product is and was changed after; "
     "a state whose events are not what happened; a ruling written by a session and not heard from a person; a measure "
     "that is a number and is wrong")
 
@@ -852,6 +1055,8 @@ if __name__ == "__main__":
         number, why = next_number(here())
         print("%s\n%s" % (number, why) if number else why or "This tree is no git checkout: a run's number comes from its branch.")
         sys.exit(0 if number else 1)
+    if args[:1] == ["--card"] and len(args) < 3:
+        sys.exit(0 if write_card(here(), *args[1:]) else 1)
     if args == ["--states"]:
         sys.exit(0 if print_states(here()) else 1)
     if args == ["--measures"]:

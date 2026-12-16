@@ -43,7 +43,7 @@ def lesson(body):
 
 
 here = {word: 0 for word in STATES}
-for path in glob.glob("lessons/*.md"):
+for path in glob.glob("lessons/*.md") + glob.glob("own/lessons/*.md"):  # since run 017 a product's own are beside it (L1701)
     if state(path) not in here:
         fail("%s has the state %r, which is none of %s" % (path, state(path), ", ".join(STATES)))
     here[state(path)] += 1

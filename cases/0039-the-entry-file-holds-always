@@ -69,7 +69,8 @@ def named(out, off):
         fail("./check --lessons does not name, with its count, the label that is off: %s" % ", ".join(missing))
 
 
-want = sorted(line for _, labels, line in rest if labels & declared)
+mine = lines(os.path.join("own", "LESSONS.md"))  # since run 017 the product's own lessons are beside it (L1701)
+want = sorted(line for _, labels, line in rest + mine if labels & declared)
 code, got, out = printed()
 if code != 0 or got != want:
     fail("./check --lessons prints %d lesson lines for %s, and %d are in force besides `always`: %s"
@@ -81,7 +82,7 @@ here = len(out.encode("utf-8"))
 work = tempfile.mkdtemp()
 try:
     base = os.path.join(work, "base")
-    shutil.copytree(".", base, ignore=shutil.ignore_patterns(".git", "__pycache__", "node_modules", "*.db*", "product"))
+    shutil.copytree(".", base, ignore=shutil.ignore_patterns(".git", "__pycache__", "node_modules", "*.db*", "product", "own"))
     code, got, out = printed(cwd=base)
     if code != 0 or got:
         fail("without product/, ./check --lessons prints %d lesson lines: only `always` is in force there" % len(got))
