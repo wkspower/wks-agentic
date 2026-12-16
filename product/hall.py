@@ -501,6 +501,7 @@ def counted_list(conn, where, args, order, what, kept):
     """A list of bookings that only grows, or a search: its first 200 in this order, and how many there are."""
     count = conn.execute("SELECT COUNT(*) FROM bookings b JOIN rooms r ON r.id = b.room_id " + where, args).fetchone()[0]
     found = conn.execute(BOOKINGS + where + order + " LIMIT %d" % SHOWN, args).fetchall()
+    what = what[count == 1]
     said = "%d %s." % (count, what) if count <= SHOWN else "%d %s; the %s %d are shown. /export.json holds them all." % (count, what, kept, SHOWN)
     return '<p class="note">%s</p>' % said + (bookings_table(found) if found else "")
 
@@ -513,7 +514,7 @@ def upcoming_page(conn, query):
 
 def past_page(conn, query):
     body = counted_list(conn, "WHERE b.cancelled = 1 OR b.day < ?", (today().isoformat(),),
-                        " ORDER BY b.day DESC, b.starts DESC, b.id DESC", "bookings past or cancelled", "latest")
+                        " ORDER BY b.day DESC, b.starts DESC, b.id DESC", ("bookings past or cancelled", "booking past or cancelled"), "latest")
     return page("Past and cancelled bookings", body, "Past")
 
 
@@ -524,7 +525,7 @@ def search_page(conn, query):
         return page("Search by hirer", form % "", "Search")
     q = words(query, "q", "What is searched for", 1, 60)
     body = counted_list(conn, "WHERE instr(fold(b.hirer), ?) > 0", (q.casefold(),), " ORDER BY b.day, b.starts, b.id",
-                        "bookings match “%s”" % esc(q), "first")
+                        ("bookings match “%s”" % esc(q), "booking matches “%s”" % esc(q)), "first")
     return page("Search by hirer", form % esc(q) + body, "Search")
 
 
@@ -565,7 +566,7 @@ PAYMENTS = ("SELECT p.*, b.day, b.starts, b.ends, b.hirer, b.phone, r.name AS ro
 def payments_page(conn, query):
     count, total = conn.execute("SELECT COUNT(*), COALESCE(SUM(CASE WHEN voided = 0 THEN amount_cents END), 0) FROM payments").fetchone()
     found = conn.execute(PAYMENTS + "ORDER BY p.id DESC LIMIT %d" % SHOWN).fetchall()
-    said = "%d payments recorded" % count + ("; the latest %d are shown. /export.json holds them all." % SHOWN if count > SHOWN else ".")
+    said = "%d payment%s recorded" % (count, "" if count == 1 else "s") + ("; the latest %d are shown. /export.json holds them all." % SHOWN if count > SHOWN else ".")
     body = '<p class="note">%s Standing, the voided ones left out: %s.</p>' % (said, money(total))
     rows = []
     for p in found:
