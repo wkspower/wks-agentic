@@ -64,24 +64,13 @@ def cancelled_still_holds(shop, ask):
     return ask.send()
 
 
-swapped = set()
-
-
-@fault(None, r"/export\.json|/bookings/(\d+)/restore")
+@fault("POST", r"/bookings/(\d+)/restore")
 def comes_back_over_another(shop, ask, ident):
-    """A cancelled booking is brought back though another has its time."""
+    """A cancelled booking is said to be back though another has its time."""
     status, body = ask.send()
-    if ident and ask.method == "POST" and status == 400 and any(
-            row["id"] == int(ident) and row["cancelled"] for row in shop.state()["bookings"]) and len(live(shop)):
-        swapped.add(int(ident))
+    if status == 400 and any(row["id"] == int(ident) and row["cancelled"] for row in shop.state()["bookings"]):
+        shop.acted += 1
         return 303, ""
-    if ask.path == "/export.json" and swapped:
-        state = json.loads(body)
-        for row in state["bookings"]:
-            if row["id"] in swapped and row["cancelled"]:
-                row["cancelled"], row["cancelled_on"] = False, None
-                shop.acted += 1
-        body = json.dumps(state)
     return status, body
 
 

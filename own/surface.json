@@ -62,9 +62,9 @@
   "posts": [
    ["/rooms", {"name": "{60*W}", "capacity": "1000", "rate": "1000.00"}],
    ["/rooms", {"name": "{60*M}", "capacity": "1000", "rate": "999.99"}],
-   ["/bookings", {"room": "1", "day": "{today}", "start": "08:00", "end": "22:00", "hirer": "{60*W}", "phone": "+00 (000) 000-00-0000", "purpose": "{200*W}", "weeks": "2"}],
-   ["/bookings", {"room": "2", "day": "{today}", "start": "08:00", "end": "22:00", "hirer": "{60*M}", "phone": "+00 (000) 000-00-0000", "purpose": "{200*M}", "weeks": "1"}],
-   ["/bookings", {"room": "2", "day": "{today+1}", "start": "08:00", "end": "22:00", "hirer": "{60*W}", "phone": "+00 (000) 000-00-0000", "purpose": "{200*W}", "weeks": "1"}],
+   ["/bookings", {"room": "1", "day": "{today}", "start": "08:00", "end": "22:00", "hirer": "{60*W}", "phone": "+00 (000) 000-000000", "purpose": "{200*W}", "weeks": "2"}],
+   ["/bookings", {"room": "2", "day": "{today}", "start": "08:00", "end": "22:00", "hirer": "{60*M}", "phone": "+00 (000) 000-000000", "purpose": "{200*M}", "weeks": "1"}],
+   ["/bookings", {"room": "2", "day": "{today+1}", "start": "08:00", "end": "22:00", "hirer": "{60*W}", "phone": "+00 (000) 000-000000", "purpose": "{200*W}", "weeks": "1"}],
    ["/payments", {"booking": "1"}],
    ["/payments", {"booking": "3"}],
    ["/bookings/4/cancel", {}]
@@ -73,8 +73,8 @@
  },
  "words": {
   "posts": [
-   ["/rooms", {"name": "The Old School Room On The Upper Floor Beside The Kitchen", "capacity": "80", "rate": "12.50"}],
-   ["/rooms", {"name": "Small Meeting Room At The Back Of The Building", "capacity": "12", "rate": "6.00"}],
+   ["/rooms", {"name": "The Old School Room Upstairs", "capacity": "80", "rate": "12.50"}],
+   ["/rooms", {"name": "Small Meeting Room At The Back", "capacity": "12", "rate": "6.00"}],
    ["/bookings", {"room": "1", "day": "{today}", "start": "09:00", "end": "10:00", "hirer": "The Parish Council Of Saint Mary", "phone": "555 0101", "purpose": "The monthly meeting of the parish council with tea and biscuits served after the minutes are read and the accounts are passed", "weeks": "1"}],
    ["/bookings", {"room": "1", "day": "{today}", "start": "12:00", "end": "13:30", "hirer": "Mothers And Toddlers Of The Village", "phone": "555 0102", "purpose": "Play morning", "weeks": "1"}],
    ["/bookings", {"room": "2", "day": "{today}", "start": "15:00", "end": "17:00", "hirer": "Friends Of The Old Library", "phone": "555 0103", "purpose": "Committee", "weeks": "1"}],
@@ -88,8 +88,8 @@
   "posts": [
    ["/rooms", {"name": "{60*W}", "capacity": "1000", "rate": "1000.00"}],
    ["/rooms", {"name": "{60*M}", "capacity": "1000", "rate": "999.99"}],
-   ["/bookings", {"room": "1", "day": "{today}", "start": "08:00", "end": "10:00", "hirer": "{60*W}", "phone": "+00 (000) 000-00-0000", "purpose": "{200*W}", "weeks": "1"}],
-   ["/bookings", {"room": "2", "day": "{today}", "start": "08:00", "end": "10:00", "hirer": "{60*M}", "phone": "+00 (000) 000-00-0000", "purpose": "{200*M}", "weeks": "1"}],
+   ["/bookings", {"room": "1", "day": "{today}", "start": "08:00", "end": "10:00", "hirer": "{60*W}", "phone": "+00 (000) 000-000000", "purpose": "{200*W}", "weeks": "1"}],
+   ["/bookings", {"room": "2", "day": "{today}", "start": "08:00", "end": "10:00", "hirer": "{60*M}", "phone": "+00 (000) 000-000000", "purpose": "{200*M}", "weeks": "1"}],
    ["/bookings", {"room": "1", "day": "{today}", "start": "12:00", "end": "14:00", "hirer": "{60*W}", "phone": "555 0100", "purpose": "", "weeks": "1"}],
    ["/bookings", {"room": "2", "day": "{today}", "start": "12:00", "end": "14:00", "hirer": "{60*M}", "phone": "555 0100", "purpose": "", "weeks": "1"}],
    ["/bookings", {"room": "1", "day": "{today}", "start": "16:00", "end": "18:00", "hirer": "{60*W}", "phone": "555 0100", "purpose": "", "weeks": "1"}],
@@ -141,8 +141,8 @@
   "posts": [
    ["/rooms", {"name": "The Old School Room Upstairs", "capacity": "1000", "rate": "1000.00"}],
    ["/rooms", {"name": "Small Meeting Room At The Back", "capacity": "12", "rate": "999.99"}],
-   ["/bookings", {"room": "1", "day": "{today}", "start": "08:00", "end": "22:00", "hirer": "The Parish Council Of Saint Mary", "phone": "+00 (000) 000-00-0000", "purpose": "The monthly meeting of the parish council with tea and biscuits served after the minutes are read and the accounts are passed by all those present", "weeks": "2"}],
-   ["/bookings", {"room": "2", "day": "{today}", "start": "08:00", "end": "22:00", "hirer": "Mothers And Toddlers Of The Village", "phone": "+00 (000) 000-00-0000", "purpose": "Play morning with songs", "weeks": "2"}],
+   ["/bookings", {"room": "1", "day": "{today}", "start": "08:00", "end": "22:00", "hirer": "The Parish Council Of Saint Mary", "phone": "+00 (000) 000-000000", "purpose": "The monthly meeting of the parish council with tea and biscuits served after the minutes are read and the accounts are passed by all those present", "weeks": "2"}],
+   ["/bookings", {"room": "2", "day": "{today}", "start": "08:00", "end": "22:00", "hirer": "Mothers And Toddlers Of The Village", "phone": "+00 (000) 000-000000", "purpose": "Play morning with songs", "weeks": "2"}],
    ["/bookings", {"room": "2", "day": "{today+1}", "start": "09:30", "end": "21:30", "hirer": "Friends Of The Old Library", "phone": "555 0103", "purpose": "Committee", "weeks": "1"}],
    ["/payments", {"booking": "1"}],
    ["/payments", {"booking": "3"}],
@@ -212,7 +212,7 @@
   ]
  },
  "lists": {
-  "posts": [["/rooms", {"name": "Main Hall", "capacity": "120", "rate": "10.00"}]],
+  "posts": [["/rooms", {"name": "Main Hall", "capacity": "120", "rate": "7.00"}]],
   "search": {"page": "/search?q=match", "table": "bookings", "row": "id=\"booking-(\\d+)\"",
              "each": [["/bookings", {"room": "1", "day": "{today+{n}}", "start": "09:00", "end": "10:00", "hirer": "Match {nnn}", "phone": "555 0100", "purpose": "", "weeks": "1"}]],
              "other": [["/bookings", {"room": "1", "day": "{today+1}", "start": "12:00", "end": "13:00", "hirer": "Nobody Else", "phone": "555 0100", "purpose": "", "weeks": "1"}]]},

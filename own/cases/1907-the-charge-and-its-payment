@@ -100,8 +100,6 @@ def the_charge_follows_the_rate(shop, ask, ident):
     status, body = ask.send()
     for row in shop.state()["bookings"] if status == 303 else []:
         if row["room_id"] == int(ident) and not row["cancelled"]:
-            shop.real("POST", "/bookings/%d/edit" % row["id"], [("room", row["room_id"]), ("day", row["day"]), ("start", row["start"]),
-                      ("end", row["start"]), ("hirer", row["hirer"]), ("phone", row["phone"]), ("purpose", row["purpose"])])
             for end in ("22:00", row["end"]):
                 moved = shop.real("POST", "/bookings/%d/edit" % row["id"], [("room", row["room_id"]), ("day", row["day"]), ("start", row["start"]),
                                   ("end", end), ("hirer", row["hirer"]), ("phone", row["phone"]), ("purpose", row["purpose"])])

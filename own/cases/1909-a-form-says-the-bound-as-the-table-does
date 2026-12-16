@@ -1,0 +1,75 @@
+#!/usr/bin/env python3
+"""Case of lesson L1909 (own/lessons/1909-a-form-says-the-bound-as-the-table-does.md).
+Origin: run 019, 2026-12-16. Read in a screenshot at 390 px with every case passing, the booking form
+said of the phone "5 to 20 digits", and the table of bounds says 5 to 20 characters.
+Reads the table of L1902 and the label around every input a person types into, on the pages the
+surface names for its examples: the label holds the bound of the input's row, word for word.
+Run from the repository root."""
+import glob
+import html
+import re
+import sys
+
+sys.path.insert(0, ".")
+import caselib
+from caselib import fault, run
+
+SURFACE = caselib.product("hall booking")
+TYPED, PAGES, SEED = SURFACE["bounds"]["typed"], SURFACE["examples"]["pages"], SURFACE["examples"]["seed"]
+LABEL = re.compile(r"<label>(.*?)<(?:input|textarea)\b([^>]*)>", re.S)
+
+
+def table():
+    """Input -> bound, from the one table of the lesson of bounds."""
+    found = {}
+    with open(glob.glob("own/lessons/1902-*.md")[0], encoding="utf-8") as handle:
+        for line in handle:
+            cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+            if line.startswith("|") and len(cells) == 2 and cells[0] not in ("Input", "---"):
+                found[cells[0]] = cells[1]
+    return found
+
+
+def checks(shop):
+    bounds = table()
+    shop.expect(len(bounds) >= 10, "the table of bounds has %d rows" % len(bounds))
+    for path, fields in SEED:
+        shop.post(303, path, **fields)
+    seen = set()
+    for page in PAGES:
+        status, body = shop.request("GET", page)
+        shop.expect(status == 200, "GET %s answered %d" % (page, status))
+        for words, attributes in LABEL.findall(body):
+            if 'type="hidden"' in attributes:
+                continue
+            name = re.search(r'name="([^"]+)"', attributes).group(1)
+            said = " ".join(html.unescape(re.sub(r"<[^>]+>", " ", words)).split())
+            rows = TYPED[name] if isinstance(TYPED[name], list) else [TYPED[name]]
+            shop.expect(any(bounds[row] in said for row in rows), "on %s the label of '%s' says \"%s\", and its row of the table says \"%s\""
+                        % (page, name, said, "\" or \"".join(bounds[row] for row in rows)))
+            seen.add(name)
+    shop.expect(seen == set(TYPED), "no label was read for: %s" % ", ".join(sorted(set(TYPED) - seen)))
+
+
+@fault("GET", "/book")
+def digits_for_characters(shop, ask):
+    """The label of the phone gives its bound in other words than the table: the first build of run 019."""
+    status, body = ask.send()
+    changed = re.sub(r"(<label>Phone[^<]*?)characters", r"\1digits", body)
+    shop.acted += changed != body
+    return status, changed
+
+
+@fault("GET", "/rooms")
+def a_number_left_out(shop, ask):
+    """A label gives one end of its bound and leaves out the other."""
+    status, body = ask.send()
+    changed = body.replace("1 to 1000", "up to 1000")
+    shop.acted += changed != body
+    return status, changed
+
+
+run(checks, wrong=[
+    ("the phone is said to be digits", digits_for_characters),
+    ("a label leaves out one end of its bound", a_number_left_out),
+])

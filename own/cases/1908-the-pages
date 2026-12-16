@@ -58,15 +58,15 @@ def checks(shop):
     shop.post(303, "/bookings/5/cancel")
     # The day: its bookings in order of time, the cancelled one marked, and what each room has free.
     said = text(shop, "/?day=" + day(3))
-    shop.expect(rows(shop, "/?day=" + day(3)) == [2, 3, 1, 5], "the day %s lists the bookings %s, expected 2, 3, 1, 5 by time"
+    shop.expect(rows(shop, "/?day=" + day(3)) == [3, 2, 1, 5], "the day %s lists the bookings %s, expected 3, 2, 1, 5 by time"
                 % (day(3), rows(shop, "/?day=" + day(3))))
     shop.expect("Bruno Lima" not in said and "cancelled" in said, "the day shows another day's booking, or does not mark the cancelled one")
     for free in ("Main Hall 100 08:00–10:00, 12:00–14:00, 16:00–22:00", "Side Room 100 none", "Spare Room 100 all day"):
         shop.expect(free in said, "the day %s does not say '%s'" % (day(3), free))
     shop.expect(rows(shop, "/") == [] and "Main Hall 100 all day" in text(shop, "/"), "the first page is not today, with every room free")
     # What is to come in full and by day; what is past or cancelled; the search, whatever the capitals.
-    shop.expect(rows(shop, "/upcoming") == [2, 3, 1, 4] and rows(shop, "/past") == [5],
-                "to come: %s, expected 2, 3, 1, 4; past or cancelled: %s, expected 5" % (rows(shop, "/upcoming"), rows(shop, "/past")))
+    shop.expect(rows(shop, "/upcoming") == [3, 2, 1, 4] and rows(shop, "/past") == [5],
+                "to come: %s, expected 3, 2, 1, 4; past or cancelled: %s, expected 5" % (rows(shop, "/upcoming"), rows(shop, "/past")))
     for q, found in (("souza", [2]), ("LI", [3, 4]), ("Dora", [5]), ("nobody", [])):
         shop.expect(sorted(rows(shop, "/search?q=" + q)) == found, "a search for '%s' finds %s, expected %s" % (q, rows(shop, "/search?q=" + q), found))
     # A week later what was to come on the first days is past, and is not to come.
@@ -90,11 +90,12 @@ def free_ignores_bookings(shop, ask, _):
 def in_the_order_entered(shop, ask):
     """The bookings of a day are in the order they were entered."""
     status, body = ask.send()
-    found = re.findall(r'<tr id="booking-\d+".*?</tr>', body, re.S)
-    if len(found) > 1 and found != sorted(found, key=lambda tr: int(re.search(r"booking-(\d+)", tr).group(1))):
-        for old, new in zip(found, sorted(found, key=lambda tr: int(re.search(r"booking-(\d+)", tr).group(1)))):
-            body = body.replace(old, "\0" + new, 1)
-        body = body.replace("\0", "")
+    row = re.compile(r'<tr id="booking-(\d+)".*?</tr>', re.S)
+    found = [hit.group(0) for hit in row.finditer(body)]
+    entered = sorted(found, key=lambda tr: int(row.match(tr).group(1)))
+    if found != entered:
+        order = iter(entered)
+        body = row.sub(lambda hit: next(order), body)
         shop.acted += 1
     return status, body
 

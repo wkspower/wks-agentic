@@ -12,3 +12,4 @@ its name, they are kept beside its build and in no other tree (L1401, L1701).
 - **L1906** [hall booking] A booking is confirmed when made; cancelling it frees its time and keeps it on record, and it comes back only while that time is still free.
 - **L1907** [hall booking] A booking's charge is its room's rate for its time, half a cent rounded up, set when its room, day or time is set; a payment is of that charge, one standing per booking, and while it stands the room, day and time stay and the booking is not cancelled.
 - **L1908** [hall booking] The first page is one day: its bookings in order of time and what each room has free; what is to come, what is past or cancelled, a search by hirer whatever the capitals, the rooms and the payments have a page each.
+- **L1909** [hall booking] Where a form says the bound of what is typed into it, it says it in the words of the table of bounds.
