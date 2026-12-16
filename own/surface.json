@@ -306,5 +306,22 @@
    {"list": "/sales", "page": "/sales/1/void", "shows": ["7.05", "Cheese roll", "Ana Lima"], "table": "sales", "id": 1, "field": "voided", "after": true},
    {"list": "/accounts/1", "page": "/movements/2/void", "shows": ["3.00", "Ana Lima"], "table": "movements", "id": 2, "field": "voided", "after": true}
   ]
+ },
+ "recorded": {
+  "clock": ["--today", "{day}"],
+  "says": "today",
+  "posts": [
+   ["/items", {"name": "Cheese roll", "category": "Food", "price": "2.35"}],
+   ["/accounts", {"name": "Ana Lima", "kind": "pupil", "class": "7B", "card": "1001"}]
+  ],
+  "records": [
+   {"what": "a top-up", "page": "/accounts/1", "post": "/accounts/1/topup", "form": {"amount": "10.00"}, "rows": [{"table": "movements", "fields": ["day"]}]},
+   {"what": "a sale", "page": "/", "post": "/sales", "form": [["item_id", "1"], ["qty", "2"], ["given", "10.00"]], "rows": [{"table": "sales", "fields": ["day"]}]},
+   {"what": "the void of a sale", "page": "/sales/1/void", "post": "/sales/1/void", "rows": [{"table": "sales", "id": 1, "fields": ["voided_day"]}]}
+  ],
+  "chosen": [
+   {"form": "/day", "input": "date", "is": "the day whose totals the page shows, chosen to look at and recorded nowhere"}
+  ],
+  "pages": ["/", "/items", "/items/1/edit", "/accounts", "/accounts/1", "/accounts/1/edit", "/sales", "/sales/1", "/day"]
  }
 }

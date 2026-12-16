@@ -23,7 +23,8 @@ have not read this file. On which day a void counts, and that an earlier day
 can be opened, are the builder's; the person has not seen them.
 
 ## State
-candidate · asked before: the server sets every date
+local · carried by: L1801
+Until run 018 a candidate, as this product's answer to the question "the server sets every date", asked before of other products. The question was ruled on: the ruling and the person's words are in `rulings/2026-12-16-second-queue.md`. What the products share, that the day something is recorded comes from the server's clock and no form asks for it, is carried as practice by L1801, whose case is general. This lesson stays in force for this product and keeps what is its alone: the page of a day and what it adds up, the cash expected in the drawer, and on which day a void counts. None of that is in L1801.
 - school canteen: the person's answer, run 012 (answer 12)
 
 ## What would be a regression
