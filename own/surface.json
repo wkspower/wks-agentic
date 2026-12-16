@@ -1,0 +1,2207 @@
+{
+ "label": "tool hire",
+ "main": "product/toolhire.py",
+ "one": {
+  "table": "customers",
+  "fields": {
+   "name": "Ana Lima",
+   "phone": "555 0101",
+   "id_ref": "Driving licence 12345678",
+   "company": ""
+  },
+  "shows": "name"
+ },
+ "examples": {
+  "seed": [
+   [
+    "/tools",
+    {
+     "name": "Cement mixer",
+     "rate": "18.50",
+     "deposit": "50.00"
+    }
+   ],
+   [
+    "/units",
+    {
+     "tool_id": "1",
+     "number": "0041",
+     "note": ""
+    }
+   ],
+   [
+    "/customers",
+    {
+     "name": "Ana Lima",
+     "phone": "555 0101",
+     "id_ref": "Driving licence 12345678",
+     "company": ""
+    }
+   ]
+  ],
+  "pages": [
+   "/",
+   "/tools",
+   "/tools?q=mixer",
+   "/tools/1",
+   "/tools/1/edit",
+   "/units/1/edit",
+   "/customers",
+   "/customers?q=lima",
+   "/customers/1",
+   "/customers/1/edit",
+   "/hires",
+   "/overdue",
+   "/ended",
+   "/day"
+  ],
+  "filler": {
+   "q": "",
+   "name": "Someone",
+   "rate": "1.00",
+   "deposit": "0",
+   "tool_id": "1",
+   "number": "F1",
+   "note": "",
+   "phone": "555 0000",
+   "id_ref": "ID 1",
+   "company": "",
+   "customer_id": "1",
+   "unit": "0041",
+   "days": "1",
+   "method": "cash"
+  },
+  "least": 20,
+  "refused": {
+   "name": "a phone written with a space in it is refused",
+   "path": "/customers(/\\d+/edit)?",
+   "field": "phone",
+   "pattern": " "
+  }
+ },
+ "walk": {
+  "nav": [
+   "Desk",
+   "Out",
+   "Overdue",
+   "Ended",
+   "Tools",
+   "Customers",
+   "Day"
+  ],
+  "steps": [
+   [
+    "goto",
+    "/tools"
+   ],
+   [
+    "fill",
+    "form[method=post][action=\"/tools\"] input[name=name]",
+    "Cement <mixer> & stand"
+   ],
+   [
+    "fill",
+    "form[method=post][action=\"/tools\"] input[name=rate]",
+    "18.50"
+   ],
+   [
+    "fill",
+    "form[method=post][action=\"/tools\"] input[name=deposit]",
+    "50.00"
+   ],
+   [
+    "submit",
+    "form[method=post][action=\"/tools\"]"
+   ],
+   [
+    "see",
+    [
+     "Cement <mixer> & stand",
+     "18.50, tax included",
+     "No unit yet"
+    ],
+    "the new tool's page is not shown after it is added, or its name was not escaped"
+   ],
+   [
+    "fill",
+    "form[action=\"/units\"] input[name=number]",
+    "0042"
+   ],
+   [
+    "fill",
+    "form[action=\"/units\"] input[name=note]",
+    "New <drum>"
+   ],
+   [
+    "submit",
+    "form[action=\"/units\"]"
+   ],
+   [
+    "see",
+    [
+     "0042",
+     "available",
+     "1 unit.",
+     "New <drum>"
+    ],
+    "the new unit is not on its tool's page"
+   ],
+   [
+    "goto",
+    "/customers"
+   ],
+   [
+    "fill",
+    "form[method=post][action=\"/customers\"] input[name=name]",
+    "Ana <Lima>"
+   ],
+   [
+    "fill",
+    "form[method=post][action=\"/customers\"] input[name=phone]",
+    "555 0101"
+   ],
+   [
+    "fill",
+    "form[method=post][action=\"/customers\"] input[name=id_ref]",
+    "Driving licence 12345678"
+   ],
+   [
+    "submit",
+    "form[method=post][action=\"/customers\"]"
+   ],
+   [
+    "see",
+    [
+     "Ana <Lima>",
+     "Nothing is out with this customer",
+     "0 units out of 5 at most"
+    ],
+    "the new customer's page is not shown, or the name was not escaped"
+   ],
+   [
+    "unchosen",
+    "form[action=\"/hires\"] select",
+    1,
+    "how the deposit is paid is chosen in advance on the hire form"
+   ],
+   [
+    "fill",
+    "form[action=\"/hires\"] input[name=unit]",
+    "0042"
+   ],
+   [
+    "fill",
+    "form[action=\"/hires\"] input[name=days]",
+    "3"
+   ],
+   [
+    "select",
+    "form[action=\"/hires\"] select[name=method]",
+    "cash"
+   ],
+   [
+    "submit",
+    "form[action=\"/hires\"]"
+   ],
+   [
+    "see",
+    [
+     "Hire #1",
+     "Deposit of 50.00 taken in cash",
+     "55.50",
+     "after 3 days asked for"
+    ],
+    "the new hire's page does not say the deposit to take and the expected charge"
+   ],
+   [
+    "goto",
+    "/hires"
+   ],
+   [
+    "see",
+    [
+     "1 hire out",
+     "Cement <mixer> & stand",
+     "unit 0042",
+     "Ana <Lima>"
+    ],
+    "the hire is not on the list of what is out"
+   ],
+   [
+    "goto",
+    "/tools"
+   ],
+   [
+    "see",
+    [
+     "0 of 1 available"
+    ],
+    "the catalogue does not say that the tool's only unit is out"
+   ],
+   [
+    "goto",
+    "/hires"
+   ],
+   [
+    "submit",
+    "form[action=\"/hires/1/return\"]"
+   ],
+   [
+    "see",
+    [
+     "Give back 31.50 in cash",
+     "the deposit of 50.00 less the charge of 18.50",
+     "1 day kept"
+    ],
+    "after Returned the page does not say what to give back"
+   ],
+   [
+    "count",
+    "main form[action$=\"/return\"]",
+    0,
+    "a returned hire still has its Returned button"
+   ],
+   [
+    "goto",
+    "/hires"
+   ],
+   [
+    "see",
+    [
+     "0 hires out",
+     "Nothing is out"
+    ],
+    "after Returned the hire is still on the list of what is out"
+   ],
+   [
+    "goto",
+    "/ended"
+   ],
+   [
+    "see",
+    [
+     "1 ended hire",
+     "returned",
+     "18.50"
+    ],
+    "the returned hire is not on the list of ended hires"
+   ],
+   [
+    "follow",
+    "main a.btn[href=\"/hires/1\"]"
+   ],
+   [
+    "follow",
+    "main a[href=\"/hires/1/void\"]"
+   ],
+   [
+    "see",
+    [
+     "Void hire #1?",
+     "18.50 will be given back in cash"
+    ],
+    "the question before a void does not show what it gives back"
+   ],
+   [
+    "submit",
+    "form[action=\"/hires/1/void\"]"
+   ],
+   [
+    "see",
+    [
+     "Voided on",
+     "18.50 was given back in cash"
+    ],
+    "the voided hire does not say so"
+   ],
+   [
+    "count",
+    "main a[href=\"/hires/1/void\"]",
+    0,
+    "a voided hire still offers a void"
+   ],
+   [
+    "goto",
+    "/tools/1"
+   ],
+   [
+    "follow",
+    "main a[href=\"/tools/1/edit\"]"
+   ],
+   [
+    "value",
+    "form[action=\"/tools/1/edit\"] input[name=name]",
+    "Cement <mixer> & stand",
+    "the form to correct a tool does not hold its name"
+   ],
+   [
+    "value",
+    "form[action=\"/tools/1/edit\"] input[name=rate]",
+    "18.50",
+    "the form to correct a tool does not hold its rate"
+   ],
+   [
+    "fill",
+    "form[action=\"/tools/1/edit\"] input[name=name]",
+    "Cement mixer"
+   ],
+   [
+    "fill",
+    "form[action=\"/tools/1/edit\"] input[name=rate]",
+    "19"
+   ],
+   [
+    "submit",
+    "form[action=\"/tools/1/edit\"]"
+   ],
+   [
+    "see",
+    [
+     "Cement mixer",
+     "19.00, tax included"
+    ],
+    "the corrected tool is not shown"
+   ],
+   [
+    "submit",
+    "form[action=\"/units/1/withdraw\"]"
+   ],
+   [
+    "see",
+    [
+     "withdrawn",
+     "Back in use"
+    ],
+    "a withdrawn unit does not say so, or cannot be put back"
+   ],
+   [
+    "goto",
+    "/tools"
+   ],
+   [
+    "fill",
+    "form[method=get][action=\"/tools\"] input[name=q]",
+    "0042"
+   ],
+   [
+    "submit",
+    "form[method=get][action=\"/tools\"]"
+   ],
+   [
+    "see",
+    [
+     "1 matching tool",
+     "Cement mixer"
+    ],
+    "searching for a unit number does not find its tool"
+   ],
+   [
+    "goto",
+    "/customers/1"
+   ],
+   [
+    "submit",
+    "form[action=\"/customers/1/bar\"]"
+   ],
+   [
+    "see",
+    [
+     "This customer is barred and gets no new hire",
+     "Lift the bar"
+    ],
+    "a barred customer's page does not say so"
+   ],
+   [
+    "count",
+    "form[action=\"/hires\"]",
+    0,
+    "a barred customer is still offered the hire form"
+   ],
+   [
+    "follow",
+    "main a[href=\"/customers/1/edit\"]"
+   ],
+   [
+    "value",
+    "form[action=\"/customers/1/edit\"] input[name=phone]",
+    "555 0101",
+    "the form to correct a customer does not hold the phone"
+   ],
+   [
+    "goto",
+    "/day"
+   ],
+   [
+    "see",
+    [
+     "Deposits taken",
+     "50.00",
+     "Given back for voids",
+     "18.50",
+     "Cash the drawer should have gained: 0.00"
+    ],
+    "the day's page does not add up the deposit, the return and the void"
+   ]
+  ],
+  "chosen": [
+   {
+    "name": "cash is chosen in advance on the hire form",
+    "select": "form[action=\"/hires\"] select[name=method]"
+   }
+  ]
+ },
+ "long": {
+  "posts": [
+   [
+    "/tools",
+    {
+     "name": "Cement mixer 140 litre electric with stand and paddle",
+     "rate": "18.50",
+     "deposit": "50.00"
+    }
+   ],
+   [
+    "/tools",
+    {
+     "name": "Hammer drill SDS plus with carrying case and chisels",
+     "rate": "12.00",
+     "deposit": "30.00"
+    }
+   ],
+   [
+    "/units",
+    {
+     "tool_id": "1",
+     "number": "0041",
+     "note": ""
+    }
+   ],
+   [
+    "/units",
+    {
+     "tool_id": "1",
+     "number": "0042",
+     "note": ""
+    }
+   ],
+   [
+    "/units",
+    {
+     "tool_id": "1",
+     "number": "0043",
+     "note": "New drum fitted in November, runs a little loud"
+    }
+   ],
+   [
+    "/units",
+    {
+     "tool_id": "2",
+     "number": "0101",
+     "note": ""
+    }
+   ],
+   [
+    "/units",
+    {
+     "tool_id": "2",
+     "number": "0102",
+     "note": ""
+    }
+   ],
+   [
+    "/units",
+    {
+     "tool_id": "2",
+     "number": "0103",
+     "note": ""
+    }
+   ],
+   [
+    "/customers",
+    {
+     "name": "Maria Aparecida de Souza Albuquerque",
+     "phone": "+55 (11) 91234-5678 - 4002 892",
+     "id_ref": "Driving licence 12345678 issued 2019",
+     "company": "Albuquerque Building and Renovation Limited"
+    }
+   ],
+   [
+    "/customers",
+    {
+     "name": "Bo Li",
+     "phone": "555 0102",
+     "id_ref": "Passport X1234567",
+     "company": ""
+    }
+   ],
+   [
+    "/hires",
+    {
+     "customer_id": "1",
+     "unit": "0041",
+     "days": "3",
+     "method": "cash"
+    }
+   ],
+   [
+    "/hires",
+    {
+     "customer_id": "1",
+     "unit": "0101",
+     "days": "2",
+     "method": "card"
+    }
+   ],
+   [
+    "/hires",
+    {
+     "customer_id": "2",
+     "unit": "0042",
+     "days": "1",
+     "method": "cash"
+    }
+   ],
+   [
+    "/hires",
+    {
+     "customer_id": "2",
+     "unit": "0102",
+     "days": "5",
+     "method": "card"
+    }
+   ],
+   {
+    "restart": [
+     "--today",
+     "{today+20}"
+    ]
+   },
+   [
+    "/hires/3/return",
+    {}
+   ],
+   [
+    "/hires/4/damaged",
+    {}
+   ],
+   [
+    "/hires",
+    {
+     "customer_id": "2",
+     "unit": "0043",
+     "days": "2",
+     "method": "cash"
+    }
+   ],
+   [
+    "/tools",
+    {
+     "name": "{80*W}",
+     "rate": "1000.00",
+     "deposit": "5000.00"
+    }
+   ],
+   [
+    "/tools",
+    {
+     "name": "{80*i}",
+     "rate": "0.01",
+     "deposit": "0"
+    }
+   ],
+   [
+    "/units",
+    {
+     "tool_id": "3",
+     "number": "{12*W}",
+     "note": "{500*W}"
+    }
+   ],
+   [
+    "/units",
+    {
+     "tool_id": "3",
+     "number": "{12*M}",
+     "note": "{500*i}"
+    }
+   ],
+   [
+    "/units",
+    {
+     "tool_id": "4",
+     "number": "X1",
+     "note": ""
+    }
+   ],
+   [
+    "/customers",
+    {
+     "name": "{80*W}",
+     "phone": "{30*9}",
+     "id_ref": "{40*W}",
+     "company": "{80*M}"
+    }
+   ],
+   [
+    "/customers",
+    {
+     "name": "{80*M}",
+     "phone": "+55 (11) 91234-5678",
+     "id_ref": "{40*i}",
+     "company": "{80*W}"
+    }
+   ],
+   [
+    "/hires",
+    {
+     "customer_id": "3",
+     "unit": "{12*W}",
+     "days": "90",
+     "method": "cash"
+    }
+   ],
+   [
+    "/hires",
+    {
+     "customer_id": "3",
+     "unit": "X1",
+     "days": "90",
+     "method": "card"
+    }
+   ],
+   [
+    "/hires",
+    {
+     "customer_id": "4",
+     "unit": "{12*M}",
+     "days": "1",
+     "method": "cash"
+    }
+   ]
+  ],
+  "pages": [
+   "/",
+   "/hires",
+   "/overdue",
+   "/ended",
+   "/tools",
+   "/tools?q=W",
+   "/tools/1",
+   "/tools/3",
+   "/tools/3/edit",
+   "/units/7/edit",
+   "/customers",
+   "/customers?q=M",
+   "/customers/1",
+   "/customers/3",
+   "/customers/3/edit",
+   "/hires/1",
+   "/hires/3",
+   "/hires/6",
+   "/hires/6/void",
+   "/hires/99999",
+   "/hires/1/return",
+   "/day",
+   "/tools?q={101*q}",
+   "/nowhere"
+  ]
+ },
+ "words": {
+  "posts": [
+   [
+    "/tools",
+    {
+     "name": "Cement mixer 140 litre electric with stand and paddle",
+     "rate": "18.50",
+     "deposit": "50.00"
+    }
+   ],
+   [
+    "/tools",
+    {
+     "name": "Hammer drill SDS plus with carrying case and chisels",
+     "rate": "12.00",
+     "deposit": "30.00"
+    }
+   ],
+   [
+    "/units",
+    {
+     "tool_id": "1",
+     "number": "0041",
+     "note": ""
+    }
+   ],
+   [
+    "/units",
+    {
+     "tool_id": "1",
+     "number": "0042",
+     "note": ""
+    }
+   ],
+   [
+    "/units",
+    {
+     "tool_id": "1",
+     "number": "0043",
+     "note": "New drum fitted in November, runs a little loud"
+    }
+   ],
+   [
+    "/units",
+    {
+     "tool_id": "2",
+     "number": "0101",
+     "note": ""
+    }
+   ],
+   [
+    "/units",
+    {
+     "tool_id": "2",
+     "number": "0102",
+     "note": ""
+    }
+   ],
+   [
+    "/units",
+    {
+     "tool_id": "2",
+     "number": "0103",
+     "note": ""
+    }
+   ],
+   [
+    "/customers",
+    {
+     "name": "Maria Aparecida de Souza Albuquerque",
+     "phone": "+55 (11) 91234-5678 - 4002 892",
+     "id_ref": "Driving licence 12345678 issued 2019",
+     "company": "Albuquerque Building and Renovation Limited"
+    }
+   ],
+   [
+    "/customers",
+    {
+     "name": "Bo Li",
+     "phone": "555 0102",
+     "id_ref": "Passport X1234567",
+     "company": ""
+    }
+   ],
+   [
+    "/hires",
+    {
+     "customer_id": "1",
+     "unit": "0041",
+     "days": "3",
+     "method": "cash"
+    }
+   ],
+   [
+    "/hires",
+    {
+     "customer_id": "1",
+     "unit": "0101",
+     "days": "2",
+     "method": "card"
+    }
+   ],
+   [
+    "/hires",
+    {
+     "customer_id": "2",
+     "unit": "0042",
+     "days": "1",
+     "method": "cash"
+    }
+   ],
+   [
+    "/hires",
+    {
+     "customer_id": "2",
+     "unit": "0102",
+     "days": "5",
+     "method": "card"
+    }
+   ],
+   {
+    "restart": [
+     "--today",
+     "{today+20}"
+    ]
+   },
+   [
+    "/hires/3/return",
+    {}
+   ],
+   [
+    "/hires/4/damaged",
+    {}
+   ],
+   [
+    "/hires",
+    {
+     "customer_id": "2",
+     "unit": "0043",
+     "days": "2",
+     "method": "cash"
+    }
+   ]
+  ],
+  "pages": [
+   "/hires",
+   "/overdue",
+   "/ended",
+   "/tools",
+   "/tools/1",
+   "/customers",
+   "/customers/1",
+   "/day"
+  ],
+  "cells": 300
+ },
+ "actions": {
+  "posts": [
+   [
+    "/tools",
+    {
+     "name": "Cement mixer 140 litre electric with stand and paddle",
+     "rate": "18.50",
+     "deposit": "50.00"
+    }
+   ],
+   [
+    "/tools",
+    {
+     "name": "Hammer drill SDS plus with carrying case and chisels",
+     "rate": "12.00",
+     "deposit": "30.00"
+    }
+   ],
+   [
+    "/units",
+    {
+     "tool_id": "1",
+     "number": "0041",
+     "note": ""
+    }
+   ],
+   [
+    "/units",
+    {
+     "tool_id": "1",
+     "number": "0042",
+     "note": ""
+    }
+   ],
+   [
+    "/units",
+    {
+     "tool_id": "1",
+     "number": "0043",
+     "note": "New drum fitted in November, runs a little loud"
+    }
+   ],
+   [
+    "/units",
+    {
+     "tool_id": "2",
+     "number": "0101",
+     "note": ""
+    }
+   ],
+   [
+    "/units",
+    {
+     "tool_id": "2",
+     "number": "0102",
+     "note": ""
+    }
+   ],
+   [
+    "/units",
+    {
+     "tool_id": "2",
+     "number": "0103",
+     "note": ""
+    }
+   ],
+   [
+    "/customers",
+    {
+     "name": "Maria Aparecida de Souza Albuquerque",
+     "phone": "+55 (11) 91234-5678 - 4002 892",
+     "id_ref": "Driving licence 12345678 issued 2019",
+     "company": "Albuquerque Building and Renovation Limited"
+    }
+   ],
+   [
+    "/customers",
+    {
+     "name": "Bo Li",
+     "phone": "555 0102",
+     "id_ref": "Passport X1234567",
+     "company": ""
+    }
+   ],
+   [
+    "/hires",
+    {
+     "customer_id": "1",
+     "unit": "0041",
+     "days": "3",
+     "method": "cash"
+    }
+   ],
+   [
+    "/hires",
+    {
+     "customer_id": "1",
+     "unit": "0101",
+     "days": "2",
+     "method": "card"
+    }
+   ],
+   [
+    "/hires",
+    {
+     "customer_id": "2",
+     "unit": "0042",
+     "days": "1",
+     "method": "cash"
+    }
+   ],
+   [
+    "/hires",
+    {
+     "customer_id": "2",
+     "unit": "0102",
+     "days": "5",
+     "method": "card"
+    }
+   ],
+   {
+    "restart": [
+     "--today",
+     "{today+20}"
+    ]
+   },
+   [
+    "/hires/3/return",
+    {}
+   ],
+   [
+    "/hires/4/damaged",
+    {}
+   ],
+   [
+    "/hires",
+    {
+     "customer_id": "2",
+     "unit": "0043",
+     "days": "2",
+     "method": "cash"
+    }
+   ],
+   [
+    "/tools",
+    {
+     "name": "{80*W}",
+     "rate": "1000.00",
+     "deposit": "5000.00"
+    }
+   ],
+   [
+    "/tools",
+    {
+     "name": "{80*i}",
+     "rate": "0.01",
+     "deposit": "0"
+    }
+   ],
+   [
+    "/units",
+    {
+     "tool_id": "3",
+     "number": "{12*W}",
+     "note": "{500*W}"
+    }
+   ],
+   [
+    "/units",
+    {
+     "tool_id": "3",
+     "number": "{12*M}",
+     "note": "{500*i}"
+    }
+   ],
+   [
+    "/units",
+    {
+     "tool_id": "4",
+     "number": "X1",
+     "note": ""
+    }
+   ],
+   [
+    "/customers",
+    {
+     "name": "{80*W}",
+     "phone": "{30*9}",
+     "id_ref": "{40*W}",
+     "company": "{80*M}"
+    }
+   ],
+   [
+    "/customers",
+    {
+     "name": "{80*M}",
+     "phone": "+55 (11) 91234-5678",
+     "id_ref": "{40*i}",
+     "company": "{80*W}"
+    }
+   ],
+   [
+    "/hires",
+    {
+     "customer_id": "3",
+     "unit": "{12*W}",
+     "days": "90",
+     "method": "cash"
+    }
+   ],
+   [
+    "/hires",
+    {
+     "customer_id": "3",
+     "unit": "X1",
+     "days": "90",
+     "method": "card"
+    }
+   ],
+   [
+    "/hires",
+    {
+     "customer_id": "4",
+     "unit": "{12*M}",
+     "days": "1",
+     "method": "cash"
+    }
+   ]
+  ],
+  "pages": [
+   "/hires",
+   "/overdue",
+   "/ended",
+   "/tools",
+   "/tools/1",
+   "/customers",
+   "/customers/1"
+  ],
+  "rows": 65,
+  "also": [
+   {
+    "page": "/hires/1",
+    "selector": "form[action=\"/hires/1/damaged\"] button",
+    "what": "the page a hire's number opens does not show one Returned damaged button"
+   },
+   {
+    "page": "/hires/1",
+    "selector": "main a[href=\"/hires/1/void\"]",
+    "what": "the page a hire's number opens does not show one link to void it"
+   }
+  ]
+ },
+ "cards": {
+  "posts": [
+   [
+    "/tools",
+    {
+     "name": "Cement mixer 140 litre electric with stand and paddle",
+     "rate": "18.50",
+     "deposit": "50.00"
+    }
+   ],
+   [
+    "/tools",
+    {
+     "name": "Hammer drill SDS plus with carrying case and chisels",
+     "rate": "12.00",
+     "deposit": "30.00"
+    }
+   ],
+   [
+    "/units",
+    {
+     "tool_id": "1",
+     "number": "0041",
+     "note": ""
+    }
+   ],
+   [
+    "/units",
+    {
+     "tool_id": "1",
+     "number": "0042",
+     "note": ""
+    }
+   ],
+   [
+    "/units",
+    {
+     "tool_id": "1",
+     "number": "0043",
+     "note": "New drum fitted in November, runs a little loud"
+    }
+   ],
+   [
+    "/units",
+    {
+     "tool_id": "2",
+     "number": "0101",
+     "note": ""
+    }
+   ],
+   [
+    "/units",
+    {
+     "tool_id": "2",
+     "number": "0102",
+     "note": ""
+    }
+   ],
+   [
+    "/units",
+    {
+     "tool_id": "2",
+     "number": "0103",
+     "note": ""
+    }
+   ],
+   [
+    "/customers",
+    {
+     "name": "Maria Aparecida de Souza Albuquerque",
+     "phone": "+55 (11) 91234-5678 - 4002 892",
+     "id_ref": "Driving licence 12345678 issued 2019",
+     "company": "Albuquerque Building and Renovation Limited"
+    }
+   ],
+   [
+    "/customers",
+    {
+     "name": "Bo Li",
+     "phone": "555 0102",
+     "id_ref": "Passport X1234567",
+     "company": ""
+    }
+   ],
+   [
+    "/hires",
+    {
+     "customer_id": "1",
+     "unit": "0041",
+     "days": "3",
+     "method": "cash"
+    }
+   ],
+   [
+    "/hires",
+    {
+     "customer_id": "1",
+     "unit": "0101",
+     "days": "2",
+     "method": "card"
+    }
+   ],
+   [
+    "/hires",
+    {
+     "customer_id": "2",
+     "unit": "0042",
+     "days": "1",
+     "method": "cash"
+    }
+   ],
+   [
+    "/hires",
+    {
+     "customer_id": "2",
+     "unit": "0102",
+     "days": "5",
+     "method": "card"
+    }
+   ],
+   {
+    "restart": [
+     "--today",
+     "{today+20}"
+    ]
+   },
+   [
+    "/hires/3/return",
+    {}
+   ],
+   [
+    "/hires/4/damaged",
+    {}
+   ],
+   [
+    "/hires",
+    {
+     "customer_id": "2",
+     "unit": "0043",
+     "days": "2",
+     "method": "cash"
+    }
+   ],
+   [
+    "/tools",
+    {
+     "name": "{80*W}",
+     "rate": "1000.00",
+     "deposit": "5000.00"
+    }
+   ],
+   [
+    "/tools",
+    {
+     "name": "{80*i}",
+     "rate": "0.01",
+     "deposit": "0"
+    }
+   ],
+   [
+    "/units",
+    {
+     "tool_id": "3",
+     "number": "{12*W}",
+     "note": "{500*W}"
+    }
+   ],
+   [
+    "/units",
+    {
+     "tool_id": "3",
+     "number": "{12*M}",
+     "note": "{500*i}"
+    }
+   ],
+   [
+    "/units",
+    {
+     "tool_id": "4",
+     "number": "X1",
+     "note": ""
+    }
+   ],
+   [
+    "/customers",
+    {
+     "name": "{80*W}",
+     "phone": "{30*9}",
+     "id_ref": "{40*W}",
+     "company": "{80*M}"
+    }
+   ],
+   [
+    "/customers",
+    {
+     "name": "{80*M}",
+     "phone": "+55 (11) 91234-5678",
+     "id_ref": "{40*i}",
+     "company": "{80*W}"
+    }
+   ],
+   [
+    "/hires",
+    {
+     "customer_id": "3",
+     "unit": "{12*W}",
+     "days": "90",
+     "method": "cash"
+    }
+   ],
+   [
+    "/hires",
+    {
+     "customer_id": "3",
+     "unit": "X1",
+     "days": "90",
+     "method": "card"
+    }
+   ],
+   [
+    "/hires",
+    {
+     "customer_id": "4",
+     "unit": "{12*M}",
+     "days": "1",
+     "method": "cash"
+    }
+   ]
+  ],
+  "pages": [
+   "/hires",
+   "/overdue",
+   "/ended",
+   "/tools",
+   "/tools/1",
+   "/customers",
+   "/customers/1",
+   "/day"
+  ],
+  "rows": 80,
+  "fields": 420
+ },
+ "back": {
+  "posts": [
+   [
+    "/tools",
+    {
+     "name": "Cement mixer",
+     "rate": "18.50",
+     "deposit": "50.00"
+    }
+   ],
+   [
+    "/units",
+    {
+     "tool_id": "1",
+     "number": "0041",
+     "note": ""
+    }
+   ],
+   [
+    "/customers",
+    {
+     "name": "Ana Lima",
+     "phone": "555 0101",
+     "id_ref": "Driving licence 12345678",
+     "company": ""
+    }
+   ]
+  ],
+  "forms": [
+   {
+    "page": "/customers/1",
+    "form": "form[action=\"/hires\"]",
+    "type": {
+     "unit": "9999",
+     "days": "3",
+     "method": "cash"
+    },
+    "says": "There is no unit 9999",
+    "kept": [
+     "unit",
+     "days",
+     "method"
+    ],
+    "emptied": []
+   },
+   {
+    "page": "/tools",
+    "form": "form[method=post][action=\"/tools\"]",
+    "type": {
+     "name": "Hammer dril",
+     "rate": "12,00",
+     "deposit": "30.00"
+    },
+    "says": "The rate a day",
+    "kept": [
+     "name",
+     "rate",
+     "deposit"
+    ],
+    "emptied": []
+   },
+   {
+    "page": "/customers/1/edit",
+    "form": "form[action=\"/customers/1/edit\"]",
+    "type": {
+     "phone": "call me"
+    },
+    "says": "The phone may hold",
+    "kept": [
+     "phone"
+    ],
+    "emptied": []
+   }
+  ]
+ },
+ "under": {
+  "posts": [
+   [
+    "/tools",
+    {
+     "name": "Cement mixer 140 litre with stand",
+     "rate": "18.50",
+     "deposit": "50.00"
+    }
+   ],
+   [
+    "/tools",
+    {
+     "name": "Hammer drill SDS plus with case",
+     "rate": "12.00",
+     "deposit": "30.00"
+    }
+   ],
+   [
+    "/units",
+    {
+     "tool_id": "1",
+     "number": "0041",
+     "note": ""
+    }
+   ],
+   [
+    "/units",
+    {
+     "tool_id": "1",
+     "number": "0042",
+     "note": ""
+    }
+   ],
+   [
+    "/units",
+    {
+     "tool_id": "1",
+     "number": "0043",
+     "note": "New drum fitted in November, runs a little loud"
+    }
+   ],
+   [
+    "/units",
+    {
+     "tool_id": "2",
+     "number": "0101",
+     "note": ""
+    }
+   ],
+   [
+    "/units",
+    {
+     "tool_id": "2",
+     "number": "0102",
+     "note": ""
+    }
+   ],
+   [
+    "/units",
+    {
+     "tool_id": "2",
+     "number": "0103",
+     "note": ""
+    }
+   ],
+   [
+    "/customers",
+    {
+     "name": "Maria Aparecida de Souza",
+     "phone": "(555) 010-2030",
+     "id_ref": "Driving licence 12345678",
+     "company": "Souza Building and Renovation Limited"
+    }
+   ],
+   [
+    "/customers",
+    {
+     "name": "Bo Li",
+     "phone": "555 0102",
+     "id_ref": "Passport X1234567",
+     "company": ""
+    }
+   ],
+   [
+    "/hires",
+    {
+     "customer_id": "1",
+     "unit": "0041",
+     "days": "3",
+     "method": "cash"
+    }
+   ],
+   [
+    "/hires",
+    {
+     "customer_id": "1",
+     "unit": "0101",
+     "days": "2",
+     "method": "card"
+    }
+   ],
+   [
+    "/hires",
+    {
+     "customer_id": "2",
+     "unit": "0042",
+     "days": "1",
+     "method": "cash"
+    }
+   ],
+   [
+    "/hires",
+    {
+     "customer_id": "2",
+     "unit": "0102",
+     "days": "5",
+     "method": "card"
+    }
+   ],
+   {
+    "restart": [
+     "--today",
+     "{today+20}"
+    ]
+   },
+   [
+    "/hires/3/return",
+    {}
+   ],
+   [
+    "/hires/4/damaged",
+    {}
+   ],
+   [
+    "/hires",
+    {
+     "customer_id": "2",
+     "unit": "0043",
+     "days": "2",
+     "method": "cash"
+    }
+   ]
+  ],
+  "pages": [
+   "/hires",
+   "/overdue",
+   "/ended",
+   "/tools",
+   "/tools/1",
+   "/customers",
+   "/customers/1",
+   "/customers?q=li"
+  ],
+  "cells": 160,
+  "held": 36,
+  "needs": [
+   {
+    "page": "/overdue",
+    "patterns": [
+     "18 d late",
+     "Souza Building and Renovation Limited",
+     "Hammer drill SDS plus"
+    ],
+    "what": "the overdue page has no hire 18 days late, of a tool and a company with names of several words, to measure"
+   }
+  ]
+ },
+ "corrected": {
+  "posts": [
+   [
+    "/tools",
+    {
+     "name": "Cement mixr",
+     "rate": "18.50",
+     "deposit": "50.00"
+    }
+   ],
+   [
+    "/tools",
+    {
+     "name": "Hammer drill",
+     "rate": "12.00",
+     "deposit": "30.00"
+    }
+   ],
+   [
+    "/units",
+    {
+     "tool_id": "1",
+     "number": "0041",
+     "note": ""
+    }
+   ],
+   [
+    "/units",
+    {
+     "tool_id": "1",
+     "number": "0043",
+     "note": ""
+    }
+   ],
+   [
+    "/customers",
+    {
+     "name": "Ana Lmia",
+     "phone": "555 0101",
+     "id_ref": "Driving licence 12345678",
+     "company": ""
+    }
+   ],
+   [
+    "/customers",
+    {
+     "name": "Bo Li",
+     "phone": "555 0102",
+     "id_ref": "Passport X1234567",
+     "company": ""
+    }
+   ]
+  ],
+  "rows": [
+   {
+    "table": "tools",
+    "id": 1,
+    "edit": "/tools/1/edit",
+    "form": {
+     "name": "Cement mixer",
+     "rate": "18.50",
+     "deposit": "50.00"
+    },
+    "stored": {
+     "name": "Cement mixer"
+    }
+   },
+   {
+    "table": "units",
+    "id": 1,
+    "edit": "/units/1/edit",
+    "form": {
+     "number": "0042",
+     "note": "Number on the tag misread"
+    },
+    "stored": {
+     "number": "0042"
+    }
+   },
+   {
+    "table": "customers",
+    "id": 1,
+    "edit": "/customers/1/edit",
+    "form": {
+     "name": "Ana Lima",
+     "phone": "555 0101",
+     "id_ref": "Driving licence 12345678",
+     "company": ""
+    },
+    "stored": {
+     "name": "Ana Lima"
+    }
+   }
+  ]
+ },
+ "bounds": {
+  "lesson": "L1606",
+  "typed": {
+   "q": "search text",
+   "name": "name of a tool or a customer",
+   "company": "company",
+   "phone": "phone",
+   "id_ref": "ID shown",
+   "number": "unit number",
+   "unit": "unit number",
+   "note": "note",
+   "rate": "rate a day",
+   "deposit": "deposit",
+   "days": "days asked for"
+  },
+  "posts": [
+   [
+    "/units",
+    {
+     "tool_id": "1",
+     "number": "0042",
+     "note": ""
+    }
+   ]
+  ],
+  "tried": [
+   {
+    "row": "name of a tool or a customer",
+    "path": "/tools",
+    "form": {
+     "rate": "1.00",
+     "deposit": "0"
+    },
+    "field": "name",
+    "in": [
+     "n",
+     "{80*n}"
+    ],
+    "out": [
+     "",
+     "{81*n}"
+    ]
+   },
+   {
+    "row": "company",
+    "path": "/customers",
+    "form": {
+     "name": "Ana Lima",
+     "phone": "555 0101",
+     "id_ref": "ID 1"
+    },
+    "field": "company",
+    "in": [
+     "",
+     "{80*c}"
+    ],
+    "out": [
+     "{81*c}"
+    ]
+   },
+   {
+    "row": "phone",
+    "path": "/customers",
+    "form": {
+     "name": "Ana Lima",
+     "id_ref": "ID 1",
+     "company": ""
+    },
+    "field": "phone",
+    "in": [
+     "123",
+     "{30*1}"
+    ],
+    "out": [
+     "12",
+     "{31*1}",
+     "call me"
+    ]
+   },
+   {
+    "row": "ID shown",
+    "path": "/customers",
+    "form": {
+     "name": "Ana Lima",
+     "phone": "555 0101",
+     "company": ""
+    },
+    "field": "id_ref",
+    "in": [
+     "i",
+     "{40*i}"
+    ],
+    "out": [
+     "",
+     "{41*i}"
+    ]
+   },
+   {
+    "row": "unit number",
+    "path": "/units",
+    "form": {
+     "tool_id": "1",
+     "note": ""
+    },
+    "field": "number",
+    "in": [
+     "Z9",
+     "{12*b}"
+    ],
+    "out": [
+     "",
+     "{13*c}",
+     "AB-1"
+    ]
+   },
+   {
+    "row": "note",
+    "path": "/units",
+    "form": {
+     "tool_id": "1",
+     "number": "N{#}"
+    },
+    "field": "note",
+    "in": [
+     "",
+     "{500*n}"
+    ],
+    "out": [
+     "{501*n}"
+    ]
+   },
+   {
+    "row": "rate a day",
+    "path": "/tools",
+    "form": {
+     "name": "Rated",
+     "deposit": "0"
+    },
+    "field": "rate",
+    "in": [
+     "0.01",
+     "1000.00"
+    ],
+    "out": [
+     "0",
+     "1000.01",
+     "12,50"
+    ]
+   },
+   {
+    "row": "deposit",
+    "path": "/tools",
+    "form": {
+     "name": "Held",
+     "rate": "1.00"
+    },
+    "field": "deposit",
+    "in": [
+     "0",
+     "5000.00"
+    ],
+    "out": [
+     "5000.01",
+     "-1"
+    ]
+   },
+   {
+    "row": "days asked for",
+    "path": "/hires",
+    "form": {
+     "customer_id": "1",
+     "unit": "0042",
+     "method": "cash"
+    },
+    "field": "days",
+    "in": [
+     "90"
+    ],
+    "out": [
+     "0",
+     "91",
+     "1.5"
+    ]
+   },
+   {
+    "row": "search text",
+    "get": "/tools?q={}",
+    "in": [
+     "{100*q}"
+    ],
+    "out": [
+     "{101*q}"
+    ]
+   }
+  ]
+ },
+ "lists": {
+  "posts": [
+   [
+    "/tools",
+    {
+     "name": "Cement mixer",
+     "rate": "18.50",
+     "deposit": "50.00"
+    }
+   ]
+  ],
+  "search": {
+   "each": [
+    [
+     "/customers",
+     {
+      "name": "Customer {nnn}",
+      "phone": "555 0101",
+      "id_ref": "ID {n}",
+      "company": ""
+     }
+    ]
+   ],
+   "other": [
+    [
+     "/customers",
+     {
+      "name": "Bo Li",
+      "phone": "555 0102",
+      "id_ref": "Passport X1234567",
+      "company": ""
+     }
+    ]
+   ],
+   "page": "/customers?q=customer",
+   "row": "href=\"/customers/(\\d+)\"",
+   "table": "customers"
+  },
+  "open": {
+   "each": [
+    [
+     "/units",
+     {
+      "tool_id": "1",
+      "number": "U{n}",
+      "note": ""
+     }
+    ],
+    [
+     "/hires",
+     {
+      "customer_id": "{n}",
+      "unit": "U{n}",
+      "days": "1",
+      "method": "cash"
+     }
+    ]
+   ],
+   "page": "/hires",
+   "row": "href=\"/hires/(\\d+)\"",
+   "table": "hires"
+  },
+  "grows": {
+   "each": [
+    [
+     "/hires/{n}/return",
+     {}
+    ]
+   ],
+   "latest": [
+    6,
+    205
+   ],
+   "page": "/ended",
+   "row": "href=\"/hires/(\\d+)\"",
+   "table": "hires"
+  }
+ },
+ "clicks": {
+  "posts": [
+   [
+    "/tools",
+    {
+     "name": "Cement mixer",
+     "rate": "18.50",
+     "deposit": "50.00"
+    }
+   ],
+   [
+    "/units",
+    {
+     "tool_id": "1",
+     "number": "0041",
+     "note": ""
+    }
+   ],
+   [
+    "/units",
+    {
+     "tool_id": "1",
+     "number": "0042",
+     "note": ""
+    }
+   ],
+   [
+    "/units",
+    {
+     "tool_id": "1",
+     "number": "0043",
+     "note": ""
+    }
+   ],
+   [
+    "/units",
+    {
+     "tool_id": "1",
+     "number": "0044",
+     "note": ""
+    }
+   ],
+   [
+    "/customers",
+    {
+     "name": "Ana Lima",
+     "phone": "555 0101",
+     "id_ref": "Driving licence 12345678",
+     "company": ""
+    }
+   ],
+   [
+    "/hires",
+    {
+     "customer_id": "1",
+     "unit": "0041",
+     "days": "3",
+     "method": "cash"
+    }
+   ],
+   [
+    "/hires",
+    {
+     "customer_id": "1",
+     "unit": "0042",
+     "days": "3",
+     "method": "cash"
+    }
+   ],
+   [
+    "/hires",
+    {
+     "customer_id": "1",
+     "unit": "0043",
+     "days": "3",
+     "method": "cash"
+    }
+   ],
+   [
+    "/hires",
+    {
+     "customer_id": "1",
+     "unit": "0044",
+     "days": "3",
+     "method": "cash"
+    }
+   ]
+  ],
+  "one": [
+   {
+    "list": "/hires",
+    "post": "/hires/2/return",
+    "table": "hires",
+    "id": 2,
+    "field": "state",
+    "after": "returned"
+   },
+   {
+    "list": "/hires/3",
+    "post": "/hires/3/damaged",
+    "table": "hires",
+    "id": 3,
+    "field": "state",
+    "after": "damaged"
+   },
+   {
+    "list": "/hires/4",
+    "post": "/hires/4/lost",
+    "table": "hires",
+    "id": 4,
+    "field": "state",
+    "after": "lost"
+   },
+   {
+    "list": "/tools/1",
+    "post": "/units/3/repaired",
+    "table": "units",
+    "id": 3,
+    "field": "state",
+    "after": "available"
+   },
+   {
+    "list": "/tools/1",
+    "post": "/units/3/withdraw",
+    "table": "units",
+    "id": 3,
+    "field": "state",
+    "after": "withdrawn"
+   },
+   {
+    "list": "/tools/1",
+    "post": "/units/3/restore",
+    "table": "units",
+    "id": 3,
+    "field": "state",
+    "after": "available"
+   },
+   {
+    "list": "/tools/1",
+    "post": "/units/4/found",
+    "table": "units",
+    "id": 4,
+    "field": "state",
+    "after": "available"
+   },
+   {
+    "list": "/customers/1",
+    "post": "/customers/1/bar",
+    "table": "customers",
+    "id": 1,
+    "field": "barred",
+    "after": true
+   },
+   {
+    "list": "/customers/1",
+    "post": "/customers/1/unbar",
+    "table": "customers",
+    "id": 1,
+    "field": "barred",
+    "after": false
+   }
+  ],
+  "asks": [
+   {
+    "list": "/hires/1",
+    "page": "/hires/1/void",
+    "shows": [
+     "50.00",
+     "Cement mixer",
+     "Ana Lima"
+    ],
+    "table": "hires",
+    "id": 1,
+    "field": "voided",
+    "after": true
+   }
+  ]
+ },
+ "money": {
+  "price": {
+   "path": "/tools",
+   "faulted": "/tools(/\\d+/edit)?",
+   "table": "tools",
+   "named": "name",
+   "field": "rate",
+   "cents": "rate_cents",
+   "most": "1000.00",
+   "fields": {
+    "deposit": "0"
+   }
+  },
+  "sale": {
+   "path": "/hires",
+   "line": [
+    "unit",
+    "days"
+   ],
+   "one": {
+    "before": [
+     [
+      "/units",
+      {
+       "tool_id": "{id}",
+       "number": "M{k}"
+      }
+     ]
+    ],
+    "what": "M{k}"
+   },
+   "posts": [
+    [
+     "/customers",
+     {
+      "name": "Ana Lima",
+      "phone": "555 0101",
+      "id_ref": "Driving licence 12345678",
+      "company": ""
+     }
+    ]
+   ],
+   "fields": {
+    "customer_id": "1",
+    "method": "cash"
+   },
+   "table": "hires",
+   "total": "quoted_cents"
+  },
+  "void": {
+   "path": "/hires/{id}/void",
+   "marked": "voided",
+   "changes": [
+    "voided",
+    "voided_day"
+   ]
+  }
+ }
+}
