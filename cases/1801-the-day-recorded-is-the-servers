@@ -1,0 +1,212 @@
+#!/usr/bin/env python3
+"""Case of lesson L1801 (lessons/1801-the-day-recorded-is-the-servers.md).
+Origin: card B of the steward's second queue, ruled on 2026-12-16 (rulings/2026-12-16-second-queue.md).
+Made general in run 018 from the cases of the four products that answered the question (0029, 1206,
+1305, 1604), which stay with their products and hold what is each business's alone: when a thing
+falls due, what is overdue, what a day adds up to (L0024). What a product records, by which form, in
+which field its day is kept and how the product is started on another day are the product's, from its
+surface ("recorded"). A day a person chooses for something still to happen is not measured: the surface
+names each such input under "chosen", and the case only requires that no other input asks for a day.
+Run from the repository root."""
+import datetime
+import json
+import re
+import sys
+
+sys.path.insert(0, ".")
+import caselib
+from caselib import fault, run
+
+SURFACE = caselib.product()
+PART = SURFACE.get("recorded")
+if not isinstance(PART, dict) or not PART.get("records") or not PART.get("pages"):
+    print("the surface of this product has no part 'recorded' that names a thing it records, the field its day is "
+          "kept in and the pages a person types on: nothing was measured")
+    sys.exit(1)
+RECORDS, CLOCK = PART["records"], PART.get("clock")
+CHOSEN = {(one["form"], one["input"]): one["is"] for one in PART.get("chosen", [])}
+FIELDS = sorted({field for record in RECORDS for row in record["rows"] for field in row["fields"]})
+TABLES = sorted({row["table"] for record in RECORDS for row in record["rows"]})
+DAYISH = {"day", "date", "today", "when", "created", "recorded"} | set(FIELDS)  # names an input for a day might take
+CLAIM = "2000-01-01"  # the day every form of the case claims, in every such name it does not already use
+OTHER_DAY = "2031-03-04"  # the day a product that can be started on another day is started on
+PAGES = PART.get("pages") or []  # the pages a person types on, as they are once those things are recorded
+FORM = re.compile(r"<form\b[^>]*>.*?</form>", re.S)
+INPUT = re.compile(r"<(?:input|select|textarea)\b[^>]*>")
+
+
+def pairs(fields):
+    return list(fields.items()) if isinstance(fields, dict) else [tuple(pair) for pair in fields]
+
+
+def attribute(tag, name):
+    found = re.search(r'\b%s="([^"]*)"' % name, tag) or re.search(r"\b%s=([^\s>]+)" % name, tag)
+    return found.group(1) if found else ""
+
+
+def general(action):
+    """The address of a form with the number of its row left out: /sales/7/void is /sales/{id}/void."""
+    return re.sub(r"/\d+(?=/|$)", "/{id}", action.split("?")[0])
+
+
+def asks_a_day(tag):
+    return attribute(tag, "type") in ("date", "datetime-local") or attribute(tag, "name") in DAYISH
+
+
+def day_of(value):
+    return value[:10] if isinstance(value, str) else value
+
+
+def newest(state, table):
+    return max(state[table], key=lambda row: row["id"]) if state[table] else None
+
+
+def checks(shop):
+    if CLOCK:
+        shop.restart(*[word.replace("{day}", OTHER_DAY) for word in CLOCK])
+        days = {OTHER_DAY}
+    else:
+        days = {datetime.date.today().isoformat()}  # the machine's own day: the surface names no way to start on another
+    shop.days = days
+    if PART.get("says"):
+        said = shop.export()[PART["says"]]
+        shop.expect(said in days, "started on %s, the product says today is %s" % (" or ".join(sorted(days)), said))
+    for path, fields in PART.get("posts", []):
+        shop.post(303, path, *pairs(fields))
+
+    def held(page, body, only=None):
+        """The inputs of the forms of a page, or of its forms that post to one address: none may ask for a day
+        that is recorded, and one that asks for any other day is named by the surface as a day a person chooses."""
+        count = 0
+        for form in FORM.findall(body):
+            if only and attribute(form, "action") != only:
+                continue
+            action = general(attribute(form, "action"))
+            recording = [record for record in RECORDS if general(record["post"]) == action]
+            for tag in INPUT.findall(form):
+                count += 1
+                name = attribute(tag, "name")
+                if not asks_a_day(tag):
+                    continue
+                wrong = [field for record in recording for row in record["rows"] for field in row["fields"] if field == name]
+                shop.expect(not wrong, "the form %s on %s asks for '%s', the day %s is recorded"
+                            % (action, page, name, " and ".join(sorted({record["what"] for record in recording}))))
+                shop.expect((action, name) in CHOSEN, "the form %s on %s has an input '%s' that takes a day, and the surface "
+                            "does not say under 'chosen' what day a person chooses there" % (action, page, name))
+                seen_chosen.add((action, name))
+        return count
+
+    # Each thing is recorded through its own form, which is on its page and asks for no day of its own, with
+    # another day claimed in every name a day might be sent under; the day kept is the server's.
+    seen_chosen = set()
+    for record in RECORDS:
+        status, body = shop.request("GET", record["page"])
+        mine = [form for form in FORM.findall(body) if attribute(form, "action") == record["post"]]
+        shop.expect(status == 200 and len(mine) >= 1, "the page %s has no form that posts to %s: %s is not recorded there"
+                    % (record["page"], record["post"], record["what"]))
+        held(record["page"], body, record["post"])
+        before = shop.export()
+        sent = pairs(record.get("form", {}))
+        used = {name for name, _ in sent}
+        claims = [(name, CLAIM) for name in sorted(DAYISH - used)]
+        shop.post(303, record["post"], *(sent + claims))
+        after = shop.export()
+        now = days if CLOCK else days | {datetime.date.today().isoformat()}  # a case that runs through midnight
+        for row in record["rows"]:
+            table = row["table"]
+            if "id" in row:
+                kept = shop.row(table, row["id"])
+            else:
+                kept = newest(after, table)
+                shop.expect(kept and kept["id"] not in {old["id"] for old in before[table]},
+                            "%s made no new row in %s" % (record["what"], table))
+            for field in row["fields"]:
+                shop.expect(day_of(kept[field]) in now, "%s on %s: %s.%s of row %s is %r, and %d names in the form claimed %s"
+                            % (record["what"], " or ".join(sorted(now)), table, field, kept["id"], kept[field], len(claims), CLAIM))
+
+    # No other form asks for the day either: on the pages a person types on, once those things are recorded, every
+    # input that takes a day is one the surface names as chosen, and every one it names is there.
+    inputs = 0
+    for page in PAGES:
+        status, body = shop.request("GET", page)
+        shop.expect(status == 200, "GET %s answered %d" % (page, status))
+        inputs += held(page, body)
+    shop.expect(inputs, "the pages %s hold no input in a form" % ", ".join(PAGES))
+    shop.expect(seen_chosen == set(CHOSEN), "the surface names a day a person chooses that no page asks for: %s"
+                % ", ".join("%s in %s" % (name, action) for action, name in sorted(set(CHOSEN) - seen_chosen)))
+
+
+POSTS = "|".join(re.escape(record["post"]) for record in RECORDS)
+claimed = {}
+
+
+@fault(None, r"/export\.json|" + POSTS)
+def day_from_the_form(shop, ask):
+    """The day recorded is the one the form sent."""
+    if ask.method == "POST":
+        before = {table: {row["id"]: row for row in shop.state()[table]} for table in TABLES}
+        answer = ask.send()
+        after = shop.state()
+        for record in RECORDS:
+            for spot in record["rows"] if record["post"] == ask.path else []:
+                for row in after[spot["table"]]:
+                    for field in spot["fields"]:
+                        if before[spot["table"]].get(row["id"], {}).get(field) != row[field] and ask.get(field):
+                            claimed[(spot["table"], row["id"], field)] = ask.get(field)
+        return answer
+    status, body = ask.send()
+    if ask.path == "/export.json" and claimed:
+        state = json.loads(body)
+        for (table, ident, field), day in claimed.items():
+            for row in state[table]:
+                if row["id"] == ident:
+                    row[field] = day
+                    shop.acted += 1
+        body = json.dumps(state)
+    return status, body
+
+
+@fault("GET", r"/export\.json")
+def a_day_behind(shop, ask):
+    """What is recorded carries the day before the server's."""
+    status, body = ask.send()
+    state = json.loads(body)
+    for record in RECORDS:
+        for spot in record["rows"]:
+            for row in state[spot["table"]]:
+                for field in spot["fields"]:
+                    if day_of(row[field]) in getattr(shop, "days", ()):
+                        behind = (datetime.date.fromisoformat(row[field][:10]) - datetime.timedelta(days=1)).isoformat()
+                        row[field] = behind + row[field][10:]
+                        shop.acted += 1
+    return status, json.dumps(state)
+
+
+@fault("GET", "|".join(re.escape(record["page"]) for record in RECORDS))
+def the_form_asks(shop, ask):
+    """The form that records a thing has an input for its day."""
+    status, body = ask.send()
+
+    def more(found):
+        for record in RECORDS:
+            if attribute(found.group(0), "action") == record["post"] and record["page"] == ask.path:
+                shop.acted += 1
+                return found.group(0) + '<input type="date" name="%s">' % record["rows"][0]["fields"][0]
+        return found.group(0)
+    return status, re.sub(r"<form\b[^>]*>", more, body)
+
+
+@fault("GET", re.escape(PAGES[0]))
+def another_form_asks(shop, ask):
+    """A page has an input for a day that the surface does not name as one a person chooses."""
+    status, body = ask.send()
+    shop.acted += 1
+    return status, body + '<form method="post" action="/elsewhere"><input type="date" name="starts"></form>'
+
+
+run(checks, wrong=[
+    ("the day recorded is the one the form sent", day_from_the_form),
+    ("what is recorded carries the day before the server's", a_day_behind),
+    ("the form that records a thing asks for its day", the_form_asks),
+    ("a page asks for a day the surface does not name", another_form_asks),
+])

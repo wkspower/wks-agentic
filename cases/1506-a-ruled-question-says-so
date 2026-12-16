@@ -8,6 +8,7 @@ prints in a copy of this tree with no product, without the check's code. Then co
 one small change each (L0002): six wrong, and one right, in which one more product answers the question ruled no.
 Since run 017 (L1701, L1702) the products' own lessons are not in such a tree: which lessons of practice
 carry a product's rules, and which questions it answered, is on its card under products/.
+Run 018, 2026-12-16: a question ruled no a second time names the record of each ruling, and each must be there.
 Run from the repository root."""
 import glob
 import json
@@ -78,8 +79,8 @@ for path in sorted(glob.glob("precedent/*.md")):
     if ruled:
         name = text.splitlines()[0].lstrip("# ").strip()
         on = re.match(r"no · on (\d+) products?$", ruled.splitlines()[0])
-        record = re.search(r"`(rulings/[^`]+\.md)`", ruled)
-        if not on or not record or not os.path.isfile(record.group(1)):
+        record = re.findall(r"`(rulings/[^`]+\.md)`", ruled)
+        if not on or not record or not all(os.path.isfile(path) for path in record):
             fail("%s is ruled, and does not say `no · on N products` and the file in rulings/ that holds the person's words" % path)
         if not re.search(r"precedent '%s': .*ruled no on %s\b" % (re.escape(name), on.group(1)), printed):
             fail("'%s' was ruled no on %s products and `./check --states` does not say so" % (name, on.group(1)))
@@ -140,6 +141,7 @@ def rewrite(tree, path, change):
 WRONG = {
     "ruled no, with no record of the ruling named": lambda t: rewrite(t, no_path, lambda text: re.sub(r"`rulings/[^`]+`", "the record", text)),
     "ruled no, naming a record that is not there": lambda t: rewrite(t, no_path, lambda text: text.replace("`rulings/", "`rulings/not-")),
+    "ruled no twice, and the record of the later ruling is not there": lambda t: rewrite(t, no_path, lambda text: "`rulings/not-".join(text.rsplit("`rulings/", 1))),
     "ruled no on more products than answered it": lambda t: rewrite(t, no_path, lambda text: re.sub(r"no · on \d+", "no · on 9", text)),
     "ruled yes and kept as a question": lambda t: rewrite(t, no_path, lambda text: re.sub(r"no · on \d+ products?", "yes", text)),
     "a lesson that was a question still asked": lambda t: state_line(t, yes_lesson, lambda old: old.replace(yes_name, no_name)),

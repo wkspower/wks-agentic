@@ -25,3 +25,4 @@ tree keeps of each product is its card under `products/` (L1702).
 - **L1504** [web pages] Undoing a record of money asks first, on a second page that shows it; every other change of state is one click on the list, with no question page; and opening an address changes nothing.
 - **L1505** [money] A sale is recorded with the amount the server computed and is never edited: it is voided whole, once, and stays on record.
 - **L1609** [web pages] Where a cell of a list holds two things, they are read apart at every width, on a card as in a table.
+- **L1801** [web pages] The day something is recorded comes from the server's clock; no form asks for it.
