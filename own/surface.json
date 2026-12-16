@@ -248,5 +248,19 @@
   "asks": [
    {"list": "/sales", "page": "/sales/1/void", "shows": ["7.50", "Kibble", "Ana Lima"], "table": "sales", "id": 1, "field": "voided", "after": true}
   ]
+ },
+ "recorded": {
+  "posts": [
+   ["/products", {"name": "Kibble", "price": "2.50", "stock": "10", "low_at": "0"}],
+   ["/customers", {"name": "Ana Lima", "phone": ""}],
+   ["/pets", {"customer_id": "1", "name": "Rex", "species": "dog"}]
+  ],
+  "records": [
+   {"what": "a sale", "page": "/sales/new", "post": "/sales", "form": {"method": "card", "customer_id": "1", "product_id": "1", "qty": "3"}, "rows": [{"table": "sales", "fields": ["at"]}]}
+  ],
+  "chosen": [
+   {"form": "/appointments", "input": "date", "is": "the day of a grooming appointment, which staff choose and which is still to come"}
+  ],
+  "pages": ["/products", "/products/1/edit", "/customers", "/customers/1/edit", "/pets/1/edit", "/sales/new", "/appointments"]
  }
 }
