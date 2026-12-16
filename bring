@@ -394,6 +394,10 @@ def bring(other, named=None):
     git("merge", "-s", "ours", "--no-ff", "--no-commit", "--allow-unrelated-histories", theirs)
     for path in set(before) - set(plan.files):
         os.remove(path)
+        try:  # a folder emptied goes with its files: git keeps none, and the check reads which folders are there (run 018)
+            os.removedirs(os.path.dirname(path) or ".")
+        except OSError:
+            pass
     for path in plan.files:
         if plan.files[path] != ("blob", before.get(path)):
             mode, data = plan.content(path)
