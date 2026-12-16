@@ -10,6 +10,8 @@ surface, a run record, its lines in the handoff and a product, knowing nothing
 of the other. Brings both back with ./bring, in both orders, and works out
 without bring's own code what the base must then hold. Every wrong situation
 is the same plant with one small change (L0002). A missing git fails.
+Run 018, 2026-12-16: the base was brought into the tool hire's branch and left surface/ behind, empty, which the
+check read as a surface kept in the tree; a folder whose every file the other side removed must go with them.
 Run from the repository root."""
 import os
 import shutil
@@ -274,6 +276,21 @@ def copied_over(work):
         fail("the copy was refused and the lost lesson, L1201, was not named: %s" % lost.stdout.strip()[-200:])
 
 
+def a_folder_emptied(work):
+    """Run 018: the base took a folder away after a branch parted. Brought into that branch, the folder goes with its files."""
+    repo, _ = plant(work, "emptied")
+    write(repo, "old/place/thing.md", "what the base once kept here\n")
+    commit(repo, "the base keeps a folder")
+    git(repo, "branch", "run/014-later", "base")
+    os.remove(os.path.join(repo, "old/place/thing.md"))
+    commit(repo, "the base keeps it no more")
+    git(repo, "checkout", "-q", "run/014-later")
+    bring(repo, "base")
+    if os.path.exists(os.path.join(repo, "old")):
+        fail("the base removed every file of old/ and, brought into a branch that had them, the folder is still in the tree: "
+             "a check that reads which folders are there sees what is gone")
+
+
 def line_of(number, text):
     def change(repo):
         whole = read(repo, "LESSONS.md")
@@ -317,6 +334,7 @@ try:
     shared_by_both(work)
     no_history(work)
     copied_over(work)
+    a_folder_emptied(work)
     for count, (name, (planted, which, word)) in enumerate(WRONG.items()):
         repo, _ = plant(work, "wrong-%d" % count, **planted)
         sides = (A, planted.get("b_name", B))
@@ -335,5 +353,5 @@ finally:
 print("two branches from one base, 4 lessons with their cases between them, where a plain git merge stops at %d files: "
       "both brought by ./bring in either order to the same %d files, no number changed, every added file byte for byte, "
       "no product, ./check passing with 6 lessons; the lessons both added under one label named to be read together; the base's check run with a branch's product by --try, nothing kept; a helper both changed refused on the base, merged on the branch with "
-      "its product and then brought; a branch begun with no history brought from its first commit, and refused when that is no tree the base had until --from names it; a tree copied over the base refused by --verify, naming L1201; %d of %d other wrong "
+      "its product and then brought; a branch begun with no history brought from its first commit, and refused when that is no tree the base had until --from names it; a tree copied over the base refused by --verify, naming L1201; a folder the other side emptied gone with its files; %d of %d other wrong "
       "situations refused, each named, the base left as it was" % (conflicts, files, len(WRONG), len(WRONG)))

@@ -471,13 +471,14 @@ def precedents(tree, problems):
         else:
             ruled = section(text, "Ruled")
             on = RULED_NO.match(ruled.splitlines()[0].strip()) if ruled else None
-            record = re.search(r"`(rulings/[^`]+\.md)`", ruled)
+            record = re.findall(r"`(rulings/[^`]+\.md)`", ruled)  # ruled more than once, it names the record of each ruling
             if ruled and ruled.split()[0].strip(".,:;").lower() == "yes":
                 problems.append("precedent/%s is ruled yes and is still a question: a question ruled yes is no longer asked. Its "
                                 "lesson of practice carries it and says `%s` its name; the file goes (L1506)" % (name, WAS_ASKED))
-            elif ruled and not (on and record and os.path.isfile(os.path.join(tree, record.group(1)))):
+            elif ruled and not (on and record and all(os.path.isfile(os.path.join(tree, path)) for path in record)):
                 problems.append("precedent/%s: under `## Ruled` the first line is `no · on N products`, and the lines after it "
-                                "name between backticks the file in rulings/ that holds the person's words (L1506, L0037)" % name)
+                                "name between backticks the file in rulings/ that holds the person's words, one for each "
+                                "ruling, each of them there (L1506, L0037)" % name)
             found[title] = (question, answer, int(on.group(1)) if on else None)
     return found
 

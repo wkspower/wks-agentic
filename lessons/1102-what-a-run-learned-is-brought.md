@@ -105,6 +105,16 @@ repository itself: `./bring --try run/010-library-rebuild` stopped at
 scratch repositories; no two real runs have been brought with it yet. The person has not seen this
 lesson.
 
+Run 018, 2026-12-16, on a failing check and then a failing case: the base
+was brought into `run/016-tool-hire`, the first time a tree after run 017
+was taken into a branch in the layout before it. Every file of `surface/`
+was removed, as the rules give, and the folder was left behind, empty; the
+check there said "surface/ is in this tree". git keeps no empty folder, so
+a fresh checkout of the result would not have had it: the defect was in
+the working tree `./bring` leaves, which is the tree its own check then
+reads. A folder emptied by a bring now goes with its files, and the case
+plants one. The sentence is unchanged; the person has not seen the change.
+
 ## State
 local
 - the scaffold: the coordinating session's instruction, run 011
