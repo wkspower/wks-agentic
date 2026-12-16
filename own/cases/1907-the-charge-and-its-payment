@@ -1,0 +1,137 @@
+#!/usr/bin/env python3
+"""Case of lesson L1907 (own/lessons/1907-the-charge-and-its-payment.md).
+Origin: the person's answer 3 in run 019, 2026-12-16.
+The general cases of L0008 and L1505 measure whole cents, the amount the server computes and the
+void. This one measures the hall's own: the charge for a time, the half cent, a rate changed
+later, and what a standing payment holds in place. Run from the repository root."""
+import json
+import re
+import sys
+
+sys.path.insert(0, ".")
+import caselib
+from caselib import fault, run
+
+caselib.product("hall booking")
+
+
+def room(shop, name="Main Hall", rate="10.00"):
+    return shop.add("rooms", name=name, capacity="100", rate=rate)
+
+
+def form(room, day, start, end, hirer="Ana Souza", weeks="1"):
+    return dict(room=room, day="{today+%d}" % day, start=start, end=end, hirer=hirer, phone="555 0134", purpose="", weeks=weeks)
+
+
+def book(shop, status, *args, **more):
+    shop.post(status, "/bookings", **form(*args, **more))
+
+
+def live(shop):
+    return [row for row in shop.export()["bookings"] if not row["cancelled"]]
+
+
+def charge(shop, ident):
+    return shop.row("bookings", ident)["charge_cents"]
+
+
+def checks(shop):
+    hall, odd, free = room(shop, rate="25.00"), room(shop, "Odd Room", "0.29"), room(shop, "Free Room", "0")
+    book(shop, 303, hall, 3, "10:00", "12:30")
+    book(shop, 303, odd, 3, "10:00", "10:30")
+    book(shop, 303, odd, 4, "10:00", "11:30")
+    book(shop, 303, free, 3, "10:00", "12:00")
+    got = [charge(shop, n) for n in (1, 2, 3, 4)]
+    shop.expect(got == [6250, 15, 44, 0], "2.5 h at 25.00, 0.5 h and 1.5 h at 0.29 and 2 h at 0 are charged %s cents, "
+                "expected 6250, 15, 44 and 0" % got)
+    # The charge is the one of the day it was set: a rate changed later is for the bookings made after.
+    shop.post(303, "/rooms/1/edit", name="Main Hall", capacity="100", rate="30.00")
+    book(shop, 303, hall, 5, "10:00", "12:30")
+    shop.expect((charge(shop, 1), charge(shop, 5)) == (6250, 7500), "after the rate went to 30.00 the old booking is charged %d "
+                "and the new one %d" % (charge(shop, 1), charge(shop, 5)))
+    shop.post(303, "/bookings/1/edit", **dict(form(hall, 3, "10:00", "12:30"), hirer="Ana S. Souza"))
+    shop.expect(charge(shop, 1) == 6250, "correcting the hirer's name set the charge again: %d" % charge(shop, 1))
+    shop.post(303, "/bookings/1/edit", **form(hall, 3, "10:00", "12:00"))
+    shop.expect(charge(shop, 1) == 6000, "a booking corrected to 2 h at 30.00 is charged %d" % charge(shop, 1))
+    # A payment is of the charge, one standing per booking; nothing to pay for a free room or a cancelled booking.
+    shop.post(303, "/payments", booking="1", amount="1.00", amount_cents="100")
+    paid = shop.export()["payments"][-1]
+    shop.expect((paid["booking_id"], paid["amount_cents"], paid["voided"]) == (1, 6000, False), "the payment recorded is %s" % paid)
+    shop.post(400, "/payments", booking="1")
+    shop.post(400, "/payments", booking="4")
+    shop.post(400, "/payments", booking="99")
+    shop.post(303, "/bookings/3/cancel")
+    shop.post(400, "/payments", booking="3")
+    # While it stands: the room, the day and the time stay, the booking is not cancelled, and the hirer can be corrected.
+    for change in (form(hall, 3, "10:00", "13:00"), form(hall, 6, "10:00", "12:00"), form(odd, 3, "14:00", "16:00")):
+        shop.post(400, "/bookings/1/edit", **change)
+    shop.post(400, "/bookings/1/cancel")
+    shop.post(303, "/bookings/1/edit", **dict(form(hall, 3, "10:00", "12:00"), hirer="Ana Souza Lima"))
+    kept = shop.row("bookings", 1)
+    shop.expect((kept["end"], kept["cancelled"], kept["hirer"], kept["charge_cents"]) == ("12:00", False, "Ana Souza Lima", 6000),
+                "with its payment standing the booking is now %s" % kept)
+    shop.expect(len(shop.export()["payments"]) == 1, "a refused payment was recorded")
+    # After the void it can be moved and paid again, at what it then costs, or cancelled.
+    shop.post(303, "/payments/1/void")
+    shop.post(303, "/bookings/1/edit", **form(hall, 3, "10:00", "11:00"))
+    shop.post(303, "/payments", booking="1")
+    again = shop.export()["payments"]
+    shop.expect([(row["amount_cents"], row["voided"]) for row in again] == [(6000, True), (3000, False)], "the payments are %s" % again)
+    shop.post(303, "/payments/2/void")
+    shop.post(303, "/bookings/1/cancel")
+
+
+@fault("GET", r"/export\.json")
+def half_a_cent_is_dropped(shop, ask):
+    """Half a cent of a charge is dropped."""
+    status, body = ask.send()
+    state = json.loads(body)
+    for row in state["bookings"]:
+        minutes = (int(row["end"][:2]) - int(row["start"][:2])) * 60 + int(row["end"][3:]) - int(row["start"][3:])
+        if minutes % 60 and row["charge_cents"] % 2 and row["charge_cents"] < 100:
+            row["charge_cents"] -= 1
+            shop.acted += 1
+    return status, json.dumps(state)
+
+
+@fault("POST", r"/rooms/(\d+)/edit")
+def the_charge_follows_the_rate(shop, ask, ident):
+    """When a room's rate changes, the bookings it has are corrected again, and so are charged again."""
+    status, body = ask.send()
+    for row in shop.state()["bookings"] if status == 303 else []:
+        if row["room_id"] == int(ident) and not row["cancelled"]:
+            shop.real("POST", "/bookings/%d/edit" % row["id"], [("room", row["room_id"]), ("day", row["day"]), ("start", row["start"]),
+                      ("end", row["start"]), ("hirer", row["hirer"]), ("phone", row["phone"]), ("purpose", row["purpose"])])
+            for end in ("22:00", row["end"]):
+                moved = shop.real("POST", "/bookings/%d/edit" % row["id"], [("room", row["room_id"]), ("day", row["day"]), ("start", row["start"]),
+                                  ("end", end), ("hirer", row["hirer"]), ("phone", row["phone"]), ("purpose", row["purpose"])])
+            shop.acted += moved[0] == 303
+    return status, body
+
+
+@fault("POST", "/payments")
+def paid_twice(shop, ask):
+    """A booking with a standing payment takes another."""
+    if any(str(row["booking_id"]) == ask.get("booking") and not row["voided"] for row in shop.state()["payments"]):
+        shop.acted += 1
+        return 303, ""
+    return ask.send()
+
+
+@fault("POST", r"/bookings/(\d+)/(edit|cancel)")
+def a_paid_booking_moves(shop, ask, ident, what):
+    """A booking is moved or cancelled under its standing payment: the payment is put aside, and comes back after."""
+    mine = [row["id"] for row in shop.state()["payments"] if row["booking_id"] == int(ident) and not row["voided"]]
+    status, body = ask.send()
+    if status == 400 and mine:
+        shop.acted += 1
+        return 303, ""
+    return status, body
+
+
+run(checks, wrong=[
+    ("half a cent of a charge is dropped", half_a_cent_is_dropped),
+    ("the charge follows a later change of rate", the_charge_follows_the_rate),
+    ("a booking is paid twice", paid_twice),
+    ("a paid booking is moved or cancelled", a_paid_booking_moves),
+])

@@ -1,0 +1,101 @@
+#!/usr/bin/env python3
+"""Case of lesson L1906 (own/lessons/1906-cancelled-frees-the-time.md).
+Origin: the person's answer 10 in run 019, 2026-12-16.
+Cancels a booking, gives its time to another, tries to bring the first back, frees the time and
+brings it back. Run from the repository root."""
+import json
+import re
+import sys
+
+sys.path.insert(0, ".")
+import caselib
+from caselib import fault, run
+
+caselib.product("hall booking")
+
+
+def room(shop, name="Main Hall", rate="10.00"):
+    return shop.add("rooms", name=name, capacity="100", rate=rate)
+
+
+def form(room, day, start, end, hirer="Ana Souza", weeks="1"):
+    return dict(room=room, day="{today+%d}" % day, start=start, end=end, hirer=hirer, phone="555 0134", purpose="", weeks=weeks)
+
+
+def book(shop, status, *args, **more):
+    shop.post(status, "/bookings", **form(*args, **more))
+
+
+def live(shop):
+    return [row for row in shop.export()["bookings"] if not row["cancelled"]]
+
+
+def checks(shop):
+    hall = room(shop)
+    book(shop, 303, hall, 3, "10:00", "12:00")
+    made = shop.row("bookings", 1)
+    shop.expect(made["cancelled"] is False and made["cancelled_on"] is None, "a new booking is not confirmed: %s" % made)
+    shop.post(303, "/bookings/1/cancel")
+    gone = shop.row("bookings", 1)
+    shop.expect(gone["cancelled"] is True and {k: v for k, v in gone.items() if not k.startswith("cancelled")}
+                == {k: v for k, v in made.items() if not k.startswith("cancelled")}, "cancelling changed more than the mark: %s" % gone)
+    shop.post(400, "/bookings/1/cancel")
+    # Its time is free: another takes part of it. Then the first cannot come back.
+    book(shop, 303, hall, 3, "11:00", "13:00", hirer="Li Wei")
+    shop.post(400, "/bookings/1/restore")
+    shop.expect(shop.row("bookings", 1)["cancelled"] is True, "a cancelled booking came back over a live one")
+    shop.post(303, "/bookings/2/cancel")
+    shop.post(303, "/bookings/1/restore")
+    back = shop.row("bookings", 1)
+    shop.expect(back["cancelled"] is False and back["cancelled_on"] is None, "a booking brought back is still marked: %s" % back)
+    shop.post(400, "/bookings/1/restore")
+    shop.post(400, "/bookings/2/restore")
+    shop.expect([row["id"] for row in shop.export()["bookings"]] == [1, 2], "a cancelled booking left the record")
+
+
+@fault("POST", "/bookings")
+def cancelled_still_holds(shop, ask):
+    """A cancelled booking still holds its time."""
+    day = ask.get("day")
+    if any(row["cancelled"] and str(row["room_id"]) == ask.get("room") and row["day"] == day
+           and row["start"] < ask.get("end") and ask.get("start") < row["end"] for row in shop.state()["bookings"]):
+        shop.acted += 1
+        return 400, ""
+    return ask.send()
+
+
+swapped = set()
+
+
+@fault(None, r"/export\.json|/bookings/(\d+)/restore")
+def comes_back_over_another(shop, ask, ident):
+    """A cancelled booking is brought back though another has its time."""
+    status, body = ask.send()
+    if ident and ask.method == "POST" and status == 400 and any(
+            row["id"] == int(ident) and row["cancelled"] for row in shop.state()["bookings"]) and len(live(shop)):
+        swapped.add(int(ident))
+        return 303, ""
+    if ask.path == "/export.json" and swapped:
+        state = json.loads(body)
+        for row in state["bookings"]:
+            if row["id"] in swapped and row["cancelled"]:
+                row["cancelled"], row["cancelled_on"] = False, None
+                shop.acted += 1
+        body = json.dumps(state)
+    return status, body
+
+
+@fault("POST", r"/bookings/(\d+)/cancel")
+def cancelled_twice(shop, ask, ident):
+    """A booking already cancelled is cancelled again."""
+    if any(row["id"] == int(ident) and row["cancelled"] for row in shop.state()["bookings"]):
+        shop.acted += 1
+        return 303, ""
+    return ask.send()
+
+
+run(checks, wrong=[
+    ("a cancelled booking still holds its time", cancelled_still_holds),
+    ("a cancelled booking comes back over another", comes_back_over_another),
+    ("a booking is cancelled twice", cancelled_twice),
+])

@@ -1,0 +1,101 @@
+#!/usr/bin/env python3
+"""Case of lesson L1904 (own/lessons/1904-no-two-bookings-overlap.md).
+Origin: the person's answers 6 and 10 in run 019, 2026-12-16.
+Books 10:00 to 12:00, then tries every way of sharing a minute with it, by a new booking and by a
+correction, and every way of standing beside it. Run from the repository root."""
+import json
+import re
+import sys
+
+sys.path.insert(0, ".")
+import caselib
+from caselib import fault, run
+
+caselib.product("hall booking")
+
+
+def room(shop, name="Main Hall", rate="10.00"):
+    return shop.add("rooms", name=name, capacity="100", rate=rate)
+
+
+def form(room, day, start, end, hirer="Ana Souza", weeks="1"):
+    return dict(room=room, day="{today+%d}" % day, start=start, end=end, hirer=hirer, phone="555 0134", purpose="", weeks=weeks)
+
+
+def book(shop, status, *args, **more):
+    shop.post(status, "/bookings", **form(*args, **more))
+
+
+def live(shop):
+    return [row for row in shop.export()["bookings"] if not row["cancelled"]]
+
+OVER = [("10:00", "12:00"), ("09:00", "10:30"), ("11:30", "13:00"), ("10:30", "11:30"), ("08:00", "22:00"), ("11:30", "12:00")]
+BESIDE = [("08:00", "10:00"), ("12:00", "14:00")]
+
+
+def checks(shop):
+    hall, side = room(shop), room(shop, "Side Room")
+    book(shop, 303, hall, 3, "10:00", "12:00")
+    for start, end in OVER:
+        book(shop, 400, hall, 3, start, end, hirer="Second")
+    shop.expect(len(shop.export()["bookings"]) == 1, "a booking that overlaps another was stored")
+    for start, end in BESIDE:  # back to back, with no time between
+        book(shop, 303, hall, 3, start, end, hirer="Beside")
+    book(shop, 303, side, 3, "10:00", "12:00", hirer="Other room")
+    book(shop, 303, hall, 4, "10:00", "12:00", hirer="Other day")
+    # A correction is held to the same rule, and a booking does not clash with itself.
+    shop.post(400, "/bookings/5/edit", **form(hall, 3, "11:00", "13:00"))
+    shop.post(400, "/bookings/4/edit", **form(hall, 3, "10:00", "12:00"))
+    shop.expect(shop.row("bookings", 5)["day"] != shop.row("bookings", 1)["day"] and shop.row("bookings", 4)["room_id"] == side,
+                "a correction moved a booking onto another")
+    shop.post(303, "/bookings/1/edit", **form(hall, 3, "10:30", "12:00"))
+    shop.post(303, "/bookings/1/edit", **form(hall, 3, "10:00", "12:00"))
+    rows = live(shop)
+    clashes = [(a["id"], b["id"]) for a in rows for b in rows if a["id"] < b["id"] and a["room_id"] == b["room_id"]
+               and a["day"] == b["day"] and a["start"] < b["end"] and b["start"] < a["end"]]
+    shop.expect(len(rows) == 5 and not clashes, "the record holds %d live bookings and these overlap: %s" % (len(rows), clashes))
+
+
+def overlapping(shop, ask, mine=None):
+    """The live bookings the one asked for shares a minute with."""
+    day = ask.get("day")
+    return [row for row in shop.state()["bookings"] if not row["cancelled"] and row["id"] != mine
+            and str(row["room_id"]) == ask.get("room") and row["day"] == day
+            and row["start"] < ask.get("end") and ask.get("start") < row["end"]]
+
+
+@fault("POST", "/bookings")
+def only_the_same_start_clashes(shop, ask):
+    """Two bookings clash only when they start together: the rest is said to be booked."""
+    found = overlapping(shop, ask)
+    if found and all(row["start"] != ask.get("start") for row in found):
+        shop.acted += 1
+        return 303, ""
+    return ask.send()
+
+
+@fault("POST", r"/bookings/(\d+)/edit")
+def a_correction_is_not_held(shop, ask, ident):
+    """A correction is taken without looking at what else has the room."""
+    if overlapping(shop, ask, int(ident)):
+        shop.acted += 1
+        return 303, ""
+    return ask.send()
+
+
+@fault("POST", "/bookings")
+def touching_is_a_clash(shop, ask):
+    """A booking that starts when another ends is refused."""
+    day = ask.get("day")
+    if any(not row["cancelled"] and str(row["room_id"]) == ask.get("room") and row["day"] == day
+           and ask.get("start") == row["end"] for row in shop.state()["bookings"]):
+        shop.acted += 1
+        return 400, ""
+    return ask.send()
+
+
+run(checks, wrong=[
+    ("only bookings that start together clash", only_the_same_start_clashes),
+    ("a correction is not held to the rule", a_correction_is_not_held),
+    ("a booking that starts when another ends is refused", touching_is_a_clash),
+])

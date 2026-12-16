@@ -1,0 +1,91 @@
+#!/usr/bin/env python3
+"""Case of lesson L1903 (own/lessons/1903-rooms-are-withdrawn-and-returned.md).
+Origin: the person's answer 4 in run 019, 2026-12-16.
+Withdraws a room that has a booking, then tries to book it, reads the booking form, corrects the
+booking it has, and returns it. Run from the repository root."""
+import json
+import re
+import sys
+
+sys.path.insert(0, ".")
+import caselib
+from caselib import fault, run
+
+caselib.product("hall booking")
+
+
+def room(shop, name="Main Hall", rate="10.00"):
+    return shop.add("rooms", name=name, capacity="100", rate=rate)
+
+
+def form(room, day, start, end, hirer="Ana Souza", weeks="1"):
+    return dict(room=room, day="{today+%d}" % day, start=start, end=end, hirer=hirer, phone="555 0134", purpose="", weeks=weeks)
+
+
+def book(shop, status, *args, **more):
+    shop.post(status, "/bookings", **form(*args, **more))
+
+
+def live(shop):
+    return [row for row in shop.export()["bookings"] if not row["cancelled"]]
+
+
+def offered(shop):
+    status, body = shop.request("GET", "/book")
+    shop.expect(status == 200, "GET /book answered %d" % status)
+    return re.findall(r'<option value="(\d+)"', body.split('name="room"')[1].split("</select>")[0])
+
+
+def checks(shop):
+    hall, side = room(shop), room(shop, "Side Room")
+    book(shop, 303, hall, 3, "10:00", "12:00")
+    before = shop.row("bookings", 1)
+    shop.expect(offered(shop) == ["1", "2"], "the booking form offers the rooms %s, expected 1 and 2" % offered(shop))
+    shop.post(303, "/rooms/1/withdraw")
+    shop.expect(shop.row("rooms", hall)["withdrawn"] is True, "a withdrawn room is not marked so")
+    shop.post(400, "/rooms/1/withdraw")
+    shop.expect(shop.row("bookings", 1) == before, "withdrawing a room changed the booking it has")
+    shop.expect(offered(shop) == ["2"], "with room 1 withdrawn the booking form offers %s" % offered(shop))
+    book(shop, 400, hall, 4, "10:00", "12:00")
+    shop.post(400, "/bookings", **form(hall, 10, "14:00", "15:00", weeks="3"))
+    shop.expect(len(shop.export()["bookings"]) == 1, "a withdrawn room took a booking")
+    # The booking it has can still be corrected where it is, and cannot be moved into a withdrawn room.
+    shop.post(303, "/bookings/1/edit", **dict(form(hall, 3, "10:00", "13:00"), hirer="Bruno Lima"))
+    shop.expect(shop.row("bookings", 1)["end"] == "13:00", "a booking in a withdrawn room could not be corrected")
+    book(shop, 303, side, 3, "10:00", "12:00")
+    shop.post(400, "/bookings/2/edit", **form(hall, 5, "10:00", "12:00"))
+    shop.expect(shop.row("bookings", 2)["room_id"] == side, "a booking was moved into a withdrawn room")
+    shop.post(303, "/rooms/1/return")
+    shop.post(400, "/rooms/1/return")
+    book(shop, 303, hall, 4, "10:00", "12:00")
+    shop.expect(offered(shop) == ["1", "2"], "a returned room is not offered again")
+
+
+@fault("POST", "/bookings")
+def withdrawn_still_takes(shop, ask):
+    """A withdrawn room takes a booking all the same."""
+    gone = [row["id"] for row in shop.state()["rooms"] if row["withdrawn"] and str(row["id"]) == ask.get("room")]
+    if not gone:
+        return ask.send()
+    shop.real("POST", "/rooms/%d/return" % gone[0])
+    answer = ask.send()
+    shop.real("POST", "/rooms/%d/withdraw" % gone[0])
+    shop.acted += 1
+    return answer
+
+
+@fault("GET", "/book")
+def withdrawn_still_offered(shop, ask):
+    """The booking form goes on offering a withdrawn room."""
+    status, body = ask.send()
+    for row in shop.state()["rooms"]:
+        if row["withdrawn"]:
+            body = body.replace('name="room">', 'name="room"><option value="%d">gone</option>' % row["id"], 1)
+            shop.acted += 1
+    return status, body
+
+
+run(checks, wrong=[
+    ("a withdrawn room still takes a booking", withdrawn_still_takes),
+    ("a withdrawn room is still offered on the booking form", withdrawn_still_offered),
+])

@@ -1,0 +1,266 @@
+{
+ "label": "hall booking",
+ "main": "product/hall.py",
+ "one": {"table": "rooms", "shows": "name", "fields": {"name": "Side Room", "capacity": "20", "rate": "5.00"}},
+ "money": {
+  "price": {"path": "/rooms", "table": "rooms", "named": "name", "field": "rate", "cents": "rate_cents", "most": "1000.00",
+            "fields": {"capacity": "10"}, "faulted": "/rooms(/\\d+/edit)?"},
+  "sale": {"path": "/payments", "table": "payments", "total": "amount_cents", "line": ["booking", "hours"], "fields": {},
+           "one": {"what": "{k}", "before": [["/bookings", {"room": "{id}", "day": "{today+{k}}", "start": "10:00", "end": "{10+n}:00",
+                                                           "hirer": "Case Hirer", "phone": "555 0100", "purpose": "", "weeks": "1"}]]}},
+  "void": {"path": "/payments/{id}/void", "marked": "voided", "changes": ["voided", "voided_on"]}
+ },
+ "walk": {
+  "nav": ["Day", "Book", "Upcoming", "Past", "Search", "Rooms", "Payments"],
+  "steps": [
+   ["goto", "/rooms"],
+   ["fill", "form.add [name=name]", "Main Hall"],
+   ["fill", "form.add [name=capacity]", "120"],
+   ["fill", "form.add [name=rate]", "25.00"],
+   ["submit", "form.add"],
+   ["see", ["Main Hall", "120", "25.00"], "the room that was added is not on the list of rooms"],
+   ["goto", "/book"],
+   ["unchosen", "form.book select", 3, "the booking form arrives with a room or a time already chosen"],
+   ["select", "form.book [name=room]", "1"],
+   ["fill", "form.book [name=day]", "{today+3}"],
+   ["select", "form.book [name=start]", "10:00"],
+   ["select", "form.book [name=end]", "12:30"],
+   ["fill", "form.book [name=hirer]", "Ana Souza"],
+   ["fill", "form.book [name=phone]", "555 0134"],
+   ["fill", "form.book [name=purpose]", "Yoga class"],
+   ["submit", "form.book"],
+   ["see", ["Ana Souza", "10:00", "12:30", "62.50", "to pay", "08:00–10:00, 12:30–22:00"], "after booking, the day booked does not show the booking, its charge and the room's free times"],
+   ["goto", "/upcoming"],
+   ["count", "tbody tr", 1, "the list of what is to come does not hold the one booking made"],
+   ["submit", "form.pay"],
+   ["see", ["Ana Souza", "paid"], "after Paid, the booking is not shown as paid"],
+   ["goto", "/payments"],
+   ["see", ["Ana Souza", "62.50"], "the payment is not on the list of payments"],
+   ["follow", "a.void"],
+   ["see", ["Void this payment?", "Ana Souza", "62.50"], "the question before a void does not show the payment"],
+   ["submit", "form.void"],
+   ["see", ["voided"], "after the answer, the payment is not shown as voided"],
+   ["goto", "/upcoming"],
+   ["follow", "a.edit"],
+   ["value", "form.book [name=hirer]", "Ana Souza", "the form that corrects a booking does not hold the hirer stored"],
+   ["value", "form.book [name=start]", "10:00", "the form that corrects a booking does not hold the start stored"],
+   ["select", "form.book [name=end]", "11:00"],
+   ["submit", "form.book"],
+   ["see", ["Ana Souza", "10:00", "11:00", "25.00"], "after the correction the booking does not show its new end and charge"],
+   ["goto", "/upcoming"],
+   ["submit", "form.cancel"],
+   ["count", "tbody tr", 0, "a cancelled booking is still on the list of what is to come"],
+   ["goto", "/past"],
+   ["see", ["Ana Souza", "cancelled"], "a cancelled booking is not on the list of past and cancelled bookings"]
+  ],
+  "chosen": [
+   {"name": "a room is chosen in advance on the booking form", "select": "form.book select[name=room]"},
+   {"name": "a start is chosen in advance on the booking form", "select": "form.book select[name=start]"}
+  ]
+ },
+ "long": {
+  "posts": [
+   ["/rooms", {"name": "{60*W}", "capacity": "1000", "rate": "1000.00"}],
+   ["/rooms", {"name": "{60*M}", "capacity": "1000", "rate": "999.99"}],
+   ["/bookings", {"room": "1", "day": "{today}", "start": "08:00", "end": "22:00", "hirer": "{60*W}", "phone": "+00 (000) 000-00-0000", "purpose": "{200*W}", "weeks": "2"}],
+   ["/bookings", {"room": "2", "day": "{today}", "start": "08:00", "end": "22:00", "hirer": "{60*M}", "phone": "+00 (000) 000-00-0000", "purpose": "{200*M}", "weeks": "1"}],
+   ["/bookings", {"room": "2", "day": "{today+1}", "start": "08:00", "end": "22:00", "hirer": "{60*W}", "phone": "+00 (000) 000-00-0000", "purpose": "{200*W}", "weeks": "1"}],
+   ["/payments", {"booking": "1"}],
+   ["/payments", {"booking": "3"}],
+   ["/bookings/4/cancel", {}]
+  ],
+  "pages": ["/", "/book", "/upcoming", "/past", "/search?q=W", "/rooms", "/payments", "/bookings/1/edit", "/rooms/1/edit", "/payments/1/void"]
+ },
+ "words": {
+  "posts": [
+   ["/rooms", {"name": "The Old School Room On The Upper Floor Beside The Kitchen", "capacity": "80", "rate": "12.50"}],
+   ["/rooms", {"name": "Small Meeting Room At The Back Of The Building", "capacity": "12", "rate": "6.00"}],
+   ["/bookings", {"room": "1", "day": "{today}", "start": "09:00", "end": "10:00", "hirer": "The Parish Council Of Saint Mary", "phone": "555 0101", "purpose": "The monthly meeting of the parish council with tea and biscuits served after the minutes are read and the accounts are passed", "weeks": "1"}],
+   ["/bookings", {"room": "1", "day": "{today}", "start": "12:00", "end": "13:30", "hirer": "Mothers And Toddlers Of The Village", "phone": "555 0102", "purpose": "Play morning", "weeks": "1"}],
+   ["/bookings", {"room": "2", "day": "{today}", "start": "15:00", "end": "17:00", "hirer": "Friends Of The Old Library", "phone": "555 0103", "purpose": "Committee", "weeks": "1"}],
+   ["/payments", {"booking": "1"}],
+   ["/bookings/3/cancel", {}]
+  ],
+  "pages": ["/", "/upcoming", "/past", "/rooms", "/payments"],
+  "cells": 100
+ },
+ "actions": {
+  "posts": [
+   ["/rooms", {"name": "{60*W}", "capacity": "1000", "rate": "1000.00"}],
+   ["/rooms", {"name": "{60*M}", "capacity": "1000", "rate": "999.99"}],
+   ["/bookings", {"room": "1", "day": "{today}", "start": "08:00", "end": "10:00", "hirer": "{60*W}", "phone": "+00 (000) 000-00-0000", "purpose": "{200*W}", "weeks": "1"}],
+   ["/bookings", {"room": "2", "day": "{today}", "start": "08:00", "end": "10:00", "hirer": "{60*M}", "phone": "+00 (000) 000-00-0000", "purpose": "{200*M}", "weeks": "1"}],
+   ["/bookings", {"room": "1", "day": "{today}", "start": "12:00", "end": "14:00", "hirer": "{60*W}", "phone": "555 0100", "purpose": "", "weeks": "1"}],
+   ["/bookings", {"room": "2", "day": "{today}", "start": "12:00", "end": "14:00", "hirer": "{60*M}", "phone": "555 0100", "purpose": "", "weeks": "1"}],
+   ["/bookings", {"room": "1", "day": "{today}", "start": "16:00", "end": "18:00", "hirer": "{60*W}", "phone": "555 0100", "purpose": "", "weeks": "1"}],
+   ["/bookings", {"room": "2", "day": "{today}", "start": "16:00", "end": "18:00", "hirer": "{60*M}", "phone": "555 0100", "purpose": "", "weeks": "1"}],
+   ["/payments", {"booking": "1"}],
+   ["/payments", {"booking": "2"}],
+   ["/bookings/5/cancel", {}],
+   ["/bookings/6/cancel", {}]
+  ],
+  "pages": ["/", "/upcoming", "/past", "/rooms", "/payments"],
+  "also": [
+   {"page": "/bookings/1/edit", "selector": "form.book button[type=submit]", "what": "the page a booking's Edit opens does not have its one Save button in sight"},
+   {"page": "/payments/1/void", "selector": "form.void button[type=submit]", "what": "the question a payment's Void opens does not have its one button in sight"}
+  ],
+  "rows": 30
+ },
+ "cards": {
+  "posts": [
+   ["/rooms", {"name": "Main Hall", "capacity": "120", "rate": "25.00"}],
+   ["/rooms", {"name": "Meeting Room", "capacity": "12", "rate": "8.00"}],
+   ["/bookings", {"room": "1", "day": "{today}", "start": "09:00", "end": "11:00", "hirer": "Ana Souza", "phone": "555 0134", "purpose": "Yoga class", "weeks": "3"}],
+   ["/bookings", {"room": "2", "day": "{today}", "start": "10:00", "end": "11:30", "hirer": "Li & Sons Builders", "phone": "555 0177", "purpose": "Site meeting", "weeks": "1"}],
+   ["/bookings", {"room": "1", "day": "{today}", "start": "14:00", "end": "18:00", "hirer": "Bo", "phone": "555 0111", "purpose": "", "weeks": "1"}],
+   ["/payments", {"booking": "1"}],
+   ["/payments", {"booking": "4"}],
+   ["/payments/2/void", {}],
+   ["/bookings/5/cancel", {}],
+   ["/rooms/2/withdraw", {}]
+  ],
+  "pages": ["/", "/upcoming", "/past", "/search?q=o", "/rooms", "/payments"],
+  "rows": 40,
+  "fields": 200
+ },
+ "back": {
+  "posts": [["/rooms", {"name": "Main Hall", "capacity": "120", "rate": "25.00"}]],
+  "forms": [
+   {"page": "/book", "form": "form.book",
+    "type": {"room": "1", "day": "{today+2}", "start": "10:00", "end": "09:00", "hirer": "Ana Souza", "phone": "555 0134", "purpose": "Yoga class", "weeks": "4"},
+    "says": "ends after it starts", "kept": ["room", "day", "start", "end", "hirer", "phone", "purpose", "weeks"], "emptied": []},
+   {"page": "/rooms", "form": "form.add",
+    "type": {"name": "Annex", "capacity": "0", "rate": "5.00"},
+    "says": "Capacity", "kept": ["name", "capacity", "rate"], "emptied": []},
+   {"page": "/rooms/1/edit", "form": "form.room",
+    "type": {"name": "Great Hall", "capacity": "150", "rate": "12.345"},
+    "says": "rate", "kept": ["name", "capacity", "rate"], "emptied": []}
+  ]
+ },
+ "under": {
+  "posts": [
+   ["/rooms", {"name": "The Old School Room Upstairs", "capacity": "1000", "rate": "1000.00"}],
+   ["/rooms", {"name": "Small Meeting Room At The Back", "capacity": "12", "rate": "999.99"}],
+   ["/bookings", {"room": "1", "day": "{today}", "start": "08:00", "end": "22:00", "hirer": "The Parish Council Of Saint Mary", "phone": "+00 (000) 000-00-0000", "purpose": "The monthly meeting of the parish council with tea and biscuits served after the minutes are read and the accounts are passed by all those present", "weeks": "2"}],
+   ["/bookings", {"room": "2", "day": "{today}", "start": "08:00", "end": "22:00", "hirer": "Mothers And Toddlers Of The Village", "phone": "+00 (000) 000-00-0000", "purpose": "Play morning with songs", "weeks": "2"}],
+   ["/bookings", {"room": "2", "day": "{today+1}", "start": "09:30", "end": "21:30", "hirer": "Friends Of The Old Library", "phone": "555 0103", "purpose": "Committee", "weeks": "1"}],
+   ["/payments", {"booking": "1"}],
+   ["/payments", {"booking": "3"}],
+   ["/payments/2/void", {}],
+   ["/bookings/5/cancel", {}],
+   ["/bookings/4/cancel", {}],
+   ["/rooms/2/withdraw", {}]
+  ],
+  "pages": ["/", "/upcoming", "/past", "/search?q=The", "/rooms", "/payments"],
+  "cells": 100,
+  "held": 20,
+  "needs": [
+   {"page": "/upcoming", "patterns": ["14000\\.00", "paid", "to pay", "weekly"], "what": "the list of what is to come does not show a row that says the most it can: the largest charge, paid, to pay and weekly"},
+   {"page": "/past", "patterns": ["cancelled"], "what": "the list of past and cancelled bookings shows no cancelled booking"},
+   {"page": "/payments", "patterns": ["voided", "13999\\.86"], "what": "the list of payments shows no voided payment of the largest amount"},
+   {"page": "/rooms", "patterns": ["withdrawn", "1000\\.00"], "what": "the list of rooms shows no withdrawn room and no largest rate"}
+  ]
+ },
+ "examples": {
+  "seed": [
+   ["/rooms", {"name": "Main Hall", "capacity": "120", "rate": "25.00"}],
+   ["/bookings", {"room": "1", "day": "{today+30}", "start": "18:00", "end": "20:00", "hirer": "Ana Souza", "phone": "555 0134", "purpose": "Yoga class", "weeks": "1"}]
+  ],
+  "filler": {"name": "Filler Room", "capacity": "10", "rate": "1.00", "room": "1", "day": "{today+1}", "start": "09:00", "end": "10:00",
+             "hirer": "Filler Hirer", "phone": "555 0100", "purpose": "", "weeks": "1", "q": "Souza"},
+  "pages": ["/", "/book", "/upcoming", "/past", "/search", "/rooms", "/payments", "/bookings/1/edit", "/rooms/1/edit"],
+  "least": 7,
+  "refused": {"path": "/rooms", "field": "rate", "pattern": "^12\\.50$", "name": "the form for a room refuses the rate its example shows"}
+ },
+ "bounds": {
+  "lesson": "L1902",
+  "typed": {"name": "Room name", "capacity": "Capacity", "rate": "Hourly rate", "day": ["Day of a booking", "Day shown"],
+            "hirer": "Hirer", "phone": "Phone", "purpose": "Purpose", "weeks": "Weeks", "q": "Search"},
+  "tried": [
+   {"row": "Room name", "path": "/rooms", "field": "name", "form": {"capacity": "10", "rate": "1.00"}, "in": ["A", "{60*n}"], "out": ["", "{61*n}"]},
+   {"row": "Capacity", "path": "/rooms", "field": "capacity", "form": {"name": "Bound {#}", "rate": "1.00"}, "in": ["1", "1000"], "out": ["0", "1001", "ten", "1.5", ""]},
+   {"row": "Hourly rate", "path": "/rooms", "field": "rate", "form": {"name": "Bound {#}", "capacity": "10"}, "in": ["0", "0.5", "1000.00"], "out": ["1000.01", "-1", "1.999", ""]},
+   {"row": "Day of a booking", "path": "/bookings", "field": "day", "form": {"room": "1", "start": "08:00", "end": "08:30", "hirer": "Bound", "phone": "555 0100", "purpose": "", "weeks": "1"},
+    "in": ["{today}", "{today+365}"], "out": ["{today+366}", "2020-01-01", "2027-02-30", "tomorrow", ""]},
+   {"row": "Hirer", "path": "/bookings", "field": "hirer", "form": {"room": "1", "day": "{today+{#}}", "start": "11:00", "end": "12:00", "phone": "555 0100", "purpose": "", "weeks": "1"},
+    "in": ["A", "{60*h}"], "out": ["", "{61*h}"]},
+   {"row": "Phone", "path": "/bookings", "field": "phone", "form": {"room": "1", "day": "{today+{#}}", "start": "12:00", "end": "13:00", "hirer": "Bound", "purpose": "", "weeks": "1"},
+    "in": ["55501", "+55 (11) 55500-01340"], "out": ["5550", "{21*5}", "call me", "+ ( ) -", ""]},
+   {"row": "Purpose", "path": "/bookings", "field": "purpose", "form": {"room": "1", "day": "{today+{#}}", "start": "13:00", "end": "14:00", "hirer": "Bound", "phone": "555 0100", "weeks": "1"},
+    "in": ["", "{200*p}"], "out": ["{201*p}"]},
+   {"row": "Weeks", "path": "/bookings", "field": "weeks", "form": {"room": "1", "day": "{today+1}", "start": "14:00", "end": "15:00", "hirer": "Bound", "phone": "555 0100", "purpose": ""},
+    "in": ["52"], "out": ["0", "53", "two", "1.5", ""]},
+   {"row": "Weeks", "path": "/bookings", "field": "weeks", "form": {"room": "1", "day": "{today+2}", "start": "15:00", "end": "16:00", "hirer": "Bound", "phone": "555 0100", "purpose": ""},
+    "in": ["1"], "out": ["-1"]},
+   {"row": "Day shown", "get": "/?day={}", "in": ["2000-01-01", "2099-12-31"], "out": ["1999-12-31", "2100-01-01", "2026-02-30", "soon"]},
+   {"row": "Search", "get": "/search?q={}", "in": ["Souza", "{60*q}"], "out": ["{61*q}"]}
+  ]
+ },
+ "corrected": {
+  "posts": [
+   ["/rooms", {"name": "Main Hall", "capacity": "120", "rate": "25.00"}],
+   ["/rooms", {"name": "Meeting Room", "capacity": "12", "rate": "8.00"}],
+   ["/bookings", {"room": "1", "day": "{today+5}", "start": "10:00", "end": "12:00", "hirer": "Ana Souza", "phone": "555 0134", "purpose": "Yoga class", "weeks": "1"}],
+   ["/bookings", {"room": "2", "day": "{today+5}", "start": "10:00", "end": "12:00", "hirer": "Li Wei", "phone": "555 0177", "purpose": "", "weeks": "1"}]
+  ],
+  "rows": [
+   {"table": "rooms", "id": 1, "edit": "/rooms/1/edit", "form": {"name": "Garden Room", "capacity": "45", "rate": "17.50"},
+    "stored": {"name": "Garden Room", "capacity": 45, "rate_cents": 1750}},
+   {"table": "bookings", "id": 1, "edit": "/bookings/1/edit",
+    "form": {"room": "2", "day": "{today+9}", "start": "14:00", "end": "16:30", "hirer": "Bruno Lima", "phone": "555 0199", "purpose": "Choir practice"},
+    "stored": {"room_id": 2, "start": "14:00", "end": "16:30", "hirer": "Bruno Lima", "phone": "555 0199", "purpose": "Choir practice", "charge_cents": 2000}}
+  ]
+ },
+ "lists": {
+  "posts": [["/rooms", {"name": "Main Hall", "capacity": "120", "rate": "10.00"}]],
+  "search": {"page": "/search?q=match", "table": "bookings", "row": "id=\"booking-(\\d+)\"",
+             "each": [["/bookings", {"room": "1", "day": "{today+{n}}", "start": "09:00", "end": "10:00", "hirer": "Match {nnn}", "phone": "555 0100", "purpose": "", "weeks": "1"}]],
+             "other": [["/bookings", {"room": "1", "day": "{today+1}", "start": "12:00", "end": "13:00", "hirer": "Nobody Else", "phone": "555 0100", "purpose": "", "weeks": "1"}]]},
+  "open": {"page": "/upcoming", "table": "bookings", "row": "id=\"booking-(\\d+)\"", "there": 411,
+           "each": [["/bookings", {"room": "1", "day": "{today+{n}}", "start": "10:00", "end": "11:00", "hirer": "Open {nnn}", "phone": "555 0100", "purpose": "", "weeks": "1"}]]},
+  "grows": {"page": "/payments", "table": "payments", "row": "id=\"payment-(\\d+)\"",
+            "each": [["/payments", {"booking": "{n}"}]]}
+ },
+ "clicks": {
+  "posts": [
+   ["/rooms", {"name": "Main Hall", "capacity": "120", "rate": "10.00"}],
+   ["/bookings", {"room": "1", "day": "{today+1}", "start": "10:00", "end": "12:00", "hirer": "Ana Souza", "phone": "555 0134", "purpose": "Yoga class", "weeks": "1"}],
+   ["/bookings", {"room": "1", "day": "{today+2}", "start": "10:00", "end": "12:00", "hirer": "Li Wei", "phone": "555 0177", "purpose": "", "weeks": "1"}],
+   ["/payments", {"booking": "1"}]
+  ],
+  "asks": [
+   {"list": "/payments", "page": "/payments/1/void", "shows": ["Ana Souza", "20.00", "Main Hall"], "table": "payments", "id": 1, "field": "voided", "after": true}
+  ],
+  "one": [
+   {"list": "/upcoming", "post": "/bookings/2/cancel", "table": "bookings", "id": 2, "field": "cancelled", "after": true},
+   {"list": "/past", "post": "/bookings/2/restore", "table": "bookings", "id": 2, "field": "cancelled", "after": false},
+   {"list": "/rooms", "post": "/rooms/1/withdraw", "table": "rooms", "id": 1, "field": "withdrawn", "after": true},
+   {"list": "/rooms", "post": "/rooms/1/return", "table": "rooms", "id": 1, "field": "withdrawn", "after": false}
+  ]
+ },
+ "recorded": {
+  "clock": ["--today", "{day}"],
+  "says": "today",
+  "posts": [
+   ["/rooms", {"name": "Main Hall", "capacity": "120", "rate": "10.00"}],
+   ["/bookings", {"room": "1", "day": "2031-03-10", "start": "10:00", "end": "12:00", "hirer": "Ana Souza", "phone": "555 0134", "purpose": "Yoga class", "weeks": "1"}]
+  ],
+  "records": [
+   {"what": "a booking", "page": "/book", "post": "/bookings",
+    "form": {"room": "1", "day": "2031-03-11", "start": "10:00", "end": "12:00", "hirer": "Li Wei", "phone": "555 0177", "purpose": "", "weeks": "1"},
+    "rows": [{"table": "bookings", "fields": ["made_on"]}]},
+   {"what": "a payment", "page": "/upcoming", "post": "/payments", "form": {"booking": "1"},
+    "rows": [{"table": "payments", "fields": ["paid_on"]}]},
+   {"what": "the void of a payment", "page": "/payments/1/void", "post": "/payments/1/void", "form": {},
+    "rows": [{"table": "payments", "id": 1, "fields": ["voided_on"]}]},
+   {"what": "the cancelling of a booking", "page": "/upcoming", "post": "/bookings/1/cancel", "form": {},
+    "rows": [{"table": "bookings", "id": 1, "fields": ["cancelled_on"]}]}
+  ],
+  "chosen": [
+   {"form": "/bookings", "input": "day", "is": "the day the room is wanted, still to come"},
+   {"form": "/bookings/{id}/edit", "input": "day", "is": "the day the room is wanted, corrected"},
+   {"form": "/", "input": "day", "is": "the day whose bookings the page shows"}
+  ],
+  "pages": ["/", "/book", "/upcoming", "/past", "/search", "/rooms", "/payments", "/bookings/2/edit", "/rooms/1/edit"]
+ }
+}

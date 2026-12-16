@@ -1,0 +1,18 @@
+{
+ "label": "hall booking",
+ "branch": "run/019-hall-booking",
+ "lessons": [
+  "L1901",
+  "L1902",
+  "L1903",
+  "L1904",
+  "L1905",
+  "L1906",
+  "L1907",
+  "L1908"
+ ],
+ "answered": [
+  "who uses it"
+ ],
+ "carried": []
+}

@@ -1,0 +1,107 @@
+#!/usr/bin/env python3
+"""Case of lesson L1905 (own/lessons/1905-a-weekly-repeat-is-all-or-none.md).
+Origin: the person's answer 9 in run 019, 2026-12-16.
+Makes a repeat of four weeks, then one that clashes in its third week and one that runs past the
+last day that can be booked, and reads what was stored and what the refusal says.
+Run from the repository root."""
+import datetime
+import json
+import re
+import sys
+
+sys.path.insert(0, ".")
+import caselib
+from caselib import fault, run
+
+caselib.product("hall booking")
+
+
+def room(shop, name="Main Hall", rate="10.00"):
+    return shop.add("rooms", name=name, capacity="100", rate=rate)
+
+
+def form(room, day, start, end, hirer="Ana Souza", weeks="1"):
+    return dict(room=room, day="{today+%d}" % day, start=start, end=end, hirer=hirer, phone="555 0134", purpose="", weeks=weeks)
+
+
+def book(shop, status, *args, **more):
+    shop.post(status, "/bookings", **form(*args, **more))
+
+
+def live(shop):
+    return [row for row in shop.export()["bookings"] if not row["cancelled"]]
+
+
+def day(n):
+    return (datetime.date.today() + datetime.timedelta(days=n)).isoformat()
+
+
+def checks(shop):
+    hall = room(shop)
+    book(shop, 303, hall, 2, "18:00", "19:30", weeks="4")
+    rows = shop.export()["bookings"]
+    shop.expect([row["day"] for row in rows] == [day(2), day(9), day(16), day(23)],
+                "a repeat of 4 weeks from %s is stored on %s" % (day(2), [row["day"] for row in rows]))
+    shop.expect(all(row["series"] == rows[0]["id"] and row["start"] == "18:00" and row["end"] == "19:30"
+                    and row["charge_cents"] == 1500 for row in rows), "the weeks of a repeat are not four bookings alike: %s" % rows)
+    book(shop, 303, hall, 3, "18:00", "19:30")
+    shop.expect(shop.row("bookings", 5)["series"] is None, "a booking of one week is marked as a repeat")
+    # One week of a repeat is a booking of its own.
+    shop.post(303, "/bookings/2/cancel")
+    shop.expect([row["id"] for row in live(shop)] == [1, 3, 4, 5], "cancelling one week of a repeat touched the others")
+    # The third week clashes: nothing is stored, and the refusal names that day and no other.
+    book(shop, 303, hall, 19, "10:00", "12:00", hirer="In the way")
+    said = book_said(shop, form(hall, 5, "11:00", "13:00", weeks="4"))
+    shop.expect(len(shop.export()["bookings"]) == 6, "a repeat with a week that clashes stored some of its weeks")
+    shop.expect(day(19) in said and not any(day(n) in said for n in (5, 12, 26)),
+                "the refusal of a repeat does not name the day that clashes, %s, alone" % day(19))
+    # A repeat that runs past the last day is refused whole too.
+    said = book_said(shop, form(hall, 360, "10:00", "12:00", weeks="2"))
+    shop.expect(len(shop.export()["bookings"]) == 6 and day(367) in said, "a repeat that runs past the last day stored a week, "
+                "or its refusal does not name %s" % day(367))
+    book(shop, 303, hall, 358, "10:00", "12:00", weeks="2")
+
+
+def book_said(shop, fields):
+    status, body = shop.request("POST", "/bookings", list(fields.items()))
+    shop.expect(status == 400, "POST /bookings %s answered %d, expected 400" % (fields, status))
+    return body
+
+
+@fault("POST", "/bookings")
+def the_free_weeks_are_booked(shop, ask):
+    """Of a repeat that cannot be made whole, the weeks that can be are."""
+    status, body = ask.send()
+    if status == 400 and ask.get("weeks").isdigit() and int(ask.get("weeks")) > 1 and re.fullmatch(r"\d{4}-\d\d-\d\d", ask.get("day")):
+        first = datetime.date.fromisoformat(ask.get("day"))
+        for week in range(int(ask.get("weeks"))):
+            pairs = [(name, value) for name, value in ask.pairs if name not in ("day", "weeks")]
+            if shop.real("POST", "/bookings", pairs + [("day", (first + datetime.timedelta(days=7 * week)).isoformat()), ("weeks", "1")])[0] == 303:
+                shop.acted += 1
+    return status, body
+
+
+@fault("POST", "/bookings")
+def only_the_first_week(shop, ask):
+    """A repeat stores its first week and says it stored them all."""
+    if ask.get("weeks").isdigit() and int(ask.get("weeks")) > 1:
+        ask.put("weeks", "1")
+        shop.acted += 1
+    return ask.send()
+
+
+@fault("POST", "/bookings")
+def the_refusal_names_no_day(shop, ask):
+    """The refusal of a repeat says only that it could not be made."""
+    status, body = ask.send()
+    if status == 400 and re.search(r"\d{4}-\d\d-\d\d", body):
+        body = re.sub(r"\d{4}-\d\d-\d\d", "some day", body)
+        shop.acted += 1
+    return status, body
+
+
+run(checks, wrong=[
+    ("the weeks of a refused repeat that are free are booked", the_free_weeks_are_booked),
+    ("a repeat stores only its first week", only_the_first_week),
+    ("the refusal of a repeat names no day", the_refusal_names_no_day),
+])
