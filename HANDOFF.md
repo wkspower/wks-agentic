@@ -1,5 +1,52 @@
 # Handoff
 
+**Run 018 (2026-12-16) carried out the steward's second rulings on the base.** It built no product.
+`./check` passes on this tree; the summary line, the tries of the five products, what was pushed where
+and what was decided unasked are in `runs/018-second-rulings.md`. The rulings themselves, with the
+person's words and what they saw, are in `rulings/2026-12-16-second-queue.md`, written by the session
+that heard them; nothing below repeats them.
+
+- **"The server sets every date" is no longer a question.** It is L1801, practice under `web pages`:
+  the day something is recorded comes from the server's clock; no form asks for it. Its case reads a
+  new part of a product's surface, `recorded`: each thing recorded with its page, its form, its row and
+  the field its day is kept in; `clock` and `says` where the product can be started on another day;
+  `chosen` for each input that takes a day a person chooses; `pages`. A new product's session is given
+  the lesson with the label and is not asked.
+- **L1801 is a candidate, not common.** The line `Accepted as common:` in its file is owed by the
+  coordinating session, which heard the ruling (L0037). The file says so under `## State`.
+- **Half of the old question is now nowhere a new product sees it.** The answer in `precedent/` also
+  said that what is due is counted in days from the day it was entered and that an overdue list shows
+  what is past it. That was not ruled. It is in four products' own lessons and in no lesson of
+  practice and no question: a new product whose things fall due has to be asked when, as its own
+  question.
+- **"Who uses it" is ruled no on five products** and its file names both records. `./check` prints
+  "ruled no on 5: not to be proposed again until another product answers it". A sixth answer reopens it.
+  It is the one question left in `precedent/`.
+- **The pet shop meets L1801.** It never answered the question. Its one record that carries a day is a
+  sale (`at`, a day and a minute), set by the server whatever the form sends; the day of an appointment
+  is typed, is still to come, and is named as chosen in its surface. An appointment, a void and a
+  cancellation keep no day of when they were made. It cannot be started on another day, so it was
+  measured on the machine's own. It still fails L1502's case and no other, as since run 015.
+- **Five product branches got one thing each, in `own/` and nowhere else**: the part `recorded` in
+  `own/surface.json`, and for the four that answered the question, the state of their lesson (L0029,
+  L1206, L1305, L1604), now `local · carried by: L1801`. No product's program was changed. The cards
+  here were written by `./check --card` in a scratch tree that held each product with its `own/`.
+- **`run/016-tool-hire` is in the layout of run 017.** What run 017 left owed was done: `./bring --own
+  47addf2 origin/run/016-tool-hire`, then the base brought into it, then its check, which passes. The
+  bring left an empty `surface/` in the working tree and the check failed on it; `./bring` now takes an
+  emptied folder away with its files (L1102's case plants one).
+- **A general case can no longer be written on the base alone.** The base has no product, so its check
+  never runs the case, no surface is here to add a part to, and no card can be written here. This run
+  read the four products' own cases from their branches, built scratch trees to run the case, and
+  committed to five branches so that `./bring --try` had something to read. The record says what that
+  cost.
+
+The other four product branches still hold, besides `own/`, the old tree each was built in. Only the
+tool hire's was brought to the new layout.
+
+The person has not seen run 018, L1801's file or its case, the surface parts, or the commits on the
+product branches. The instruction was the coordinating session's.
+
 **Run 017 (2026-12-16) took every product's own lessons, cases and surface out of the base.** It built
 no product. `./check` passes on this tree; the summary line, the tries of the five products, what was
 pushed where and what was decided unasked are in `runs/017-separate-for-real.md`.
@@ -8,7 +55,7 @@ pushed where and what was decided unasked are in `runs/017-separate-for-real.md`
   only: 15 lines. There is no `surface/`. The 42 lessons that were one product's own, their 37 cases
   and the 5 surfaces are on each product's branch: in `own/`, in one commit that adds that folder, for
   four of them; for the tool hire shop where its branch always had them, in the layout before this run.
-- **Owed for `run/016-tool-hire`, and not to be skipped:** before the base is ever taken into that
+- **Done in run 018, and no longer owed** (kept as run 017 wrote it): before the base is ever taken into that
   branch, `./bring --own 47addf2 origin/run/016-tool-hire` there. Taking the base in removes the old
   layout, the shop's own lessons with it, and without `own/` first the branch would hold none; the
   check would then fail and say so. Run 017 did neither step: the first alone fails that branch's
@@ -739,3 +786,4 @@ Each run adds a file under `runs/` and a line here.
 - [015 rulings](runs/015-rulings.md), 2026-11-26: no questions, no prompt, the base changed and no product built; the steward's first rulings carried out: 5 lessons of practice from the cards ruled yes, each with a general case tried on the four products, 2 lessons about rulings (1 with a case); 5 questions left precedent and 2 stay, one of them ruled no and saying so; the start text from 4,843 characters to 3,778; the pet shop fails one of the five, for a bound its table does not state; the five are candidates until the session that heard the rulings writes their line.
 - [016 tool hire](runs/016-tool-hire.md), 2026-12-07: 1 round of 11 questions, 2 of them as precedent; 9 lessons added (8 with a case), the fifth product; every case in force passed on the first build but two of the browser cases, on the layout at 800 px; 2 money cases widened for a sale of one line and L1506's case corrected, each on a failing case; 1 defect found by reading a screenshot, given its lesson of practice and its case before its fix.
 - [017 separate for real](runs/017-separate-for-real.md), 2026-12-16: no questions, no prompt, the base changed and no product built; 2 lessons added (both with a case, case first): every product's own lessons, cases and surface left the base for `own/` on its product's branch, 42 lessons, 37 cases and 5 surfaces, and a card of each product stays; six cases that had read the products' rules out of the base failed and were changed; the five products tried, the pet shop failing L1502 as before and no other.
+- [018 second rulings](runs/018-second-rulings.md), 2026-12-16: no questions, no prompt, the base changed and no product built; the steward's second rulings carried out: 1 lesson of practice from the card ruled accept (L1801, with a general case, case first), tried on the five products, the pet shop meeting it; its question left precedent and one stays, ruled no on five products; one commit to `own/` on each of five product branches, and the tool hire's branch brought to the layout of run 017; 1 defect found in `./bring` by that bringing, given a case before its fix.
