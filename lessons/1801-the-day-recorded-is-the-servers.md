@@ -51,8 +51,8 @@ for want of anything to measure; none exists, and the case was not given a
 way round for it.
 
 ## State
-candidate · was asked: the server sets every date
-Owed by the coordinating session, which heard the ruling: the line `Accepted as common:`, saying what the person saw and how they said it (L0037). Until it is written this lesson is a candidate, and the check neither refuses it nor calls it common.
+common · was asked: the server sets every date
+Accepted as common: the person, 2026-12-16, as card B of the second queue (`rulings/2026-12-16-second-queue.md`). In the coordinating session they saw the card whole, four lines: this sentence, "4 products (library, canteen, tracker, tool hire). The pet shop never answered it", "Not yet tried against the pet shop, where staff type the day of an appointment", and the coordinating session's view "keep asking". They had read no file. They said "accept" for two cards at once; asked again for this card alone, they chose "Accept". Run 018 then found that the pet shop meets it.
 - school library: the person's answers, run 006 (6, 7 and 9)
 - school canteen: the person's answer, run 012 (answer 12)
 - maintenance requests: the person's answer, run 013 (answer 9)
