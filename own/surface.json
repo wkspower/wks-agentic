@@ -248,5 +248,18 @@
    {"list": "/titles/1", "post": "/copies/2/status", "form": {"status": "lost"}, "table": "copies", "id": 2, "field": "status", "after": "lost"}
   ],
   "asks": []
+ },
+ "recorded": {
+  "clock": ["--today", "{day}"],
+  "says": "today",
+  "posts": [
+   ["/titles", {"title": "Holes", "author": "", "isbn": "", "shelf": "", "copies": "2"}],
+   ["/borrowers", {"name": "Ana Lima", "kind": "pupil", "class": "7B"}]
+  ],
+  "records": [
+   {"what": "a loan", "page": "/borrowers/1", "post": "/loans", "form": {"borrower_id": "1", "copy": "1"}, "rows": [{"table": "loans", "fields": ["lent"]}]},
+   {"what": "a return", "page": "/loans", "post": "/loans/1/return", "rows": [{"table": "loans", "id": 1, "fields": ["returned"]}]}
+  ],
+  "pages": ["/", "/titles", "/titles/1", "/titles/1/edit", "/borrowers", "/borrowers/1", "/borrowers/1/edit", "/loans"]
  }
 }

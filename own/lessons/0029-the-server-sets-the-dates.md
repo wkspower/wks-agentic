@@ -19,7 +19,8 @@ one round before building (answers 6, 7 and 9).
 Accepted by the person on 2026-11-20 with one "ok", from a one-line summary of this lesson given in another session; the person has not read this file. The numbers (14 days, two renewals) are accepted as built and owed a confirmation by the school.
 
 ## State
-candidate · asked before: the server sets every date
+local · carried by: L1801
+Until run 018 a candidate, as this product's answer to the question "the server sets every date", asked before of other products. The question was ruled on: the ruling and the person's words are in `rulings/2026-12-16-second-queue.md`. What the products share, that the day something is recorded comes from the server's clock and no form asks for it, is carried as practice by L1801, whose case is general. This lesson stays in force for this product and keeps what is its alone: that a book is due 14 days after it is lent, the two renewals and what each counts from, when a loan is overdue, and the overdue list by class. None of that is in L1801.
 - school library: the person's answers, run 006 (6, 7 and 9)
 
 ## What would be a regression
