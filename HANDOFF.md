@@ -1,5 +1,41 @@
 # Handoff
 
+**Run 019 (2026-12-16) built the sixth product on its own branch: the room bookings of a community hall.**
+`./check` passes with it; the summary line, what was decided unasked and what was not verified are in
+`runs/019-hall-booking.md`. Bringing it to the base is the coordinating session's to do, with `./bring`.
+
+- The session had the start text from the hook, asked one round of 11 questions, one of them as precedent, and
+  was answered with one typed word, "Accepted". Nothing was asked that L1501 to L1505, L1609 or L1801 answer.
+- **It saw no other product's own lessons, cases or surface**: none are in this tree. It read this file whole,
+  which retells some of their rules in prose, and says so in its record.
+- Nine lessons, L1901 to L1909, all the hall's own, in `own/`. L1901 answers the question still in `precedent/`,
+  which now counts six products: the check prints "ruled no on 5: 1 more answered since".
+- **L1909 would hold for any product and was kept as the hall's own**: where a form says an input's bound, it
+  says it in the words of the table of bounds. A defect read in a screenshot with every case passing. Its case
+  was born here and tried on no other product (L0024). A card for the steward.
+- **`caselib.py` was widened twice, each on a failing case**: what a case sends may say `{today+N}`, as
+  `caselib.js` did, and a post before a sale may say `{10+n}`. The five other products were tried with
+  `./bring --try` after it: the pet shop fails L1502's case and no other, as since run 015; the other four meet
+  this tree.
+- **What writing the surface cost, which run 017 asked to watch.** No other product's surface was here to read.
+  The session read the nineteen general cases and `caselib` whole before designing the product, and the product
+  was shaped by them in three places its record names: two rooms may carry the same name, the booking form shows
+  one example only, and the bar says "Community hall". The parts of the surface were right on the first run for
+  twelve cases of nineteen.
+- The case-first rule was kept in the commits: the hall's lessons, surface and cases were committed before its
+  build, and L1909's case before its fix. The build was written in one piece before it was first run.
+
+To use the hall: `python3 product/hall.py --sample`, then open http://127.0.0.1:8000/.
+`--today 2026-12-20` shows it on another day. It keeps everything in `hall.db` beside where it is started.
+
+The person has not used the hall and has not read L1901 to L1909. Owed to them from this run, in its record:
+twenty-one things decided by the builder, and what was not verified.
+
+The products and their branches: the pet shop on `run/005-labels`, the school library on
+`run/010-library-rebuild`, the school canteen on `run/012-canteen-pos`, the maintenance tracker on
+`run/013-maintenance-requests`, the tool hire shop on `run/016-tool-hire`, the hall booking on
+`run/019-hall-booking`.
+
 **Run 018 (2026-12-16) carried out the steward's second rulings on the base.** It built no product.
 `./check` passes on this tree; the summary line, the tries of the five products, what was pushed where
 and what was decided unasked are in `runs/018-second-rulings.md`. The rulings themselves, with the
@@ -697,6 +733,12 @@ with the whole of `product/`, in a scratch copy.
   the clock moved.
 - "The server sets every date" (four products) and the six `always`
   lessons that two products met: no card yet.
+- Whether L1909 (a form says an input's bound in the words of the table
+  of bounds) is practice under `web pages`. Run 019 kept it as the hall's
+  own; the other five products were not tried against its case.
+- Whether a surface may ask for a product to be started with arguments.
+  Run 019 put `{today+N}` into `caselib.py` instead, because a case over
+  HTTP starts a product on the machine's own day.
 - What a ruling does beyond this. Versions of practice, a product pinned to
   one, a product that overrides and proposes, are the second half of what
   the four agents proposed and are not begun.
@@ -787,3 +829,4 @@ Each run adds a file under `runs/` and a line here.
 - [016 tool hire](runs/016-tool-hire.md), 2026-12-07: 1 round of 11 questions, 2 of them as precedent; 9 lessons added (8 with a case), the fifth product; every case in force passed on the first build but two of the browser cases, on the layout at 800 px; 2 money cases widened for a sale of one line and L1506's case corrected, each on a failing case; 1 defect found by reading a screenshot, given its lesson of practice and its case before its fix.
 - [017 separate for real](runs/017-separate-for-real.md), 2026-12-16: no questions, no prompt, the base changed and no product built; 2 lessons added (both with a case, case first): every product's own lessons, cases and surface left the base for `own/` on its product's branch, 42 lessons, 37 cases and 5 surfaces, and a card of each product stays; six cases that had read the products' rules out of the base failed and were changed; the five products tried, the pet shop failing L1502 as before and no other.
 - [018 second rulings](runs/018-second-rulings.md), 2026-12-16: no questions, no prompt, the base changed and no product built; the steward's second rulings carried out: 1 lesson of practice from the card ruled accept (L1801, with a general case, case first), tried on the five products, the pet shop meeting it; its question left precedent and one stays, ruled no on five products; one commit to `own/` on each of five product branches, and the tool hire's branch brought to the layout of run 017; 1 defect found in `./bring` by that bringing, given a case before its fix.
+- [019 hall booking](runs/019-hall-booking.md), 2026-12-16: 1 round of 11 questions, 1 of them as precedent; 9 lessons added (8 with a case), the sixth product, all its own and in `own/`; twelve of the nineteen general cases passed on the first build; `caselib.py` widened twice on failing cases, for a day after today and for the hours of a booking; 1 defect found by reading a screenshot, given its lesson and its case before its fix; the five other products tried, the pet shop failing L1502 as before and no other.

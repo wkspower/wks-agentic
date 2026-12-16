@@ -31,6 +31,7 @@ Accepted as common: the person, 2026-11-26, as card 6 of the steward's first que
 - pet shop: no upper bound on prices in the wizardly-cerf run; the person's answers, run 001 (6 and 13)
 - school canteen: the person's "Accepted" to this label, run 012; its case then failed there for want of a pet shop and was made general
 - tool hire: the person's "Accepted" to this label, run 016; its case then failed there, sending three lines in one sale to a shop whose hire is of one unit, and was widened
+- hall booking: the person's "Accepted" to this label, run 019; its case then failed there, a booking's how many being its hours from start to end and not a number typed with the sale, and `caselib.sell` was widened
 
 ## What would be a regression
 A price kept as anything but integer cents, an amount that went through
