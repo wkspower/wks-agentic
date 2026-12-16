@@ -18,6 +18,7 @@ to shop.acted each time it does something a right shop would not. The case
 must fail on it, or the case is not testing its lesson; and a fault that
 never acted has shown the case nothing (L0001).
 """
+import datetime
 import http.client
 import json
 import os
@@ -78,6 +79,15 @@ def product(name=None):
     return found[label(name)]
 # No site-packages and no environment: an import from outside the standard library stops the shop (L0006).
 FLAGS = ["-S", "-E", "-s"]
+
+
+def dated(text):
+    """What a case sends may say {today} for today's date and {today+20} for a day after it, as in caselib.js.
+
+    Run 019: the hall booking takes a day a person chooses, from today to a year ahead, so a day written out in
+    its surface would be refused once it had passed. Only what is sent in a form is read this way."""
+    return re.sub(r"\{today(?:\+(\d+))?\}",
+                  lambda found: (datetime.date.today() + datetime.timedelta(days=int(found.group(1) or 0))).isoformat(), str(text))
 
 
 class Failure(Exception):
@@ -208,6 +218,7 @@ class Shop:
 
     def request(self, method, path, pairs=(), headers=None):
         """One request as the case sees it: through the fault, when there is one."""
+        pairs = [(name, dated(value)) for name, value in pairs]
         if self.front is None:
             return self.real(method, path, pairs, headers)
         try:
@@ -253,7 +264,8 @@ def sell(shop, sale, lines, more=()):
     A sale takes all its lines in one form. Where the surface says a sale holds one line ("one": the tool hire, run
     016), each line is a sale of its own: before it the posts under "before" are made, and the line names its thing
     by "what". There {id} is the priced row and {k} counts the lines sold so far. "posts" are made once, before the
-    first sale."""
+    first sale. Where how many is not typed as a number but follows from what was entered before the sale (the hall
+    booking, run 019: the hours of a booking, from its start to its end), {10+n} there is 10 and how many, added."""
     one = sale.get("one")
     if not getattr(shop, "sold", 0):
         shop.sold = 0
@@ -265,7 +277,8 @@ def sell(shop, sale, lines, more=()):
         pairs = []
         for ident, number in group:
             shop.sold += 1
-            fill = lambda text: str(text).replace("{id}", str(ident)).replace("{k}", str(shop.sold))
+            fill = lambda text: re.sub(r"\{(\d+)\+n\}", lambda found: str(int(found.group(1)) + int(number)),
+                                       str(text).replace("{id}", str(ident)).replace("{k}", str(shop.sold)))
             for path, fields in (one or {}).get("before", []):
                 shop.post(303, path, *[(name, fill(value)) for name, value in fields.items()])
             pairs += [(what, fill(one["what"]) if one else ident), (how_many, number)]

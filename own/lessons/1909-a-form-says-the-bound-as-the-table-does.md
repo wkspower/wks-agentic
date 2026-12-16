@@ -18,9 +18,11 @@ a program can compare, and never in one.
 A defect found in run 019, 2026-12-16, by the agent reading its own
 screenshot of the booking form at 390 px, with every case in force passing
 when run by hand (L0013). The case was written and seen to fail before the
-labels were changed: it failed on the phone, and then on the capacity, the
-rate, the day and the weeks, whose labels gave their numbers and left out
-part of the row.
+labels were changed. It failed on the first label it read, the day shown
+on the first page, which gave no bound at all; the labels of the capacity,
+the rate, the day of a booking, the phone, the purpose and the weeks each
+gave their numbers in other words than their row, or left part of it out,
+and were changed with it.
 
 The label is the hall's own because the case was born here (L0024) and no
 other product was tried against it. Nothing in it is about halls: it would

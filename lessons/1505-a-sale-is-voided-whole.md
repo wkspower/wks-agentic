@@ -43,6 +43,7 @@ Accepted as common: the person, 2026-11-26, as card 7 of the steward's first que
 - pet shop: the person's answers, run 001 (8 and 9)
 - school canteen: the person's answers, run 012 (8 and 10), asked again with the pet shop's answer recommended
 - tool hire: the person's "Accepted" to the label `money`, run 016; its case then failed there, sending two lines in one sale to a shop whose hire is of one unit, and was widened
+- hall booking: the person's "Accepted" to the label `money`, run 019; its case then failed there for the same want as that of L0008, a sale whose how many is the hours of a booking entered before it, and passed once `caselib.sell` was widened
 
 ## What would be a regression
 A sale whose recorded amount came from the form; an address that takes a

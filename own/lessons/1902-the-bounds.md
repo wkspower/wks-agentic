@@ -18,9 +18,10 @@ the table. The numbers are the hall's own.
 | Purpose | up to 200 characters, may be empty |
 | Weeks | a whole number, 1 to 52; every week within the 365 days |
 | Day shown | YYYY-MM-DD, a real day, from 2000-01-01 to 2099-12-31 |
-| Search | 1 to 60 characters; with none, the page shows only its form |
+| Search | 1 to 60 characters |
 
-What is typed is taken without the spaces around it. A room, a start and an
+What is typed is taken without the spaces around it. A search for nothing
+shows the page with only its form. A room, a start and an
 end are chosen from lists, so a browser cannot send another value; a program
 can, and the server refuses it as it refuses a typed one. The shortest
 booking is half an hour because the list has no shorter step.
